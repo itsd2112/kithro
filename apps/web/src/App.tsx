@@ -1,20 +1,17 @@
 import { AppNavigation, type AppSection } from './components/AppNavigation';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Dumbbell, MapPin, Search, Users, Compass } from 'lucide-react';
-import {
-  interestSchema,
-  type Interest,
-  type Person,
-  type PeopleList,
-  type ConnectionsList,
-} from '@aaspaas/contracts';
+import { interestSchema, type Interest, type Person, type PeopleList } from '@aaspaas/contracts';
 import { useAuth } from './hooks/use-auth';
 import { SignInDialog } from './components/SignInDialog';
 import { ProfileOnboarding } from './components/ProfileOnboarding';
 import { ConfirmConnectionDialog } from './components/ConfirmConnectionDialog';
 import { PersonCard } from './components/PersonCard';
 import { DirectChat } from './components/DirectChat';
-import { getPeople, getConnections, getBlocked, connectionAction } from './lib/people';
+import { getPeople, connectionAction } from './lib/people';
+import { ListPlaceholder } from './components/ListPlaceholder';
+import { ConnectionsWorkspace } from './components/ConnectionsWorkspace';
+import type { ConnectionFilters } from './hooks/use-connections';
 import { AppLogo } from './components/AppLogo';
 import { useAppearance } from './components/ThemeSelector';
 import { AccountMenu } from './components/AccountMenu';
@@ -23,12 +20,12 @@ const GroupsWorkspace = lazy(() =>
   import('./GroupsWorkspace').then((m) => ({ default: m.GroupsWorkspace })),
 );
 type View = AppSection | 'settings';
-const emptyConnections: ConnectionsList = { incoming: [], outgoing: [], connected: [] };
 export function App() {
   useAppearance();
   const auth = useAuth();
   const user = auth.session?.user;
   const [view, setView] = useState<View>('people');
+  const [visited, setVisited] = useState({ groups: false, connections: false });
   const [signIn, setSignIn] = useState(false);
   const [notice, setNotice] = useState(() =>
     new URL(location.href).searchParams.has('auth')
@@ -40,8 +37,11 @@ export function App() {
   const [interest, setInterest] = useState<Interest | 'All'>('All');
   const [attempt, setAttempt] = useState(0);
   const [people, setPeople] = useState<PeopleList>({ people: [], nextCursor: null });
-  const [connections, setConnections] = useState<ConnectionsList>(emptyConnections);
-  const [blocked, setBlocked] = useState<{ id: string; displayName: string }[]>([]);
+  const [connectionFilters, setConnectionFilters] = useState<ConnectionFilters>({
+    section: 'chats',
+    q: '',
+    interest: 'All',
+  });
   const [loading, setLoading] = useState(false);
   const [moreLoading, setMoreLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -65,27 +65,19 @@ export function App() {
     }
   }, []);
   useEffect(() => {
-    if (!adult || (view !== 'connections' && (view !== 'people' || !eligible))) return;
+    if (!eligible || view !== 'people') return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setLoading(true);
       setError('');
-      const task =
-        view === 'people'
-          ? getPeople(
-              new URLSearchParams({
-                ...(locality ? { locality, district: user?.district ?? '' } : {}),
-                ...(search.trim() ? { q: search.trim() } : {}),
-                ...(interest !== 'All' ? { interest } : {}),
-              }),
-              controller.signal,
-            ).then(setPeople)
-          : Promise.all([getConnections(controller.signal), getBlocked(controller.signal)]).then(
-              ([c, b]) => {
-                setConnections(c);
-                setBlocked(b);
-              },
-            );
+      const task = getPeople(
+        new URLSearchParams({
+          ...(locality ? { locality, district: user?.district ?? '' } : {}),
+          ...(search.trim() ? { q: search.trim() } : {}),
+          ...(interest !== 'All' ? { interest } : {}),
+        }),
+        controller.signal,
+      ).then(setPeople);
       task
         .catch((e) => {
           if (!controller.signal.aborted)
@@ -100,15 +92,10 @@ export function App() {
       controller.abort();
     };
   }, [adult, eligible, view, locality, user?.district, user?.id, search, interest, attempt]);
-  // Refresh request state while this page is visible; no paid realtime service needed.
-  useEffect(() => {
-    if (view !== 'connections' || !adult || chat) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setAttempt((v) => v + 1);
-    }, 15000);
-    return () => window.clearInterval(timer);
-  }, [view, adult, chat]);
   function navigate(next: View) {
+    if (next === view && !chat) return;
+    if (next === 'groups' || next === 'connections')
+      setVisited((previous) => ({ ...previous, [next]: true }));
     setChat(null);
     setError('');
     setNotice('');
@@ -125,14 +112,21 @@ export function App() {
     else if (next === 'connections' && !user) setSignIn(true);
     else navigate(next);
   }
+  function openChat(person: Person) {
+    setVisited((previous) => ({ ...previous, connections: true }));
+    setChat(person);
+    setNotice('');
+    setView('connections');
+  }
   async function signOut() {
     await auth.signOut();
     setChat(null);
     setPeople({ people: [], nextCursor: null });
-    setConnections(emptyConnections);
-    setBlocked([]);
+    setConnectionFilters({ section: 'chats', q: '', interest: 'All' });
     setConfirmation(null);
     setArea(null);
+    setVisited({ groups: false, connections: false });
+    setError('');
     navigate('people');
     setNotice('You’re logged out.');
   }
@@ -168,11 +162,19 @@ export function App() {
             ? 'You’re connected. You can say hello now.'
             : action === 'unblock'
               ? 'Unblocked. Your old connection has not been restored.'
-              : 'Updated.',
+              : action === 'decline'
+                ? 'Request declined.'
+                : action === 'cancel'
+                  ? 'Request cancelled.'
+                  : action === 'block'
+                    ? 'Person blocked.'
+                    : 'Connection removed.',
       );
       setAttempt((v) => v + 1);
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Please try again.');
+      return false;
     } finally {
       setBusy(false);
       setBusyPerson(null);
@@ -205,7 +207,9 @@ export function App() {
   useEffect(() => {
     if (!shouldFocus.current || view === 'groups') return;
     shouldFocus.current = false;
-    main.current?.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
+    [...(main.current?.querySelectorAll<HTMLElement>('h1,h2') ?? [])]
+      .find((heading) => heading.getClientRects().length > 0)
+      ?.focus({ preventScroll: true });
   }, [view]);
   const showProfile = user && (!user.onboarded || view === 'profile');
   const card = (p: Person, discover = false) => (
@@ -215,10 +219,7 @@ export function App() {
       busy={busy}
       pending={busyPerson === p.id}
       onAction={(a, p) => void act(a, p)}
-      onChat={(p) => {
-        setChat(p);
-        setNotice('');
-      }}
+      onChat={openChat}
       onConnections={discover ? () => navigate('connections') : undefined}
     />
   );
@@ -266,7 +267,7 @@ export function App() {
             </button>
           )}
         </header>
-        <main tabIndex={-1} ref={main} id="main-content" className="view-content" key={view}>
+        <main tabIndex={-1} ref={main} id="main-content" className="view-content">
           {notice && (
             <div className="auth-notice" role="status">
               <span>{notice}</span>
@@ -281,6 +282,46 @@ export function App() {
               <button className="text-button" onClick={() => void auth.reload()}>
                 Retry sign in
               </button>
+            </div>
+          )}
+          {visited.groups && (
+            <div hidden={showProfile || view !== 'groups' || Boolean(chat)}>
+              <Suspense
+                fallback={
+                  <div className="workspace-loading">
+                    <ListPlaceholder label="Opening groups…" />
+                  </div>
+                }
+              >
+                <GroupsWorkspace
+                  key={user?.id ?? 'guest'}
+                  user={user ?? null}
+                  csrfToken={auth.session?.csrfToken ?? null}
+                  active={!showProfile && view === 'groups' && !chat}
+                  onSignIn={() => setSignIn(true)}
+                  onProfile={profile}
+                />
+              </Suspense>
+            </div>
+          )}
+          {visited.connections && adult && user && (
+            <div hidden={showProfile || view !== 'connections' || Boolean(chat)}>
+              {error && (
+                <p className="form-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <ConnectionsWorkspace
+                key={user.id}
+                active={!showProfile && view === 'connections' && !chat}
+                filters={connectionFilters}
+                onFilters={setConnectionFilters}
+                refreshKey={attempt}
+                busy={busy}
+                busyPerson={busyPerson}
+                onAction={act}
+                onChat={openChat}
+              />
             </div>
           )}
           {showProfile && auth.session?.csrfToken ? (
@@ -299,22 +340,7 @@ export function App() {
             />
           ) : view === 'settings' && user ? (
             <AccountSettings user={user} onProfile={profile} onBack={() => navigate('people')} />
-          ) : view === 'groups' ? (
-            <Suspense
-              fallback={
-                <p className="group-loading" role="status">
-                  Opening groups…
-                </p>
-              }
-            >
-              <GroupsWorkspace
-                user={user ?? null}
-                csrfToken={auth.session?.csrfToken ?? null}
-                onSignIn={() => setSignIn(true)}
-                onProfile={profile}
-              />
-            </Suspense>
-          ) : chat && auth.session?.csrfToken ? (
+          ) : view === 'groups' ? null : chat && auth.session?.csrfToken ? (
             <DirectChat
               key={chat.connectionId}
               person={chat}
@@ -416,75 +442,7 @@ export function App() {
                     </button>
                   </div>
                 </section>
-              ) : view === 'connections' ? (
-                <section aria-labelledby="connections-title">
-                  <div className="section-heading">
-                    <div>
-                      <h2 id="connections-title" tabIndex={-1}>
-                        Your connections
-                      </h2>
-                      <p>A shared purpose. A conversation worth starting.</p>
-                    </div>
-                    <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
-                      Refresh
-                    </button>
-                  </div>
-                  {error && (
-                    <p className="form-error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                  {loading && (
-                    <p role="status" className="field-hint">
-                      Refreshing connections…
-                    </p>
-                  )}
-                  {(['incoming', 'connected', 'outgoing'] as const).map((section) => (
-                    <section className="connection-section" key={section}>
-                      <h3>
-                        {section === 'incoming'
-                          ? 'Requests for you'
-                          : section === 'connected'
-                            ? 'Connected · Chat is open'
-                            : 'Requests you sent'}{' '}
-                        <span>{connections[section].length}</span>
-                      </h3>
-                      {connections[section].length ? (
-                        <div className="people-grid">
-                          {connections[section].map((p) => card(p))}
-                        </div>
-                      ) : (
-                        <p className="field-hint">
-                          {section === 'incoming'
-                            ? 'New requests will appear here.'
-                            : section === 'connected'
-                              ? 'Your accepted connections will appear here.'
-                              : 'No pending requests.'}
-                        </p>
-                      )}
-                    </section>
-                  ))}
-                  <details className="blocked-list">
-                    <summary>Blocked people ({blocked.length})</summary>
-                    {blocked.length ? (
-                      blocked.map((p) => (
-                        <div key={p.id}>
-                          <span>{p.displayName}</span>
-                          <button
-                            className="text-button"
-                            disabled={busy}
-                            onClick={() => void act('unblock', p)}
-                          >
-                            Unblock
-                          </button>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="field-hint">You haven’t blocked anyone.</p>
-                    )}
-                  </details>
-                </section>
-              ) : !eligible ? (
+              ) : view === 'connections' ? null : !eligible ? (
                 <section className="empty-state">
                   <Compass size={28} />
                   <h2>Ready to meet your kind of people?</h2>

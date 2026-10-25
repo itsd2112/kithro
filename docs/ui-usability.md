@@ -17,6 +17,10 @@ The interface keeps the soft purple identity while making the next action explic
 
 Settings has an Appearance selector with System (default), Light and Dark. An explicit choice overrides device appearance, persists in browser storage and syncs across tabs. System follows live device changes. A small public boot script applies the saved palette before React paints; controls and the logo use the same resolved theme. When browser storage is blocked, selection still works for the current visit. Header layouts were checked from 320 to 1140px.
 
+## Larger connection lists
+
+Connections has Chats, My connections and Requests (Received/Sent). Compact rows show relevant details, Chat or request actions, and an options menu. Search and interest filters cover the full selected section in the database. Pages load 25 items, with Load more; totals are section totals, not unread indicators. The first page refreshes quietly and further loaded pages stay stable until Refresh. The actual browser flow was verified with 205 temporary database contacts, including searching beyond the first 200 before loading them.
+
 ## Account menu
 
 The signed-in name/avatar opens an account menu with My profile, Settings and Log out. It supports arrow keys, Tab, Escape, outside clicks and responsive positioning. Settings provides appearance, discovery status, a link to edit profile/preferences and the private Google account email. Appearance changes apply across the app, and System mode continues to follow the device after leaving Settings. Logout uses the existing Origin/CSRF-protected endpoint, clears private UI state only after success and displays a retry message on failure. Browser testing verified actual PostgreSQL session revocation and anonymous state after refresh.
@@ -28,7 +32,7 @@ The signed-in name/avatar opens an account menu with My profile, Settings and Lo
 - Search fields have bounded input lengths, native search behavior and clear filter reset. Groups also offer All areas.
 - A Connect card explains that it sends a request and chat opens after acceptance. Sending/accepting show progress; acceptance says “Accept request”.
 - Block/remove use an accessible confirmation dialog with the exact consequence and a Cancel action.
-- Tab transitions are short and subtle. Navigation has clear active states and visible focus. Reduced-motion preferences disable transitions/entry animation.
+- Tab content stays still: no whole-page fade/slide or forced remount. Selection uses colour/underline and fixed font weights. Visible focus and reduced-motion support remain.
 - Sign-in, create-group and connection-confirmation dialogs wrap Tab/Shift+Tab, support Escape, choose an initial focus and restore focus to the trigger on close. A skip-to-content link is available to keyboard users.
 - New screen headings receive focus when appropriate. Private chat supports Ctrl/Command+Enter to send; ordinary Enter remains a newline. Incoming messages follow the bottom only when the reader is already near it, preserving older-message reading position.
 
@@ -41,3 +45,11 @@ The signed-in name/avatar opens an account menu with My profile, Settings and Lo
 - Standard build/lint/unit checks. Screenshots contain temporary QA profiles, not real community members.
 
 A native Android/iOS device test and user sessions with local residents are still useful follow-ups; desktop Chrome viewport tests do not replace those.
+
+## Stable tab switching
+
+Connection and group workspaces remain mounted after their first visit and are hidden when inactive. Their network work pauses while hidden. Cached results are scoped to the current account and bounded to twelve queries per workspace; logout/account changes unmount and clear them. Returning to a cached tab shows its content immediately, with background revalidation on the first page. Expanded pages remain expanded until explicit refresh or a relevant mutation. Search/interest/direction state is remembered per section.
+
+Uncached queries show static, height-reserved placeholders; active lists are not cleared during background refresh. Counts retain their last known values instead of resetting to zero. A stable scrollbar gutter and non-changing tab font weights avoid horizontal shifts. The Groups area row keeps its height between Explore and My groups.
+
+Controlled browser testing used 350ms API delays: cached Chats, My connections and Groups return transitions had zero empty-content frames and no page animation. Real PostgreSQL browser checks also covered 205 contacts, retained expanded pages, group creation/membership, query isolation and logout cleanup.

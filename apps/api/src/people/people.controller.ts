@@ -43,10 +43,14 @@ export class PeopleController {
     const u = await this.access.require(req, true);
     return this.people.request(u.id, id.toLowerCase());
   }
-  @Get('connections') async list(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+  @Get('connections') async list(
+    @Req() req: Request,
+    @Query() query: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     this.noStore(res);
     const u = await this.access.require(req);
-    return this.people.list(u.id);
+    return this.people.list(u.id, query);
   }
   @Get('connections/blocked') async blocked(
     @Req() req: Request,

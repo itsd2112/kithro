@@ -161,12 +161,27 @@ export const peopleListSchema = z.object({
   nextCursor: z.nullable(z.string()),
 });
 export type PeopleList = z.infer<typeof peopleListSchema>;
-export const connectionsListSchema = z.object({
-  incoming: z.array(personSchema),
-  outgoing: z.array(personSchema),
-  connected: z.array(personSchema),
+export const connectionSectionSchema = z.enum(['chats', 'connected', 'incoming', 'outgoing']);
+export type ConnectionSection = z.infer<typeof connectionSectionSchema>;
+export const connectionEntrySchema = z.extend(personSchema, {
+  updatedAt: z.iso.datetime(),
+  lastMessage: z.nullable(
+    z.object({ body: z.string(), mine: z.boolean(), createdAt: z.iso.datetime() }),
+  ),
 });
-export type ConnectionsList = z.infer<typeof connectionsListSchema>;
+export type ConnectionEntry = z.infer<typeof connectionEntrySchema>;
+export const connectionPageSchema = z.object({
+  section: connectionSectionSchema,
+  items: z.array(connectionEntrySchema),
+  nextCursor: z.nullable(z.string()),
+  counts: z.object({
+    chats: z.number(),
+    connected: z.number(),
+    incoming: z.number(),
+    outgoing: z.number(),
+  }),
+});
+export type ConnectionPage = z.infer<typeof connectionPageSchema>;
 export const blockedPeopleSchema = z.array(z.object({ id: z.uuid(), displayName: z.string() }));
 export const sendMessageSchema = z.object({
   clientMessageId: z.uuid(),

@@ -29,6 +29,7 @@ import {
   personSchema,
   type Person,
   type ConnectionPreference,
+  type ConnectionSection,
 } from '@aaspaas/contracts';
 import { DatabaseService } from '../database/database.service.js';
 import { accounts, profiles, connections, directMessages } from '../database/schema.js';
@@ -272,46 +273,136 @@ export class PeopleService {
       }),
     );
   }
-  async list(actor: string) {
+  async list(actor: string, query: unknown) {
     return this.safe(async () => {
       const viewer = await this.viewer(actor);
-      const rows = await this.database.db
-        .select()
-        .from(connections)
-        .where(
-          and(
-            or(eq(connections.accountA, actor), eq(connections.accountB, actor)),
-            eq(connections.blockedA, false),
-            eq(connections.blockedB, false),
-            inArray(connections.state, ['pending', 'accepted']),
-          ),
-        )
-        .orderBy(desc(connections.updatedAt))
-        .limit(200);
-      const partners = rows.map((p) => (p.accountA === actor ? p.accountB : p.accountA));
-      const data = partners.length
-        ? await this.database.db
-            .select()
-            .from(profiles)
-            .where(inArray(profiles.accountId, partners))
-        : [];
-      const result: { incoming: Person[]; outgoing: Person[]; connected: Person[] } = {
-        incoming: [],
-        outgoing: [],
-        connected: [],
+      const parsed = z
+        .object({
+          section: z.enum(['chats', 'connected', 'incoming', 'outgoing']).default('chats'),
+          q: z.string().trim().max(100).default(''),
+          interest: z.enum(['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies']).optional(),
+          cursor: z
+            .string()
+            .max(1000)
+            .regex(/^[A-Za-z0-9_-]+$/)
+            .optional(),
+        })
+        .safeParse(query);
+      if (!parsed.success) throw new BadRequestException('Check your connection filters.');
+      const f = parsed.data;
+      const sections: Record<ConnectionSection, SQL> = {
+        chats: and(eq(connections.state, 'accepted'), gt(connections.latestSequence, 0))!,
+        connected: eq(connections.state, 'accepted'),
+        incoming: and(eq(connections.state, 'pending'), ne(connections.requesterId, actor))!,
+        outgoing: and(eq(connections.state, 'pending'), eq(connections.requesterId, actor))!,
       };
-      for (const pair of rows) {
-        const partner = data.find(
-          (p) => p.accountId === (pair.accountA === actor ? pair.accountB : pair.accountA),
+      // Match ageInYears' birthday rule (including leap days) in the database,
+      // so eligibility filtering happens before counts and page boundaries.
+      const age = sql`extract(year from ${indiaCalendarDate()}::date) - extract(year from ${profiles.birthDate}) - CASE WHEN to_char(${profiles.birthDate},'MMDD') > to_char(${indiaCalendarDate()}::date,'MMDD') THEN 1 ELSE 0 END`;
+      const scope = and(
+        or(eq(connections.accountA, actor), eq(connections.accountB, actor)),
+        eq(connections.blockedA, false),
+        eq(connections.blockedB, false),
+        inArray(connections.state, ['accepted', 'pending']),
+        isNotNull(profiles.onboardedAt),
+        sql`(${age}) BETWEEN 18 AND 130`,
+        or(eq(connections.state, 'accepted'), eq(profiles.discoverable, true)),
+      )!;
+      const partner = eq(
+        profiles.accountId,
+        sql`CASE WHEN ${connections.accountA}=${actor} THEN ${connections.accountB} ELSE ${connections.accountA} END`,
+      );
+      const where: SQL[] = [scope, sections[f.section]];
+      if (f.q) {
+        const pattern = '%' + f.q.replace(/[\\%_]/g, '\\$&') + '%';
+        where.push(
+          or(
+            ilike(profiles.displayName, pattern),
+            ilike(profiles.locality, pattern),
+            ilike(profiles.district, pattern),
+            ilike(profiles.connectionPurpose, pattern),
+            sql`array_to_string(${profiles.interests},' ') ILIKE ${pattern}`,
+          )!,
         );
-        if (!partner || !adult(partner) || (pair.state === 'pending' && !partner.discoverable))
-          continue;
-        const dto = this.dto(partner, viewer, pair);
-        if (dto.status === 'accepted') result.connected.push(dto);
-        else if (dto.status === 'incoming') result.incoming.push(dto);
-        else result.outgoing.push(dto);
       }
-      return result;
+      if (f.interest) where.push(sql`${f.interest}=ANY(${profiles.interests})`);
+      if (f.cursor) {
+        try {
+          const cursor = z
+            .object({
+              section: z.string(),
+              q: z.string(),
+              interest: z.string(),
+              at: z.iso.datetime(),
+              id: z.uuid(),
+            })
+            .parse(JSON.parse(Buffer.from(f.cursor, 'base64url').toString('utf8')));
+          if (
+            cursor.section !== f.section ||
+            cursor.q !== f.q ||
+            cursor.interest !== (f.interest ?? '')
+          )
+            throw new Error('Filter mismatch');
+          where.push(
+            or(
+              lt(connections.updatedAt, new Date(cursor.at)),
+              and(eq(connections.updatedAt, new Date(cursor.at)), lt(connections.id, cursor.id)),
+            )!,
+          );
+        } catch {
+          throw new BadRequestException('Invalid connection cursor. Refresh this list.');
+        }
+      }
+      const [totals] = await this.database.db
+        .select({
+          chats: sql<number>`count(*) FILTER (WHERE ${sections.chats})::int`,
+          connected: sql<number>`count(*) FILTER (WHERE ${sections.connected})::int`,
+          incoming: sql<number>`count(*) FILTER (WHERE ${sections.incoming})::int`,
+          outgoing: sql<number>`count(*) FILTER (WHERE ${sections.outgoing})::int`,
+        })
+        .from(connections)
+        .innerJoin(profiles, partner)
+        .where(scope);
+      const rows = await this.database.db
+        .select({
+          profile: profiles,
+          pair: connections,
+          lastMessage: sql<{
+            body: string;
+            mine: boolean;
+            createdAt: string;
+          } | null>`(SELECT json_build_object('body',left(dm.body,160),'mine',dm.sender_id=${actor},'createdAt',dm.created_at) FROM direct_messages dm WHERE ${connections.state}='accepted' AND dm.connection_id=${connections.id} AND dm.generation=${connections.generation} AND dm.sequence=${connections.latestSequence})`,
+        })
+        .from(connections)
+        .innerJoin(profiles, partner)
+        .where(and(...where))
+        .orderBy(desc(connections.updatedAt), desc(connections.id))
+        .limit(26);
+      const page = rows.slice(0, 25),
+        last = page.at(-1);
+      return {
+        section: f.section,
+        items: page.map((row) => ({
+          ...this.dto(row.profile, viewer, row.pair),
+          updatedAt: row.pair.updatedAt.toISOString(),
+          lastMessage: row.lastMessage
+            ? { ...row.lastMessage, createdAt: new Date(row.lastMessage.createdAt).toISOString() }
+            : null,
+        })),
+        nextCursor:
+          rows.length > 25 && last
+            ? Buffer.from(
+                JSON.stringify({
+                  section: f.section,
+                  q: f.q,
+                  interest: f.interest ?? '',
+                  at: last.pair.updatedAt.toISOString(),
+                  id: last.pair.id,
+                }),
+              ).toString('base64url')
+            : null,
+        counts: totals ?? { chats: 0, connected: 0, incoming: 0, outgoing: 0 },
+      };
     });
   }
   async action(actor: string, id: string, action: 'accept' | 'decline' | 'cancel' | 'remove') {

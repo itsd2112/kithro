@@ -1,3 +1,4 @@
+import { ListPlaceholder } from './components/ListPlaceholder';
 import { CreateGroupDialog } from './components/CreateGroupDialog';
 import { LiveGroupDetail } from './components/LiveGroupDetail';
 import { CommunityCard } from './components/CommunityCard';
@@ -18,16 +19,23 @@ export function GroupsWorkspace({
   csrfToken,
   onSignIn,
   onProfile,
+  active = true,
 }: {
   user: AccountProfile | null;
   csrfToken: string | null;
   onSignIn: () => void;
   onProfile: () => void;
+  active?: boolean;
 }) {
-  const [area, setArea] = useState('Dhampur');
-  const [interest, setInterest] = useState<Interest | 'All'>('All');
+  const [area, setArea] = useState(user?.locality ?? 'Dhampur');
+  const [interest, setInterest] = useState<Interest | 'All'>(user?.interests[0] ?? 'All');
   const [search, setSearch] = useState('');
   const [view, setView] = useState<'nearby' | 'mine'>('nearby');
+  const nearbyFilters = useRef({ interest, search });
+  const mineFilters = useRef<{ interest: Interest | 'All'; search: string }>({
+    interest: 'All',
+    search: '',
+  });
   const [showExamples, setShowExamples] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedLive, setSelectedLive] = useState<CommunityGroup | null>(null);
@@ -53,9 +61,10 @@ export function GroupsWorkspace({
       q: search,
     },
     user?.id,
+    active,
   );
   const lastGroupButton = useRef<HTMLButtonElement | null>(null);
-  const initializedAccount = useRef<string | null>(null);
+  const initializedAccount = useRef<string | null>(user?.onboarded ? user.id : null);
   useEffect(() => {
     if (user?.onboarded && initializedAccount.current !== user.id) {
       setArea(user.locality ?? 'Dhampur');
@@ -72,14 +81,16 @@ export function GroupsWorkspace({
         .includes(search.toLocaleLowerCase().trim()),
   );
   useEffect(() => {
-    if (!selectedLive && !selectedGroup)
+    if (active && !selectedLive && !selectedGroup)
       document.getElementById('discovery-title')?.focus({ preventScroll: true });
-  }, [view, selectedLive, selectedGroup]);
+  }, [active, view, selectedLive, selectedGroup]);
   function closeGroup() {
+    const restoreFocus = Boolean(selectedLive || selectedGroup);
     setSelectedLive(null);
     setSelectedGroup(null);
     requestAnimationFrame(() => {
-      if (lastGroupButton.current) document.getElementById(lastGroupButton.current.id)?.focus();
+      if (restoreFocus && lastGroupButton.current)
+        document.getElementById(lastGroupButton.current.id)?.focus({ preventScroll: true });
     });
   }
   function showGroup(group: ExampleGroup, button: HTMLButtonElement) {
@@ -88,6 +99,11 @@ export function GroupsWorkspace({
     window.scrollTo({ top: 0 });
   }
   function explore() {
+    if (view === 'mine') {
+      mineFilters.current = { interest, search };
+      setInterest(nearbyFilters.current.interest);
+      setSearch(nearbyFilters.current.search);
+    }
     closeGroup();
     setView('nearby');
   }
@@ -96,9 +112,12 @@ export function GroupsWorkspace({
       onSignIn();
       return;
     }
+    if (view === 'nearby') {
+      nearbyFilters.current = { interest, search };
+      setInterest(mineFilters.current.interest);
+      setSearch(mineFilters.current.search);
+    }
     closeGroup();
-    setInterest('All');
-    setSearch('');
     setView('mine');
   }
   function openCreate() {
@@ -128,7 +147,7 @@ export function GroupsWorkspace({
           My groups
         </button>
       </nav>
-      <div className="group-workspace-content" key={selectedLive?.id ?? selectedGroup?.id ?? view}>
+      <div className="group-workspace-content">
         {selectedLive ? (
           <LiveGroupDetail
             group={selectedLive}
@@ -147,8 +166,8 @@ export function GroupsWorkspace({
           <GroupPreview key={selectedGroup.id} group={selectedGroup} onClose={closeGroup} />
         ) : (
           <>
-            {view === 'nearby' && (
-              <div className="area-row">
+            <div className="area-row">
+              {view === 'nearby' ? (
                 <label className="area-picker">
                   <MapPin size={17} aria-hidden="true" />
                   <span className="sr-only">Choose your area</span>
@@ -169,8 +188,10 @@ export function GroupsWorkspace({
                     ))}
                   </select>
                 </label>
-              </div>
-            )}
+              ) : (
+                <span className="area-context">Your groups across all areas</span>
+              )}
+            </div>
             <section className="discovery-heading" aria-labelledby="discovery-title">
               <div>
                 <span className="eyebrow">Good company starts nearby</span>
@@ -228,61 +249,61 @@ export function GroupsWorkspace({
                   </button>
                 </div>
               )}
-              {live.loading ? (
-                <p className="group-loading" role="status">
-                  Finding your communities…
-                </p>
-              ) : live.groups.length ? (
-                <>
-                  <div className="group-grid">
-                    {live.groups.map((group) => (
-                      <CommunityCard
-                        key={group.id}
-                        group={group}
-                        onOpen={() => {
-                          setSelectedLive(group);
-                          window.scrollTo({ top: 0 });
-                        }}
-                      />
-                    ))}
-                  </div>
-                  {live.nextCursor && (
-                    <div className="load-more">
+              <div className="group-results" aria-busy={live.loading}>
+                {live.loading && !live.hasLoaded ? (
+                  <ListPlaceholder label="Finding your communities…" />
+                ) : live.groups.length ? (
+                  <>
+                    <div className="group-grid">
+                      {live.groups.map((group) => (
+                        <CommunityCard
+                          key={group.id}
+                          group={group}
+                          onOpen={() => {
+                            setSelectedLive(group);
+                            window.scrollTo({ top: 0 });
+                          }}
+                        />
+                      ))}
+                    </div>
+                    {live.nextCursor && (
+                      <div className="load-more">
+                        <button
+                          className="secondary-button"
+                          onClick={() => void live.loadMore()}
+                          disabled={live.moreLoading}
+                        >
+                          {live.moreLoading ? 'Loading…' : 'Load more groups'}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  !live.error && (
+                    <div className="empty-state">
+                      <Users size={28} aria-hidden="true" />
+                      <h3>
+                        {search || interest !== 'All'
+                          ? 'No matching groups'
+                          : view === 'mine'
+                            ? 'No groups joined yet'
+                            : 'No groups here yet'}
+                      </h3>
+                      <p>
+                        {view === 'mine'
+                          ? 'Find a community in Explore, or start one of your own.'
+                          : 'Start a little community for people who share your interests.'}
+                      </p>
                       <button
                         className="secondary-button"
-                        onClick={() => void live.loadMore()}
-                        disabled={live.moreLoading}
+                        onClick={view === 'mine' ? explore : openCreate}
                       >
-                        {live.moreLoading ? 'Loading…' : 'Load more groups'}
+                        {view === 'mine' ? 'Explore groups' : 'Start the first group'}
                       </button>
                     </div>
-                  )}
-                </>
-              ) : (
-                !live.error && (
-                  <div className="empty-state">
-                    <Users size={28} aria-hidden="true" />
-                    <h3>
-                      {search || interest !== 'All'
-                        ? 'No matching groups'
-                        : view === 'mine'
-                          ? 'No groups joined yet'
-                          : 'No groups here yet'}
-                    </h3>
-                    <p>
-                      {view === 'mine'
-                        ? 'Find a community in Explore, or start one of your own.'
-                        : 'Start a little community for people who share your interests.'}
-                    </p>
-                    <button
-                      className="secondary-button"
-                      onClick={view === 'mine' ? explore : openCreate}
-                    >
-                      {view === 'mine' ? 'Explore groups' : 'Start the first group'}
-                    </button>
-                  </div>
-                )
-              )}
+                  )
+                )}
+              </div>
             </section>
             {view === 'nearby' && (
               <section className="example-section">
@@ -339,6 +360,8 @@ export function GroupsWorkspace({
           csrfToken={csrfToken}
           onClose={() => setCreateOpen(false)}
           onCreated={(group) => {
+            if (view === 'mine') mineFilters.current = { interest, search };
+            nearbyFilters.current = { interest: 'All', search: '' };
             setCreateOpen(false);
             setSelectedLive(group);
             setSelectedGroup(null);

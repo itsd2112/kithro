@@ -7,7 +7,7 @@ Groups are now PostgreSQL records. Anyone can browse public group metadata; crea
 - Explore filters real groups by town/village, district, interest and text search. Custom village names work. Search is literal, including `%` and `_`.
 - New group asks for name, purpose, interest, town/village and district. The creator becomes the first member automatically.
 - View group opens real group details. Join group adds the signed-in account; repeated joins never duplicate it. Leave group removes that account's membership.
-- My groups shows communities the account owns or joined, across locations. Opening it resets search/interest filters so memberships are not accidentally hidden.
+- My groups shows communities the account owns or joined, across locations. Its first visit starts without search/interest filters; subsequent visits remember its own filters separately from Explore. Cached lists stay visible during background refresh.
 - Example communities are available behind an explicit toggle, clearly labelled, and never seeded into the real tables. Their chat/Plans panels remain illustrative.
 - Real group messaging and Plans are not implemented. The real detail screen says so; it does not display fake conversations or enable a fake composer.
 

@@ -29,7 +29,7 @@ Every route requires a session and completed profile. Writes also require exact 
 | ------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | GET          | `/api/people`                   | Adult opt-in discovery; `locality`, `district`, `interest`, literal `q`, UUID `cursor`; 20 results/page |
 | POST         | `/api/people/:id/request`       | Request an eligible person; identical pending/accepted retries are idempotent                           |
-| GET          | `/api/connections`              | Most recent 200 active relationships, separated into incoming/outgoing/connected                        |
+| GET          | `/api/connections`              | 25 relationships/page; `section=chats                                                                   | connected | incoming | outgoing`, `q`, `interest`, opaque `cursor` |
 | PUT          | `/api/connections/:id/accept`   | Recipient acceptance; accepted retry is idempotent                                                      |
 | POST         | `/api/connections/:id/decline`  | Recipient declines                                                                                      |
 | DELETE       | `/api/connections/:id/request`  | Sender cancels                                                                                          |
@@ -39,7 +39,21 @@ Every route requires a session and completed profile. Writes also require exact 
 | GET          | `/api/connections/:id/messages` | Accepted participants only; latest 50, `before` or `after` sequence and optional expected `generation`  |
 | POST         | `/api/connections/:id/messages` | `{ body, clientMessageId, generation }`; 1–2000 characters                                              |
 
-Malformed input returns 400, unauthenticated access 401, ineligible/state-restricted operations 403, unavailable/unowned/blocked connections 404, conflicting state/generation 409, quotas 429 and sanitized database failures 503. Blocked state is not exposed to the other person. Connection lists currently have bounded recent-history responses; full connection-list pagination remains a scaling follow-up.
+Malformed input returns 400, unauthenticated access 401, ineligible/state-restricted operations 403, unavailable/unowned/blocked connections 404, conflicting state/generation 409, quotas 429 and sanitized database failures 503. Blocked state is not exposed to the other person. Connection lists use cursor pagination with no 200-contact cutoff. The separate blocked-name endpoint remains bounded to 200.
+
+## Managing a larger network
+
+Connections opens on **Chats**. It shows accepted conversations with messages in their current generation, newest activity first, with a short plain-text latest-message preview, sender indicator and timestamp. These are conversation totals, not unread counts or read receipts.
+
+**My connections** includes all eligible accepted contacts, including people you have not messaged yet. **Requests** has Received and Sent views; its main badge counts incoming requests. Accept & chat accepts the request and opens the private conversation. Decline, cancel, remove and block retain their existing server permissions. Remove/block are under each row’s options, with confirmation.
+
+Lists use compact rows and fetch 25 items at a time. Load more appends the next page; there is no overall 200-connection cap. Name, town/village, district, purpose and interest search runs in PostgreSQL across the entire selected section, including pages not loaded yet. Interest filters are server-side too. Counts cover each whole section, independent of the current search. Each section remembers its search, interest filter and loaded pages. Clearing/changing filters starts the corresponding query; explicit refresh or a relevant mutation resets its cursor.
+
+Pagination sorts by activity timestamp plus connection UUID. Opaque cursors bind the section, normalized search and interest; mismatches return 400. New activity can move a row before the current cursor; Refresh returns the latest order, and the client deduplicates appended pages. This is live keyset pagination rather than a frozen snapshot.
+
+The first page refreshes every 15 seconds while visible, pausing while typing, using menus, sending actions or loading more. Later loaded pages remain stable across tab switches until manual refresh or a relevant mutation. Cached first pages revalidate without disappearing, and hidden workspaces pause polling. Latest previews are returned only for accepted relationships and their active conversation generation, so pending re-requests and reaccepted connections cannot reveal old-history snippets.
+
+Migration `0006_connection_activity_indexes.sql` adds account/activity/UUID indexes for both sides of a connection. No new paid service or infrastructure is needed.
 
 ## Persistence and concurrency
 
@@ -52,7 +66,7 @@ Migration `0005_people_connections.sql` adds profile visibility/purpose, `connec
 - Client message IDs are unique per sender, connection and generation. Identical retries return the saved message; reusing a key with different text returns 409. The frontend retains a failed message's key for retry.
 - Reacceptance increments the generation and resets its sequence. Reads always select the active generation, so unblocking/reconnecting cannot expose old history through cursor manipulation. Earlier rows remain in storage; user deletion/retention policy is a follow-up.
 
-No Redis, paid realtime service or extra hosting component is added. Reporting/moderation, deletion/retention controls, connection-list pagination, and production operational review remain follow-up work before a wider launch.
+No Redis, paid realtime service or extra hosting component is added. Reporting/moderation, deletion/retention controls, blocked-list pagination, and production operational review remain follow-up work before a wider launch.
 
 ## Verification
 
@@ -64,6 +78,8 @@ npm run groups:smoke
 npm run people:smoke
 ```
 
-The people smoke uses actual HTTP and PostgreSQL with isolated fixtures removed in `finally`. It covers opt-in/age/preferences/shared interests, privacy, Origin/CSRF, request concurrency and recipient permissions, accepted-only messages, idempotent sends, ordering/pagination, DOB-change revocation, block/send races, independent blocks, reconnect generations and persistent request quotas. It does not call Google.
+The people smoke uses actual HTTP and PostgreSQL with isolated fixtures removed in `finally`. It covers opt-in/age/preferences/shared interests, privacy, Origin/CSRF, request concurrency and recipient permissions, accepted-only messages, idempotent sends, ordering/pagination, DOB-change revocation, block/send races, independent blocks, reconnect generations and persistent request quotas. It also verifies 205 contacts across nine pages with tied timestamps, full-list/literal search and interest filters, counts, chat ordering/previews, cursor isolation, eligibility and old-generation preview protection. It does not call Google.
 
 Browser verification uses two isolated database sessions for explicit opt-in → discovery → request → acceptance → two-way chat → block revocation, plus persistence, Groups navigation and 320–1140px layouts. Screenshots `aaspaas-people-example.png`, `aaspaas-connections-example.png` and `aaspaas-private-chat-example.png` show temporary QA accounts, removed after testing.
+
+The paginated UI was browser-tested with 205 temporary contacts: full-list search before loading later pages, all pages reachable, requests/directions, accept-and-chat, cancel/decline, keyboard tabs, block/unblock and 320–1140px light/dark layouts. Screenshots `aaspaas-connections-desktop.png`, `aaspaas-connections-mobile.png` and `aaspaas-connections-dark.png` contain those temporary QA contacts; fixtures are removed after testing.

@@ -176,6 +176,8 @@ export const connections = pgTable(
   (table) => [
     uniqueIndex('connections_pair_idx').on(table.accountA, table.accountB),
     index('connections_b_idx').on(table.accountB),
+    index('connections_a_activity_idx').on(table.accountA, table.updatedAt.desc(), table.id.desc()),
+    index('connections_b_activity_idx').on(table.accountB, table.updatedAt.desc(), table.id.desc()),
     index('connections_requester_idx').on(table.requesterId, table.requestedAt),
     check('connections_canonical_pair', sql`${table.accountA} < ${table.accountB}`),
     check(

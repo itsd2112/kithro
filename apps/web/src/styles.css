@@ -2306,19 +2306,6 @@ textarea:focus-visible {
 .mobile-nav button[aria-current] {
   background: var(--tint);
 }
-.view-content {
-  animation: view-enter 0.16s ease-out;
-}
-@keyframes view-enter {
-  from {
-    opacity: 0.65;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 summary:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 3px;
@@ -2380,9 +2367,6 @@ summary:focus-visible {
   background: var(--tint);
   color: var(--brand);
   font-weight: 600;
-}
-.group-workspace-content {
-  animation: view-enter 0.16s ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .group-workspace-content {
@@ -2791,4 +2775,471 @@ summary:focus-visible {
 .app-header > .account-menu,
 .app-header > .sign-in {
   margin-left: auto;
+}
+
+/* Scalable connection lists: compact rows, section totals and bounded pages. */
+.connections-workspace {
+  padding-top: 20px;
+}
+.connection-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  border: 1px solid var(--line);
+  padding: 5px;
+  background: var(--panel);
+  border-radius: 13px;
+  margin: 25px 0 20px;
+}
+.connection-tabs > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  border-radius: 9px;
+  padding: 10px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+}
+.connection-tabs > button[aria-selected='true'] {
+  background: var(--tint);
+  color: var(--brand);
+  font-weight: 600;
+}
+.connection-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--surface);
+  font-weight: 500;
+}
+.connection-tabs [aria-selected='true'] .connection-count {
+  background: var(--panel);
+}
+.connection-filters {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.connections-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.connections-search > svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.connections-search:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.connections-search input {
+  background: transparent;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  border: 0;
+  min-height: 48px;
+  outline: none;
+  font-size: 14px;
+}
+.connections-search input:focus-visible {
+  outline: none;
+}
+.connections-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.connection-interest {
+  position: relative;
+  flex-shrink: 0;
+}
+.connection-interest select {
+  appearance: none;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 48px;
+  min-width: 155px;
+  padding: 10px 35px 10px 13px;
+  font-size: 13px;
+}
+.connection-interest > svg {
+  position: absolute;
+  right: 12px;
+  top: 17px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.request-directions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  background: var(--panel);
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+.request-directions > button {
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  min-height: 44px;
+  font-size: 12px;
+  padding: 10px 15px;
+}
+.request-directions [aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--brand);
+  font-weight: 600;
+}
+.request-directions span {
+  margin-left: 7px;
+  font-weight: 400;
+}
+.connection-list-caption {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 12px 0;
+  line-height: 1.6;
+}
+.connection-list {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.connection-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 18px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.connection-row:last-child {
+  border-bottom: 0;
+}
+.connection-avatar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--brand);
+  border-radius: 14px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.connection-row-copy {
+  min-width: 0;
+}
+.connection-row-copy h3 {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.6;
+}
+.connection-row-location {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 3px 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.connection-preview {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.6;
+}
+.connection-row-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 7px;
+}
+.connection-row-actions > time {
+  font-size: 10px;
+  color: var(--muted);
+  padding-right: 8px;
+}
+.connection-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.connection-action-buttons .primary-button {
+  min-width: 85px;
+}
+.connection-options-menu {
+  position: relative;
+}
+.connection-options-menu summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 8px;
+  min-width: 38px;
+  min-height: 44px;
+  text-align: center;
+  color: var(--muted);
+}
+.connection-options-menu summary::-webkit-details-marker {
+  display: none;
+}
+.connection-options-menu > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  width: 185px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 8px 24px #19121f1a;
+  z-index: 8;
+}
+.connection-options-menu button {
+  display: block;
+  background: transparent;
+  color: var(--ink);
+  width: 100%;
+  text-align: left;
+  padding: 12px 10px;
+  border-radius: 6px;
+  min-height: 44px;
+  font-size: 12px;
+}
+.connection-options-menu button:hover {
+  background: var(--tint);
+}
+.connections-workspace > .blocked-list {
+  margin-top: 28px;
+}
+@media (max-width: 640px) {
+  .connection-filters {
+    flex-direction: column;
+  }
+  .connections-search input,
+  .connection-interest select {
+    font-size: 16px;
+  }
+  .connection-interest select {
+    width: 100%;
+  }
+  .connection-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 15px;
+  }
+  .connection-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+  .connection-row-actions {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .connection-row-actions > time {
+    width: 100%;
+  }
+  .connection-action-buttons {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .connection-options-menu {
+    margin-left: auto;
+  }
+}
+@media (max-width: 530px) {
+  .connection-tabs > button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .connection-tabs > button > svg {
+    display: none;
+  }
+  .connection-tabs > button > span:not(.connection-count) {
+    min-height: 29px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .connection-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 15px 12px;
+  }
+  .connection-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .connection-row-actions {
+    grid-column: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+  .connection-action-buttons {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .connection-row:not(.is-request) .primary-button {
+    min-width: 54px;
+    padding: 9px;
+  }
+  .connection-row:not(.is-request) .primary-button > svg {
+    display: none;
+  }
+  .connection-row:not(.is-request) .connection-options-menu summary {
+    min-width: 44px;
+    padding-inline: 4px;
+  }
+  .connection-row-actions > time {
+    width: auto;
+    padding-right: 4px;
+  }
+  .connection-row.is-request {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .connection-row.is-request .connection-row-actions {
+    grid-column: 2;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .connection-row.is-request .connection-action-buttons {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 8px;
+  }
+}
+
+/* Keep tab changes steady: reserve the scrollbar and use static loading rows. */
+:root {
+  scrollbar-gutter: stable;
+}
+.connection-panel,
+.group-results {
+  min-height: 360px;
+}
+.workspace-loading {
+  min-height: 640px;
+  padding-top: 90px;
+}
+.list-placeholder {
+  min-height: 360px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 8px 18px;
+}
+.placeholder-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 100px;
+  border-bottom: 1px solid var(--line);
+}
+.placeholder-row:last-child {
+  border: 0;
+}
+.placeholder-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  background: var(--tint);
+}
+.placeholder-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+.placeholder-copy > span {
+  display: block;
+  height: 10px;
+  width: 45%;
+  border-radius: 4px;
+  background: var(--line);
+}
+.placeholder-copy > span:last-child {
+  width: 70%;
+  height: 8px;
+}
+.placeholder-action {
+  height: 36px;
+  width: 66px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+@media (max-width: 530px) {
+  .list-placeholder {
+    padding-inline: 12px;
+  }
+  .placeholder-row {
+    gap: 10px;
+  }
+  .placeholder-action {
+    width: 48px;
+  }
+}
+
+.area-row {
+  min-height: 44px;
+}
+.area-context {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Active colours indicate selection without changing tab label widths. */
+.main-nav button,
+.main-nav button[aria-current],
+.group-navigation button,
+.group-navigation button[aria-current],
+.connection-tabs > button,
+.connection-tabs > button[aria-selected='true'] {
+  font-weight: 500;
+}
+@media (max-width: 530px) {
+  .mobile-nav button {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+  }
+  .mobile-nav button[aria-current] {
+    font-weight: 500;
+  }
 }

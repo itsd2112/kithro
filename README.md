@@ -41,7 +41,7 @@ The database includes a locality hierarchy, Google accounts, profiles, browser-b
 
 The home screen is people-first: adults (18+) explicitly opt in to shared-interest discovery, send connection requests, and chat privately after acceptance. DOB and email stay private; optional preferences work both ways. Blocking/removing revokes chat access. See [the people and chat guide](docs/people-and-chat.md). Signup and groups remain available without this adult-only discovery feature.
 
-Explore and My groups use real PostgreSQL groups and memberships. Signed-in users with completed profiles can create, join and leave groups. See [the groups guide](docs/groups.md) for permissions and verification. Illustrative communities are available behind a clearly labelled toggle; group messaging, Socket.IO, Plans and moderation remain upcoming milestones. Direct chat currently uses HTTP polling.
+Explore and My groups use real PostgreSQL groups and memberships. Signed-in users with completed profiles can create, join and leave groups. See [the groups guide](docs/groups.md) for permissions and verification. Illustrative communities are available behind a clearly labelled toggle; group messaging, Socket.IO, Plans and moderation remain upcoming milestones. Direct chat currently uses HTTP polling. Connections has Chats, My connections and Requests, compact rows, server-side search and 25-record cursor pagination without the old 200-contact cutoff.
 
 ## Useful commands
 
@@ -79,6 +79,9 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - [Current mobile](design/screens/aaspaas-mobile.png)
 - [Current dark mode](design/screens/aaspaas-dark.png)
 - [People discovery with temporary QA profiles](design/screens/aaspaas-people-example.png)
+- [Paginated connections desktop](design/screens/aaspaas-connections-desktop.png)
+- [Paginated connections mobile](design/screens/aaspaas-connections-mobile.png)
+- [Paginated connections dark mode](design/screens/aaspaas-connections-dark.png)
 - [Connections with temporary QA profiles](design/screens/aaspaas-connections-example.png)
 - [Private chat with temporary QA profiles](design/screens/aaspaas-private-chat-example.png)
 - [Create group example](design/screens/aaspaas-create-group-example.png)

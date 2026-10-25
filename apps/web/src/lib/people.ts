@@ -1,6 +1,6 @@
 import {
   peopleListSchema,
-  connectionsListSchema,
+  connectionPageSchema,
   blockedPeopleSchema,
   threadSchema,
   directMessageSchema,
@@ -40,8 +40,8 @@ export async function peopleRequest(path: string, options: RequestInit = {}) {
 }
 export const getPeople = async (query: URLSearchParams, signal?: AbortSignal) =>
   peopleListSchema.parse(await peopleRequest('/people?' + query, { signal }));
-export const getConnections = async (signal?: AbortSignal) =>
-  connectionsListSchema.parse(await peopleRequest('/connections', { signal }));
+export const getConnections = async (query: URLSearchParams, signal?: AbortSignal) =>
+  connectionPageSchema.parse(await peopleRequest('/connections?' + query, { signal }));
 export const getBlocked = async (signal?: AbortSignal) =>
   blockedPeopleSchema.parse(await peopleRequest('/connections/blocked', { signal }));
 export const connectionAction = (path: string, method: string, csrfToken: string) =>

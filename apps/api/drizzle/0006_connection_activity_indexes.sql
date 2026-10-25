@@ -1,0 +1,2 @@
+CREATE INDEX "connections_a_activity_idx" ON "connections" USING btree ("account_a","updated_at" DESC NULLS LAST,"id" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "connections_b_activity_idx" ON "connections" USING btree ("account_b","updated_at" DESC NULLS LAST,"id" DESC NULLS LAST);
