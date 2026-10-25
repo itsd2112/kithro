@@ -1,0 +1,237 @@
+import { useState } from 'react';
+import { indiaCalendarDate } from '@aaspaas/contracts';
+export type FieldErrors = Record<string, string>;
+export function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p className="field-error" id={id}>
+      {message}
+    </p>
+  ) : null;
+}
+export function focusFirstError(form: HTMLFormElement) {
+  requestAnimationFrame(() => {
+    const field = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const details = field?.closest('details');
+    if (details) details.open = true;
+    field?.focus();
+    field?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+}
+const towns: Record<string, string[]> = {
+  Bijnor: ['Dhampur', 'Sherkot', 'Bijnor'],
+  Meerut: ['Meerut'],
+  Moradabad: ['Moradabad'],
+};
+export function LocationFields({
+  prefix = '',
+  locality,
+  district,
+  onLocality,
+  onDistrict,
+  errors = {},
+}: {
+  prefix?: string;
+  locality: string;
+  district: string;
+  onLocality: (value: string) => void;
+  onDistrict: (value: string) => void;
+  errors?: FieldErrors;
+}) {
+  const id = (name: string) => (prefix ? `${prefix}-${name}` : name);
+  const knownDistrict = Object.hasOwn(towns, district);
+  const options = towns[district] ?? [];
+  const [customDistrict, setCustomDistrict] = useState(Boolean(district && !knownDistrict));
+  const [customTown, setCustomTown] = useState(Boolean(locality && !options.includes(locality)));
+  return (
+    <div className="form-row location-fields">
+      <div>
+        <label className="form-label" htmlFor={id('district-select')}>
+          District <span className="label-translation">ज़िला</span>
+        </label>
+        <select
+          id={id('district-select')}
+          name="districtChoice"
+          aria-required="true"
+          value={customDistrict ? 'other' : district}
+          aria-invalid={Boolean(errors.district && !customDistrict)}
+          aria-describedby={errors.district ? id('district-error') : undefined}
+          onChange={(e) => {
+            const value = e.target.value;
+            setCustomDistrict(value === 'other');
+            onDistrict(value === 'other' ? '' : value);
+            if (!customTown) onLocality('');
+          }}
+        >
+          <option value="">Choose district</option>
+          {Object.keys(towns).map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+          <option value="other">Other district — type its name</option>
+        </select>
+        {customDistrict && (
+          <>
+            <label className="form-label custom-location-label" htmlFor={id('district')}>
+              Your district name
+            </label>
+            <input
+              id={id('district')}
+              name="district"
+              autoComplete="address-level2"
+              value={district}
+              maxLength={100}
+              placeholder="Type your district"
+              aria-invalid={Boolean(errors.district)}
+              aria-describedby={errors.district ? id('district-error') : undefined}
+              onChange={(e) => onDistrict(e.target.value)}
+            />
+          </>
+        )}
+        <FieldError id={id('district-error')} message={errors.district} />
+      </div>
+      <div>
+        <label className="form-label" htmlFor={id('locality-select')}>
+          Town or village <span className="label-translation">शहर / गाँव</span>
+        </label>
+        <select
+          id={id('locality-select')}
+          name="localityChoice"
+          aria-required="true"
+          value={customTown ? 'other' : locality}
+          aria-invalid={Boolean(errors.locality && !customTown)}
+          aria-describedby={`${id('locality-hint')}${errors.locality ? ' ' + id('locality-error') : ''}`}
+          onChange={(e) => {
+            const value = e.target.value;
+            setCustomTown(value === 'other');
+            onLocality(value === 'other' ? '' : value);
+          }}
+        >
+          <option value="">Choose town or village</option>
+          {options.map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+          <option value="other">My town / village isn’t listed</option>
+        </select>
+        {customTown && (
+          <>
+            <label className="form-label custom-location-label" htmlFor={id('locality')}>
+              Your town or village name
+            </label>
+            <input
+              id={id('locality')}
+              name="locality"
+              autoComplete="address-level3"
+              value={locality}
+              maxLength={100}
+              placeholder="Type in English or Hindi"
+              aria-invalid={Boolean(errors.locality)}
+              aria-describedby={`${id('locality-hint')}${errors.locality ? ' ' + id('locality-error') : ''}`}
+              onChange={(e) => onLocality(e.target.value)}
+            />
+          </>
+        )}
+        <p className="field-hint" id={id('locality-hint')}>
+          Not listed? Choose the last option and type its name.
+        </p>
+        <FieldError id={id('locality-error')} message={errors.locality} />
+      </div>
+    </div>
+  );
+}
+export function BirthDateField({
+  value,
+  onChange,
+  error,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) {
+  const parts = value.split('-');
+  const year = parts[0] ?? '',
+    month = parts[1] ?? '',
+    day = parts[2] ?? '';
+  const nowYear = Number(indiaCalendarDate().slice(0, 4));
+  function change(index: number, next: string) {
+    const nextParts = [year, month, day];
+    nextParts[index] = next;
+    onChange(nextParts.every((v) => !v) ? '' : nextParts.join('-'));
+  }
+  return (
+    <fieldset className="birthday-field">
+      <legend className="form-label">
+        Date of birth <span className="optional-label">Optional · जन्म तिथि</span>
+      </legend>
+      <div className="birthday-selects">
+        {[
+          {
+            label: 'Day',
+            value: day,
+            index: 2,
+            values: Array.from({ length: 31 }, (_, i) => ({
+              value: String(i + 1).padStart(2, '0'),
+              label: String(i + 1),
+            })),
+          },
+          {
+            label: 'Month',
+            value: month,
+            index: 1,
+            values: [
+              'January',
+              'February',
+              'March',
+              'April',
+              'May',
+              'June',
+              'July',
+              'August',
+              'September',
+              'October',
+              'November',
+              'December',
+            ].map((label, i) => ({ value: String(i + 1).padStart(2, '0'), label })),
+          },
+          {
+            label: 'Year',
+            value: year,
+            index: 0,
+            values: Array.from({ length: 131 }, (_, i) => ({
+              value: String(nowYear - i),
+              label: String(nowYear - i),
+            })),
+          },
+        ].map((item) => (
+          <div key={item.label}>
+            <label className="sr-only" htmlFor={`birth-${item.label.toLowerCase()}`}>
+              Birth {item.label.toLowerCase()}
+            </label>
+            <select
+              id={`birth-${item.label.toLowerCase()}`}
+              value={item.value}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'birth-date-hint birth-date-error' : 'birth-date-hint'}
+              onChange={(e) => change(item.index, e.target.value)}
+            >
+              <option value="">{item.label}</option>
+              {item.values.map((v) => (
+                <option key={v.value} value={v.value}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+      <FieldError id="birth-date-error" message={error} />
+      {value && (
+        <button className="text-button clear-birthday" type="button" onClick={() => onChange('')}>
+          Clear birthday
+        </button>
+      )}
+    </fieldset>
+  );
+}

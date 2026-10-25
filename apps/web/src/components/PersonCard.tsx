@@ -4,12 +4,14 @@ type Action = 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block';
 export function PersonCard({
   person: p,
   busy,
+  pending = false,
   onAction,
   onChat,
   onConnections,
 }: {
   person: Person;
   busy: boolean;
+  pending?: boolean;
   onAction: (action: Action, person: Person) => void;
   onChat: (person: Person) => void;
   onConnections?: () => void;
@@ -41,11 +43,14 @@ export function PersonCard({
           <span key={i}>{i === 'Study' ? 'Study & exams' : i}</span>
         ))}
       </div>
+      {p.status === 'none' && (
+        <p className="card-connection-hint">Send a request. Chat opens after they accept.</p>
+      )}
       <div className="person-actions">
         {p.status === 'none' && (
           <button className="primary-button" disabled={busy} onClick={() => onAction('request', p)}>
             <UserPlus size={15} />
-            Connect
+            {pending ? 'Sending…' : 'Connect'}
           </button>
         )}
         {p.status === 'outgoing' && (
@@ -68,7 +73,7 @@ export function PersonCard({
                 disabled={busy}
                 onClick={() => onAction('accept', p)}
               >
-                Accept
+                {pending ? 'Accepting…' : 'Accept request'}
               </button>
               <button
                 className="text-button"

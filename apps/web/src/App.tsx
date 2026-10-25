@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -20,6 +20,7 @@ import {
 import { useAuth } from './hooks/use-auth';
 import { SignInDialog } from './components/SignInDialog';
 import { ProfileOnboarding } from './components/ProfileOnboarding';
+import { ConfirmConnectionDialog } from './components/ConfirmConnectionDialog';
 import { PersonCard } from './components/PersonCard';
 import { DirectChat } from './components/DirectChat';
 import { getPeople, getConnections, getBlocked, connectionAction } from './lib/people';
@@ -49,6 +50,13 @@ export function App() {
   const [loading, setLoading] = useState(false);
   const [moreLoading, setMoreLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [busyPerson, setBusyPerson] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    action: 'block' | 'remove';
+    person: { id: string; displayName: string; connectionId?: string | null };
+  } | null>(null);
+  const main = useRef<HTMLElement>(null);
+  const shouldFocus = useRef(false);
   const [error, setError] = useState('');
   const [chat, setChat] = useState<Person | null>(null);
   const adult = Boolean(user?.onboarded && user.age !== null && user.age >= 18);
@@ -109,6 +117,7 @@ export function App() {
     setChat(null);
     setError('');
     setNotice('');
+    shouldFocus.current = true;
     setView(next);
     window.scrollTo({ top: 0 });
   }
@@ -119,15 +128,13 @@ export function App() {
   async function act(
     action: 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock',
     p: { id: string; connectionId?: string | null; displayName: string },
+    confirmed = false,
   ) {
     if (!auth.session?.csrfToken || busy) return;
-    if (
-      (action === 'block' || action === 'remove') &&
-      !window.confirm(
-        `${action === 'block' ? 'Block' : 'Remove'} ${p.displayName}? Chat access will end. ${action === 'block' ? 'Unblocking will not restore the connection.' : 'You can request a new connection after seven days.'}`,
-      )
-    )
+    if ((action === 'block' || action === 'remove') && !confirmed) {
+      setConfirmation({ action, person: p });
       return;
+    }
     const route: Record<typeof action, [string, string]> = {
       request: [`/people/${p.id}/request`, 'POST'],
       accept: [`/connections/${p.connectionId}/accept`, 'PUT'],
@@ -138,6 +145,7 @@ export function App() {
       unblock: [`/people/${p.id}/block`, 'DELETE'],
     };
     setBusy(true);
+    setBusyPerson(p.id);
     setError('');
     try {
       const [path, method] = route[action];
@@ -156,6 +164,7 @@ export function App() {
       setError(e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setBusy(false);
+      setBusyPerson(null);
     }
   }
   async function loadMore() {
@@ -182,12 +191,18 @@ export function App() {
       setMoreLoading(false);
     }
   }
+  useEffect(() => {
+    if (!shouldFocus.current || view === 'groups') return;
+    shouldFocus.current = false;
+    main.current?.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
+  }, [view]);
   const showProfile = user && (!user.onboarded || view === 'profile');
   const card = (p: Person, discover = false) => (
     <PersonCard
       key={p.id}
       person={p}
       busy={busy}
+      pending={busyPerson === p.id}
       onAction={(a, p) => void act(a, p)}
       onChat={(p) => {
         setChat(p);
@@ -209,6 +224,9 @@ export function App() {
     );
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <div className="preview-note">
         <span className="preview-badge">Development preview</span>
         <span>Local people. Shared purpose.</span>
@@ -256,7 +274,7 @@ export function App() {
             )}
           </button>
         </header>
-        <main>
+        <main tabIndex={-1} ref={main} id="main-content" className="view-content" key={view}>
           {notice && (
             <div className="auth-notice" role="status">
               <span>{notice}</span>
@@ -310,44 +328,46 @@ export function App() {
             />
           ) : (
             <>
-              <section className="people-hero">
-                <span className="eyebrow">
-                  <MapPin size={14} />A little closer to your people
-                </span>
-                <h1>
-                  Your next <em>“same here”</em>
-                  <br />
-                  could be nearby.
-                </h1>
-                <p>
-                  A study partner. A gym buddy. Someone to learn with.
-                  <br className="desktop-break" /> Find people around you who want to do the same
-                  things.
-                </p>
-                {!user && (
-                  <button
-                    className="primary-button"
-                    disabled={auth.loading}
-                    onClick={() => setSignIn(true)}
-                  >
-                    Find your people <ArrowRight size={16} />
-                  </button>
-                )}
-                <div className="purpose-notes" aria-label="Ways to connect">
-                  <span>
-                    <BookOpen size={16} />
-                    Study together
+              {view === 'people' && (
+                <section className={`people-hero ${user ? 'is-compact' : ''}`}>
+                  <span className="eyebrow">
+                    <MapPin size={14} />A little closer to your people
                   </span>
-                  <span>
-                    <Dumbbell size={16} />
-                    Show up together
-                  </span>
-                  <span>
-                    <Users size={16} />
-                    Start something
-                  </span>
-                </div>
-              </section>
+                  <h1 tabIndex={-1}>
+                    Find your kind of people.
+                    <br />
+                    <em>Right here, nearby.</em>
+                  </h1>
+                  <p>
+                    A study partner. A gym buddy. Someone to learn with.
+                    <br className="desktop-break" /> Find people around you who want to do the same
+                    things.
+                  </p>
+                  {!user && (
+                    <button
+                      className="primary-button"
+                      disabled={auth.loading}
+                      onClick={() => setSignIn(true)}
+                    >
+                      Find your people <ArrowRight size={16} />
+                    </button>
+                  )}
+                  <div className="purpose-notes" aria-label="Ways to connect">
+                    <span>
+                      <BookOpen size={16} />
+                      Study together
+                    </span>
+                    <span>
+                      <Dumbbell size={16} />
+                      Gym & fitness
+                    </span>
+                    <span>
+                      <Users size={16} />
+                      Sports & hobbies
+                    </span>
+                  </div>
+                </section>
+              )}
               {auth.loading ? (
                 <p className="group-loading" role="status">
                   Loading your account…
@@ -397,7 +417,9 @@ export function App() {
                 <section aria-labelledby="connections-title">
                   <div className="section-heading">
                     <div>
-                      <h2 id="connections-title">Your connections</h2>
+                      <h2 id="connections-title" tabIndex={-1}>
+                        Your connections
+                      </h2>
                       <p>A shared purpose. A conversation worth starting.</p>
                     </div>
                     <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
@@ -478,7 +500,9 @@ export function App() {
                 <section aria-labelledby="people-title">
                   <div className="section-heading">
                     <div>
-                      <h2 id="people-title">People with something in common</h2>
+                      <h2 id="people-title" tabIndex={-1}>
+                        People with something in common
+                      </h2>
                       <p>Shared interests first. Your preferences work both ways.</p>
                     </div>
                     <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
@@ -508,6 +532,9 @@ export function App() {
                         Search people or purpose
                       </span>
                       <input
+                        type="search"
+                        enterKeyHint="search"
+                        autoComplete="off"
                         maxLength={100}
                         value={search}
                         placeholder="e.g. SSC practice, running…"
@@ -531,6 +558,17 @@ export function App() {
                       </button>
                     ))}
                   </div>
+                  {(search || interest !== 'All') && (
+                    <button
+                      className="text-button reset-filters"
+                      onClick={() => {
+                        setSearch('');
+                        setInterest('All');
+                      }}
+                    >
+                      Clear search & filters
+                    </button>
+                  )}
                   {error ? (
                     <div className="form-error" role="alert">
                       {error}{' '}
@@ -552,7 +590,7 @@ export function App() {
                             disabled={moreLoading}
                             onClick={() => void loadMore()}
                           >
-                            Load more people
+                            {moreLoading ? 'Loading…' : 'Load more people'}
                           </button>
                         </div>
                       )}
@@ -612,6 +650,18 @@ export function App() {
           </nav>
         )}
       </div>
+      {confirmation && (
+        <ConfirmConnectionDialog
+          action={confirmation.action}
+          name={confirmation.person.displayName}
+          onCancel={() => setConfirmation(null)}
+          onConfirm={() => {
+            const { action, person } = confirmation;
+            setConfirmation(null);
+            void act(action, person, true);
+          }}
+        />
+      )}
       {signIn && (
         <SignInDialog
           configured={auth.session?.googleConfigured ?? false}

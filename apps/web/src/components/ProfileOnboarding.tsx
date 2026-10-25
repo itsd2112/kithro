@@ -1,9 +1,20 @@
 import { useRef, useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, LogOut, MapPin } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  LogOut,
+  Check,
+  ChevronDown,
+  BookOpen,
+  Dumbbell,
+  Trophy,
+  Lightbulb,
+  Sprout,
+  ShieldCheck,
+} from 'lucide-react';
 import {
   interestSchema,
   ageInYears,
-  indiaCalendarDate,
   profileInputSchema,
   type AccountProfile,
   type Interest,
@@ -12,7 +23,13 @@ import {
   type SessionResponse,
 } from '@aaspaas/contracts';
 import { saveProfile } from '../lib/auth';
-
+import {
+  BirthDateField,
+  FieldError,
+  LocationFields,
+  focusFirstError,
+  type FieldErrors,
+} from './FormFields';
 type Props = {
   user: AccountProfile;
   csrfToken: string;
@@ -20,28 +37,45 @@ type Props = {
   onSignOut: () => Promise<void>;
   onBack: () => void;
 };
+const interestDetails = {
+  Study: { label: 'Study & exams', hint: 'SSC, banking, school', icon: BookOpen },
+  Fitness: { label: 'Fitness', hint: 'Gym, walks, exercise', icon: Dumbbell },
+  Sports: { label: 'Sports', hint: 'Cricket, football, games', icon: Trophy },
+  Learning: { label: 'Learn a skill', hint: 'English, coding, music', icon: Lightbulb },
+  Hobbies: { label: 'Hobbies', hint: 'Reading, art, gardening', icon: Sprout },
+};
 export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack }: Props) {
-  const [displayName, setDisplayName] = useState(user.displayName);
-  const [locality, setLocality] = useState(user.locality ?? '');
-  const [district, setDistrict] = useState(user.district ?? '');
-  const [birthDate, setBirthDate] = useState(user.birthDate ?? '');
-  const [gender, setGender] = useState<Gender | ''>(user.gender ?? '');
-  const age = ageInYears(birthDate);
-  const isAdult = age !== null && age >= 18;
-  const [connectionPreference, setConnectionPreference] = useState<ConnectionPreference | ''>(
-    user.connectionPreference ?? '',
-  );
-  const [interests, setInterests] = useState<Interest[]>(user.interests);
-  const [discoverable, setDiscoverable] = useState(user.discoverable);
-  const [connectionPurpose, setConnectionPurpose] = useState(user.connectionPurpose);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [displayName, setDisplayName] = useState(user.displayName),
+    [locality, setLocality] = useState(user.locality ?? ''),
+    [district, setDistrict] = useState(user.district ?? '');
+  const [birthDate, setBirthDate] = useState(user.birthDate ?? ''),
+    [gender, setGender] = useState<Gender | ''>(user.gender ?? ''),
+    [connectionPreference, setConnectionPreference] = useState<ConnectionPreference | ''>(
+      user.connectionPreference ?? '',
+    );
+  const [interests, setInterests] = useState<Interest[]>(user.interests),
+    [discoverable, setDiscoverable] = useState(user.discoverable),
+    [connectionPurpose, setConnectionPurpose] = useState(user.connectionPurpose);
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [fields, setFields] = useState<FieldErrors>({});
   const heading = useRef<HTMLHeadingElement>(null);
+  const age = ageInYears(birthDate),
+    isAdult = age !== null && age >= 18;
   useEffect(() => {
     heading.current?.focus();
   }, []);
+  function clear(field: string) {
+    setFields((previous) => {
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
+    setError('');
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setError('');
     const result = profileInputSchema.safeParse({
       displayName,
@@ -52,288 +86,309 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
       gender: gender || null,
       connectionPreference: isAdult ? connectionPreference || null : null,
       discoverable: isAdult && discoverable,
-      connectionPurpose,
+      connectionPurpose: connectionPurpose.replace(/\s+/g, ' ').trim(),
     });
-    if (!result.success) {
-      setError(
-        'Enter a name, town/village and district (at least 2 characters), choose at least one interest and check any date of birth you entered.',
-      );
+    const next: FieldErrors = {};
+    if (!result.success)
+      for (const issue of result.error.issues) {
+        const key = String(issue.path[0]);
+        next[key] =
+          (
+            {
+              displayName: 'Enter your name (2–80 characters).',
+              locality: 'Enter your town or village (2–100 characters).',
+              district: 'Choose or enter your district (2–100 characters).',
+              interests: 'Choose at least one interest.',
+              birthDate: 'Choose a complete, valid birthday in the past.',
+              connectionPurpose: 'Keep your purpose under 160 characters, without < or >.',
+            } as FieldErrors
+          )[key] ?? 'Please check this field.';
+      }
+    if (isAdult && discoverable && connectionPurpose.replace(/\s+/g, ' ').trim().length < 10)
+      next.connectionPurpose = 'Tell people what you want to do together (at least 10 characters).';
+    setFields(next);
+    if (Object.keys(next).length) {
+      focusFirstError(form);
       return;
     }
-    if (isAdult && discoverable && connectionPurpose.trim().length < 10) {
-      setError('Add a short purpose of at least 10 characters to enable people discovery.');
-      return;
-    }
+    if (!result.success) return;
     setBusy(true);
     try {
       onSaved(await saveProfile(result.data, csrfToken));
-    } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : 'Could not save your profile. Please try again.',
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function signOut() {
-    setBusy(true);
-    setError('');
-    try {
-      await onSignOut();
-    } catch {
-      setError('Could not sign out. Please try again.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save. Please try again.');
     } finally {
       setBusy(false);
     }
   }
   return (
-    <section className="onboarding" aria-labelledby="onboarding-title">
+    <section className="onboarding profile-form" aria-labelledby="onboarding-title">
       {user.onboarded && (
         <button className="text-button" onClick={onBack}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to exploring
+          <ArrowLeft size={16} />
+          Back to people
         </button>
       )}
-      <span className="eyebrow">{user.onboarded ? 'Your corner of Aaspaas' : 'A quick hello'}</span>
+      <span className="eyebrow">{user.onboarded ? 'Your profile' : 'Welcome to Aaspaas'}</span>
       <h1 id="onboarding-title" ref={heading} tabIndex={-1}>
-        {user.onboarded ? 'Make yourself at home.' : 'Let’s find your kind of people.'}
+        {user.onboarded ? 'A little about you.' : 'Let’s set up your profile.'}
       </h1>
       <p className="onboarding-intro">
-        Just your name, where you’re from and what you enjoy. Small villages are welcome too.
+        Your name, your area and what you enjoy. That’s enough to get started.
       </p>
-      <form onSubmit={submit}>
-        <fieldset disabled={busy} onChange={() => setError('')}>
+      <form onSubmit={submit} noValidate aria-busy={busy}>
+        <fieldset disabled={busy}>
           <legend className="sr-only">Your profile</legend>
-          <label className="form-label" htmlFor="display-name">
-            What should we call you?
-          </label>
-          <input
-            id="display-name"
-            name="displayName"
-            autoComplete="name"
-            required
-            minLength={2}
-            maxLength={80}
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-          />
-          <div className="form-row">
-            <div>
-              <label className="form-label" htmlFor="locality">
-                Your town or village
-              </label>
-              <input
-                id="locality"
-                name="locality"
-                required
-                minLength={2}
-                maxLength={100}
-                list="nearby-localities"
-                placeholder="e.g. Dhampur or your village"
-                value={locality}
-                onChange={(event) => setLocality(event.target.value)}
-              />
-              <datalist id="nearby-localities">
-                <option value="Dhampur" />
-                <option value="Sherkot" />
-                <option value="Bijnor" />
-                <option value="Meerut" />
-                <option value="Moradabad" />
-              </datalist>
+          <section className="form-section" aria-labelledby="basics-title">
+            <div className="form-section-heading">
+              <span className="section-number">1</span>
+              <div>
+                <h2 id="basics-title">Your details</h2>
+                <p>These details are needed to get started.</p>
+              </div>
             </div>
-            <div>
-              <label className="form-label" htmlFor="district">
-                District
-              </label>
-              <input
-                id="district"
-                name="district"
-                required
-                minLength={2}
-                maxLength={100}
-                list="nearby-districts"
-                placeholder="e.g. Bijnor"
-                value={district}
-                onChange={(event) => setDistrict(event.target.value)}
-              />
-              <datalist id="nearby-districts">
-                <option value="Bijnor" />
-                <option value="Meerut" />
-                <option value="Moradabad" />
-              </datalist>
-            </div>
-          </div>
-          <p className="field-hint">
-            <MapPin size={13} aria-hidden="true" />
-            Your town or village is enough. No street address needed.
-          </p>
-          <section className="profile-details" aria-labelledby="personal-details-title">
-            <h2 id="personal-details-title">
-              A little about you <span>Optional</span>
-            </h2>
+            <label className="form-label" htmlFor="display-name">
+              Your name <span className="label-translation">आपका नाम</span>
+            </label>
+            <input
+              id="display-name"
+              name="displayName"
+              autoComplete="name"
+              enterKeyHint="next"
+              maxLength={80}
+              value={displayName}
+              aria-required="true"
+              aria-invalid={Boolean(fields.displayName)}
+              aria-describedby={fields.displayName ? 'display-name-error' : undefined}
+              onChange={(e) => {
+                setDisplayName(e.target.value);
+                clear('displayName');
+              }}
+            />
+            <FieldError id="display-name-error" message={fields.displayName} />
+            <LocationFields
+              locality={locality}
+              district={district}
+              onLocality={(v) => {
+                setLocality(v);
+                clear('locality');
+              }}
+              onDistrict={(v) => {
+                setDistrict(v);
+                clear('district');
+              }}
+              errors={fields}
+            />
             <p className="field-hint">
-              Your birthday stays private. Age and optional gender appear on your card only when you
-              enable people discovery.
+              <ShieldCheck size={14} />
+              Town or village only. No home address or live location.
             </p>
-            <div className="form-row">
-              <div>
-                <label className="form-label" htmlFor="birth-date">
-                  Date of birth (optional)
-                </label>
-                <input
-                  id="birth-date"
-                  name="birthDate"
-                  type="date"
-                  max={indiaCalendarDate()}
-                  value={birthDate}
-                  onChange={(event) => {
-                    setBirthDate(event.target.value);
-                    if ((ageInYears(event.target.value) ?? -1) < 18) setDiscoverable(false);
-                  }}
-                  aria-describedby="birth-date-hint"
-                />
-                <p id="birth-date-hint" className="field-hint">
-                  {age === null
-                    ? 'Your birthday stays private.'
-                    : `${age} ${age === 1 ? 'year' : 'years'} old · Birthday stays private.`}
-                </p>
-              </div>
-              <div>
-                <label className="form-label" htmlFor="gender">
-                  Gender (optional)
-                </label>
-                <select
-                  id="gender"
-                  name="gender"
-                  value={gender}
-                  onChange={(event) => setGender(event.target.value as Gender | '')}
-                >
-                  <option value="">Choose or skip</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="non_binary">Non-binary</option>
-                  <option value="prefer_not_to_say">Prefer not to say</option>
-                </select>
-              </div>
-            </div>
           </section>
-          <div className="connection-preference">
-            {isAdult ? (
-              <>
-                <label className="form-label" htmlFor="connection-preference">
-                  Connection preference <span className="optional-label">18+ · Optional</span>
-                </label>
-                <select
-                  id="connection-preference"
-                  value={connectionPreference}
-                  onChange={(event) =>
-                    setConnectionPreference(event.target.value as ConnectionPreference | '')
-                  }
-                  aria-describedby="preference-hint"
-                >
-                  <option value="">Choose or skip</option>
-                  <option value="any">Any gender</option>
-                  <option value="female">Women</option>
-                  <option value="male">Men</option>
-                  <option value="non_binary">Non-binary people</option>
-                </select>
-                <p id="preference-hint" className="field-hint">
-                  Used alongside shared interests and the other person’s preference. This preference
-                  stays private. Chat opens after acceptance.
-                </p>
-              </>
-            ) : (
-              <p className="field-hint">
-                Optional connection preferences are available to adults (18+) who add a date of
-                birth.
-              </p>
-            )}
-          </div>
-          <section className="discovery-settings" aria-labelledby="visibility-title">
-            <h2 id="visibility-title">
-              Meet people nearby <span className="optional-label">18+ · Optional</span>
-            </h2>
-            {isAdult ? (
-              <>
-                <label className="visibility-choice">
-                  <input
-                    type="checkbox"
-                    checked={discoverable}
-                    onChange={(event) => setDiscoverable(event.target.checked)}
-                  />{' '}
-                  Let people with shared interests find me
-                </label>
-                <p className="field-hint">
-                  When enabled, other opted-in adults can see your name, age, optional gender,
-                  town/village, interests and purpose. Your email and birthday stay private. Turn
-                  this off anytime to leave discovery; existing accepted connections remain.
-                </p>
-                <label className="form-label" htmlFor="connection-purpose">
-                  What would you like to connect over?
-                </label>
-                <textarea
-                  id="connection-purpose"
-                  maxLength={160}
-                  minLength={discoverable ? 10 : undefined}
-                  required={discoverable}
-                  rows={3}
-                  placeholder="e.g. Looking for an SSC study partner for evening practice."
-                  value={connectionPurpose}
-                  onChange={(event) => setConnectionPurpose(event.target.value)}
-                />
-                <p className="field-hint">
-                  {connectionPurpose.length}/160 · A specific purpose makes saying hello easier.
-                </p>
-              </>
-            ) : (
-              <p className="field-hint">
-                Add a date of birth showing you are 18+ to opt in. You can still explore and join
-                groups.
-              </p>
-            )}
-          </section>
-          <fieldset className="interest-picker">
-            <legend>What brings you here?</legend>
-            <p>Choose one or more. You can change these later.</p>
-            <div>
-              {interestSchema.options.map((item) => (
-                <label
-                  key={item}
-                  className={`interest-choice ${interests.includes(item) ? 'is-selected' : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={interests.includes(item)}
-                    onChange={(event) =>
-                      setInterests((previous) =>
-                        event.target.checked
-                          ? [...previous, item]
-                          : previous.filter((value) => value !== item),
-                      )
-                    }
-                  />
-                  <span>{item === 'Study' ? 'Study & exams' : item}</span>
-                </label>
-              ))}
+          <fieldset
+            className="interest-picker form-section"
+            aria-describedby="interests-hint interests-error"
+          >
+            <legend>2 · What are you interested in?</legend>
+            <p id="interests-hint">Choose one or more. Selected interests show a tick.</p>
+            <div className="interest-tiles">
+              {interestSchema.options.map((item) => {
+                const info = interestDetails[item],
+                  Icon = info.icon,
+                  selected = interests.includes(item);
+                return (
+                  <label
+                    key={item}
+                    className={`interest-choice interest-tile ${selected ? 'is-selected' : ''}`}
+                  >
+                    <input
+                      type="checkbox"
+                      name="interests"
+                      value={item}
+                      checked={selected}
+                      aria-invalid={Boolean(fields.interests)}
+                      onChange={(e) => {
+                        setInterests((previous) =>
+                          e.target.checked
+                            ? [...previous, item]
+                            : previous.filter((v) => v !== item),
+                        );
+                        clear('interests');
+                      }}
+                    />
+                    <Icon size={20} aria-hidden="true" />
+                    <span>
+                      <strong>{info.label}</strong>
+                      <small>{info.hint}</small>
+                    </span>
+                    <Check className="interest-tick" size={17} aria-hidden="true" />
+                  </label>
+                );
+              })}
             </div>
+            <FieldError id="interests-error" message={fields.interests} />
           </fieldset>
+          <details
+            className="connection-options"
+            open={user.discoverable || Boolean(user.birthDate) || undefined}
+          >
+            <summary>
+              <span>
+                <strong>3 · Connect with people nearby</strong>
+                <small>Optional · 18+ · You choose whether to appear</small>
+              </span>
+              <ChevronDown size={18} />
+            </summary>
+            <div className="connection-options-body">
+              <p className="field-hint">
+                Want to send connection requests and chat? Add your birthday, then choose to appear
+                in People nearby. You can skip this and use groups.
+              </p>
+              <BirthDateField
+                value={birthDate}
+                error={fields.birthDate}
+                onChange={(value) => {
+                  setBirthDate(value);
+                  if ((ageInYears(value) ?? -1) < 18) setDiscoverable(false);
+                  clear('birthDate');
+                }}
+              />
+              <p className="field-hint" id="birth-date-hint">
+                {age === null
+                  ? 'Your full birthday stays private.'
+                  : `${age} years old · Full birthday stays private.`}
+              </p>
+              <label className="form-label" htmlFor="gender">
+                Gender <span className="optional-label">Optional</span>
+              </label>
+              <select
+                id="gender"
+                name="gender"
+                value={gender}
+                onChange={(e) => setGender(e.target.value as Gender | '')}
+              >
+                <option value="">Choose or skip</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="non_binary">Non-binary</option>
+                <option value="prefer_not_to_say">Prefer not to say</option>
+              </select>
+              {isAdult ? (
+                <>
+                  <label className="visibility-choice">
+                    <input
+                      type="checkbox"
+                      aria-label="Let people with shared interests find me"
+                      checked={discoverable}
+                      onChange={(e) => setDiscoverable(e.target.checked)}
+                    />
+                    <span>
+                      <strong>Let people with shared interests find me</strong>
+                      <small>You can turn this off anytime.</small>
+                    </span>
+                  </label>
+                  <p className="field-hint">
+                    Other opted-in adults can see your name, age, optional gender, area, interests
+                    and purpose. Email and birthday stay private. Existing accepted connections stay
+                    when you turn this off.
+                  </p>
+                  {discoverable && (
+                    <div className="discovery-extra">
+                      <label className="form-label" htmlFor="connection-purpose">
+                        What would you like to do together?
+                      </label>
+                      <textarea
+                        id="connection-purpose"
+                        rows={3}
+                        maxLength={160}
+                        value={connectionPurpose}
+                        placeholder="e.g. Practise SSC questions together in the evening."
+                        aria-required="true"
+                        aria-invalid={Boolean(fields.connectionPurpose)}
+                        aria-describedby="purpose-hint purpose-error"
+                        onChange={(e) => {
+                          setConnectionPurpose(e.target.value);
+                          clear('connectionPurpose');
+                        }}
+                      />
+                      <div className="purpose-helper">
+                        <span id="purpose-hint">A short, clear purpose helps people connect.</span>
+                        <span>{connectionPurpose.length}/160</span>
+                      </div>
+                      <FieldError id="purpose-error" message={fields.connectionPurpose} />
+                      <label className="form-label" htmlFor="connection-preference">
+                        Who would you like to connect with?{' '}
+                        <span className="optional-label">Optional</span>
+                      </label>
+                      <select
+                        id="connection-preference"
+                        value={connectionPreference}
+                        onChange={(e) =>
+                          setConnectionPreference(e.target.value as ConnectionPreference | '')
+                        }
+                      >
+                        <option value="">No preference</option>
+                        <option value="any">Any gender</option>
+                        <option value="female">Women</option>
+                        <option value="male">Men</option>
+                        <option value="non_binary">Non-binary people</option>
+                      </select>
+                      <p className="field-hint">
+                        Your preference stays private. Both people’s preferences apply. Chat opens
+                        only after the request is accepted.
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <p className="eligibility-hint">
+                  {birthDate && age !== null
+                    ? 'People discovery and private chat start at 18. You can still join groups.'
+                    : 'Add a complete birthday showing you are 18+ to turn on people discovery.'}
+                </p>
+              )}
+            </div>
+          </details>
         </fieldset>
         {error && (
           <p className="form-error" role="alert">
             {error}
           </p>
         )}
-        <button className="primary-button onboarding-submit" disabled={busy} type="submit">
-          {busy ? 'Saving…' : user.onboarded ? 'Save changes' : 'Save & explore'}
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
+        {Object.keys(fields).length > 0 && (
+          <p className="sr-only" role="alert">
+            Please check the highlighted fields.
+          </p>
+        )}
+        <div className="form-save-bar">
+          <p>
+            {isAdult && discoverable
+              ? 'Your profile will appear in People nearby.'
+              : 'People discovery is off. You can enable it later.'}
+          </p>
+          <button className="primary-button onboarding-submit" type="submit" disabled={busy}>
+            {busy ? 'Saving…' : user.onboarded ? 'Save changes' : 'Save & continue'}
+            <ArrowRight size={17} />
+          </button>
+        </div>
       </form>
       <div className="account-note">
         <span>Signed in as {user.email}</span>
-        <button className="text-button" onClick={signOut} disabled={busy}>
-          <LogOut size={14} aria-hidden="true" />
+        <button
+          className="text-button"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setError('');
+            try {
+              await onSignOut();
+            } catch {
+              setError('Could not sign out. Please try again.');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <LogOut size={14} />
           Sign out
         </button>
       </div>

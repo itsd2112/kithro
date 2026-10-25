@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useDialog } from '../hooks/use-dialog';
+import { useRef } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { apiUrl } from '../lib/api';
 
@@ -11,11 +12,7 @@ type Props = {
 };
 export function SignInDialog({ configured, loading, error, onRetry, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
+  useDialog(dialog);
   return (
     <dialog
       ref={dialog}
@@ -39,12 +36,8 @@ export function SignInDialog({ configured, loading, error, onRetry, onClose }: P
         <X size={20} />
       </button>
       <span className="eyebrow">Welcome to Aaspaas</span>
-      <h2 id="sign-in-title">
-        Your people.
-        <br />
-        One step closer.
-      </h2>
-      <p>Sign in to make a profile and find people who share your interests.</p>
+      <h2 id="sign-in-title">Join Aaspaas</h2>
+      <p>New here or coming back? Use your Google account to continue.</p>
       {loading ? (
         <p role="status">Checking sign-in…</p>
       ) : error ? (
@@ -58,6 +51,7 @@ export function SignInDialog({ configured, loading, error, onRetry, onClose }: P
         <>
           <button
             className="google-button"
+            data-initial-focus
             disabled={!configured}
             onClick={() => window.location.assign(apiUrl('/auth/google'))}
           >
@@ -71,7 +65,7 @@ export function SignInDialog({ configured, loading, error, onRetry, onClose }: P
         </>
       )}
       <p className="sign-in-footnote">
-        No new password to remember. Your profile details come next.
+        No new password needed. First time? We’ll help you set up your profile.
       </p>
     </dialog>
   );

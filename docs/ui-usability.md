@@ -1,0 +1,34 @@
+# UI usability review
+
+The interface keeps the soft purple identity while making the next action explicit. This pass covers sign-in, profile setup/editing, people discovery, connections, private chat, group discovery and group creation.
+
+## Forms
+
+- Profile essentials come first: name → district → town/village → interests. Key location/name labels include Hindi hints. This is not a complete Hindi translation.
+- District and town use native selects with consistent styling. The starter list covers the initial launch areas; “Other district” and “My town / village isn’t listed” allow any English or Hindi place name. A missing village is never a dead end. Both profile and group forms reuse the same controls.
+- Optional 18+ connection settings are in a clearly labelled disclosure. Existing birthday/discovery settings open it initially. Everyone can save the required profile details without completing this section.
+- Birthday uses separate day/month/year selectors plus a clear action. Incomplete, future and impossible dates show an inline error. DOB remains optional and server eligibility rules are unchanged.
+- Interests are large selectable cards with examples, native checkboxes and visible selection ticks. Checkbox focus is shown on its entire card.
+- Field-specific errors include an invalid outline and associated message. Submitting opens any containing disclosure and focuses/scrolls to the first invalid control. Required fields and optional details are distinguished.
+- Group creation uses the same location fields and validation behavior, with purpose character counts. Purpose line breaks are normalized to spaces before submission.
+- Native controls remain keyboard and touch usable. Form text is 16px on mobile to avoid input zoom; controls are at least 44–48px high.
+
+## Navigation and connecting
+
+- The home heading explains the product directly. Signed-in users get a smaller introduction so people and filters appear sooner. Connections open directly on requests/accepted connections rather than repeating the landing hero.
+- Search fields have bounded input lengths, native search behavior and clear filter reset. Groups also offer All areas.
+- A Connect card explains that it sends a request and chat opens after acceptance. Sending/accepting show progress; acceptance says “Accept request”.
+- Block/remove use an accessible confirmation dialog with the exact consequence and a Cancel action.
+- Tab transitions are short and subtle. Navigation has clear active states and visible focus. Reduced-motion preferences disable transitions/entry animation.
+- Sign-in, create-group and connection-confirmation dialogs wrap Tab/Shift+Tab, support Escape, choose an initial focus and restore focus to the trigger on close. A skip-to-content link is available to keyboard users.
+- New screen headings receive focus when appropriate. Private chat supports Ctrl/Command+Enter to send; ordinary Enter remains a newline. Incoming messages follow the bottom only when the reader is already near it, preserving older-message reading position.
+
+## Verified locally
+
+- Real Chrome and PostgreSQL with isolated temporary QA accounts: public sign-in focus; required profile errors; district/custom Hindi village selection; keyboard Tab and Space; collapsed optional settings; incomplete/impossible birthday; opt-in and purpose validation; saved profile persistence; clearing DOB disables discovery; real group creation.
+- Dialog Tab wrapping, Escape/trigger restoration, navigation heading focus and reduced motion.
+- Light/dark profile screens and 320, 390, 600, 900 and 1140px layouts.
+- Two accounts: discovery → request → acceptance → two-way persisted chat → block/revocation → unblock isolation; long-chat scroll behavior and keyboard sending.
+- Standard build/lint/unit checks. Screenshots contain temporary QA profiles, not real community members.
+
+A native Android/iOS device test and user sessions with local residents are still useful follow-ups; desktop Chrome viewport tests do not replace those.

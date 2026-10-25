@@ -24,7 +24,12 @@ export function DirectChat({
   const retry = useRef<{ body: string; id: string } | null>(null);
   const alive = useRef(true);
   const revoked = useRef(onRevoked);
-  const tail = useRef<HTMLDivElement>(null);
+  const messageList = useRef<HTMLDivElement>(null);
+  const followMessages = useRef(true);
+  const chatHeading = useRef<HTMLElement>(null);
+  useEffect(() => {
+    chatHeading.current?.querySelector<HTMLElement>('h1')?.focus();
+  }, []);
   useEffect(() => {
     revoked.current = onRevoked;
   }, [onRevoked]);
@@ -93,7 +98,8 @@ export function DirectChat({
   }, [person.connectionId, readAttempt]);
   const lastId = messages.at(-1)?.id;
   useEffect(() => {
-    tail.current?.scrollIntoView({ block: 'nearest' });
+    const list = messageList.current;
+    if (list && followMessages.current) list.scrollTop = list.scrollHeight;
   }, [lastId]);
   async function loadEarlier() {
     if (!messages.length || generation === null) return;
@@ -107,6 +113,7 @@ export function DirectChat({
         }),
       );
       if (!alive.current) return;
+      followMessages.current = false;
       setMessages((previous) =>
         [...new Map([...data.messages, ...previous].map((m) => [m.id, m])).values()].sort(
           (a, b) => a.sequence - b.sequence,
@@ -142,6 +149,7 @@ export function DirectChat({
           (a, b) => a.sequence - b.sequence,
         ),
       );
+      followMessages.current = true;
       setBody('');
       retry.current = null;
     } catch (e) {
@@ -151,7 +159,7 @@ export function DirectChat({
     }
   }
   return (
-    <section className="direct-chat" aria-labelledby="chat-title">
+    <section ref={chatHeading} className="direct-chat" aria-labelledby="chat-title">
       <button className="text-button" onClick={onBack}>
         <ArrowLeft size={16} />
         Connections
@@ -161,7 +169,9 @@ export function DirectChat({
           {person.displayName.slice(0, 1)}
         </span>
         <div>
-          <h1 id="chat-title">{person.displayName}</h1>
+          <h1 id="chat-title" tabIndex={-1}>
+            {person.displayName}
+          </h1>
           <p>
             {person.locality} · Connected over{' '}
             {person.sharedInterests.join(', ') || 'shared interests'}
@@ -175,6 +185,11 @@ export function DirectChat({
         </button>
       )}
       <div
+        ref={messageList}
+        onScroll={(event) => {
+          const list = event.currentTarget;
+          followMessages.current = list.scrollHeight - list.scrollTop - list.clientHeight < 70;
+        }}
         className="direct-messages"
         role="log"
         aria-label={`Messages with ${person.displayName}`}
@@ -197,7 +212,6 @@ export function DirectChat({
             </article>
           ))
         )}
-        <div ref={tail} />
       </div>
       {error && (
         <div className="form-error" role="alert">
@@ -213,6 +227,12 @@ export function DirectChat({
         </label>
         <textarea
           id="direct-message"
+          onKeyDown={(event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }
+          }}
           maxLength={2000}
           rows={2}
           value={body}

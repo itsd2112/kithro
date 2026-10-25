@@ -1962,3 +1962,405 @@ textarea:focus-visible {
   font-size: 11px;
   margin-top: 10px;
 }
+
+/* Form and navigation usability: large native controls and predictable focus. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 12px;
+  transform: translateY(-160%);
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--brand);
+  color: white;
+  border-radius: 8px;
+}
+.skip-link:focus {
+  transform: none;
+}
+.profile-form {
+  max-width: 650px;
+}
+.form-section {
+  margin-bottom: 28px;
+}
+.form-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.form-section-heading h2 {
+  font-size: 17px;
+}
+.form-section-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.section-number {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--brand);
+  background: var(--tint);
+  font-size: 14px;
+}
+.label-translation {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 5px;
+}
+.profile-form .form-label,
+.create-dialog .form-label {
+  font-size: 14px;
+}
+.profile-form select,
+.create-dialog select {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--panel);
+  color: var(--ink);
+  padding: 12px 34px 12px 12px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23736b79' stroke-width='1.6'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-size: 18px;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.location-fields > div {
+  min-width: 0;
+}
+.location-fields .custom-location-label {
+  margin-top: 14px;
+}
+.form-label .optional-label {
+  display: inline;
+}
+.profile-form .field-hint,
+.create-dialog .field-hint {
+  font-size: 12px;
+}
+.field-error {
+  color: #a13d3d;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+[aria-invalid='true']:is(input, select, textarea) {
+  border-color: #b95555;
+  box-shadow: 0 0 0 1px #b9555518;
+}
+.profile-form .interest-picker {
+  margin: 30px 0;
+  padding-top: 25px;
+  border-top: 1px solid var(--line);
+}
+.profile-form .interest-picker legend {
+  font-size: 17px;
+  padding-top: 22px;
+}
+.interest-picker .interest-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.interest-tile {
+  position: relative;
+  border-radius: 12px;
+  min-height: 78px;
+  padding: 14px 12px;
+  gap: 12px;
+}
+.interest-tile input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.interest-tile:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.interest-tile:has(input[aria-invalid='true']) {
+  border-color: #b95555;
+}
+.interest-tile > svg {
+  flex-shrink: 0;
+  color: var(--brand);
+}
+.interest-tile > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+.interest-tile strong {
+  font-weight: 600;
+  font-size: 13px;
+}
+.interest-tile small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.interest-tile .interest-tick {
+  margin-left: auto;
+  visibility: hidden;
+}
+.interest-tile.is-selected .interest-tick {
+  visibility: visible;
+}
+.connection-options {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  margin-top: 28px;
+}
+.connection-options > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  padding: 18px;
+}
+.connection-options > summary::-webkit-details-marker {
+  display: none;
+}
+.connection-options > summary strong {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+}
+.connection-options > summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.connection-options[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.connection-options-body {
+  padding: 0 18px 20px;
+  border-top: 1px solid var(--line);
+}
+.onboarding .birthday-field {
+  margin-top: 20px;
+}
+.birthday-selects {
+  display: grid;
+  grid-template-columns: 0.85fr 1.3fr 1fr;
+  gap: 8px;
+}
+.birthday-selects > div {
+  min-width: 0;
+}
+.birthday-selects select {
+  padding-left: 9px;
+  padding-right: 26px;
+  background-position: right 7px center;
+}
+.clear-birthday {
+  font-size: 12px;
+  min-height: 38px;
+}
+.connection-options-body > .form-label {
+  margin-top: 20px;
+}
+.visibility-choice {
+  padding: 16px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  margin-top: 22px;
+}
+.visibility-choice strong,
+.visibility-choice small {
+  display: block;
+}
+.visibility-choice strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.visibility-choice small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.discovery-extra {
+  margin-top: 22px;
+}
+.discovery-extra textarea {
+  width: 100%;
+  min-height: 95px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 16px;
+}
+.discovery-extra > .form-label:not(:first-child) {
+  margin-top: 24px;
+}
+.purpose-helper {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.purpose-helper > span:last-child {
+  white-space: nowrap;
+}
+.eligibility-hint {
+  background: var(--tint);
+  color: var(--brand);
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 12px;
+  margin-top: 18px;
+  border-radius: 8px;
+}
+.form-save-bar {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 25px;
+}
+.form-save-bar > p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.form-save-bar .onboarding-submit {
+  margin-top: 12px;
+}
+.card-connection-hint {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.person-actions {
+  margin-top: 16px;
+}
+.confirm-dialog h2 {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.confirm-actions button {
+  flex: 1;
+}
+.people-hero.is-compact {
+  padding: 20px 0 24px;
+}
+.people-hero.is-compact h1 {
+  font-size: 30px;
+}
+.people-hero.is-compact h1 br,
+.people-hero.is-compact .purpose-notes {
+  display: none;
+}
+.people-hero.is-compact h1 em {
+  margin-left: 6px;
+}
+.people-hero.is-compact > p {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.main-nav button {
+  position: relative;
+  min-height: 44px;
+}
+.main-nav button::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transition: transform 0.18s ease;
+}
+.main-nav button[aria-current]::after {
+  transform: scaleX(1);
+}
+.mobile-nav button {
+  border-radius: 10px;
+  transition: background-color 0.18s ease;
+}
+.mobile-nav button[aria-current] {
+  background: var(--tint);
+}
+.view-content {
+  animation: view-enter 0.16s ease-out;
+}
+@keyframes view-enter {
+  from {
+    opacity: 0.65;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+@media (max-width: 640px) {
+  .profile-form .interest-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .interest-tile {
+    min-height: 70px;
+  }
+  .people-filters input,
+  .people-filters select,
+  .message-compose textarea {
+    font-size: 16px;
+  }
+  .app-shell:has(> .mobile-nav) main {
+    padding-bottom: 50px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .field-error {
+    color: #f0aaa5;
+  }
+  .profile-form select,
+  .create-dialog select {
+    color-scheme: dark;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-content {
+    animation: none;
+  }
+  .main-nav button::after,
+  .mobile-nav button {
+    transition: none;
+  }
+}

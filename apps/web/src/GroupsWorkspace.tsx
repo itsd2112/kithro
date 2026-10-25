@@ -96,12 +96,16 @@ export function GroupsWorkspace({ onPeople }: { onPeople: () => void }) {
   }, [healthAttempt]);
   const groups = exampleGroups.filter(
     (group) =>
-      group.areas.includes(area) &&
+      (!area || group.areas.includes(area)) &&
       (interest === 'All' || group.interest === interest) &&
       `${group.name} ${group.description} ${group.interest}`
         .toLocaleLowerCase()
         .includes(search.toLocaleLowerCase().trim()),
   );
+  useEffect(() => {
+    if (!showProfile && !selectedLive && !selectedGroup)
+      document.getElementById('discovery-title')?.focus({ preventScroll: true });
+  }, [view, showProfile, selectedLive, selectedGroup]);
   function closeGroup() {
     setSelectedLive(null);
     setProfileOpen(false);
@@ -142,6 +146,9 @@ export function GroupsWorkspace({ onPeople }: { onPeople: () => void }) {
   }
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       <div className="preview-note">
         <span className="preview-badge">Development preview</span>
         <span>Example communities are labelled. Group messaging is coming next.</span>
@@ -203,7 +210,12 @@ export function GroupsWorkspace({ onPeople }: { onPeople: () => void }) {
             </button>
           )}
         </header>
-        <main>
+        <main
+          tabIndex={-1}
+          id="main-content"
+          className="view-content"
+          key={showProfile ? 'profile' : (selectedLive?.id ?? selectedGroup?.id ?? view)}
+        >
           {authNotice && (
             <div className="auth-notice" role="alert">
               <span>{authNotice}</span>
@@ -271,9 +283,10 @@ export function GroupsWorkspace({ onPeople }: { onPeople: () => void }) {
                     <MapPin size={17} aria-hidden="true" />
                     <span className="sr-only">Choose your area</span>
                     <select value={area} onChange={(event) => setArea(event.target.value)}>
+                      <option value="">All areas</option>
                       {Array.from(
                         new Set([
-                          area,
+                          ...(area ? [area] : []),
                           ...(user?.locality ? [user.locality] : []),
                           'Dhampur',
                           'Sherkot',
@@ -292,7 +305,7 @@ export function GroupsWorkspace({ onPeople }: { onPeople: () => void }) {
               <section className="discovery-heading" aria-labelledby="discovery-title">
                 <div>
                   <span className="eyebrow">Good company starts nearby</span>
-                  <h1 id="discovery-title">
+                  <h1 id="discovery-title" tabIndex={-1}>
                     {view === 'mine' ? 'Your groups. Your people.' : 'Find your people nearby.'}
                   </h1>
                   <p>Study, play and grow together.</p>
@@ -302,6 +315,8 @@ export function GroupsWorkspace({ onPeople }: { onPeople: () => void }) {
                   <span className="sr-only">Search groups or interests</span>
                   <input
                     type="search"
+                    maxLength={100}
+                    enterKeyHint="search"
                     placeholder="Search groups or interests"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}

@@ -84,7 +84,11 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - [Create group example](design/screens/aaspaas-create-group-example.png)
 - [Real group detail with temporary QA data](design/screens/aaspaas-live-group-example.png)
 - [Sign-in state](design/screens/aaspaas-sign-in.png)
-- [Onboarding example (browser fixture)](design/screens/aaspaas-onboarding-example.png)
+- [Onboarding example (temporary QA profile)](design/screens/aaspaas-onboarding-example.png)
+- [Profile desktop](design/screens/aaspaas-profile-desktop.png)
+- [Profile dark mode](design/screens/aaspaas-profile-dark.png)
+- [Optional connection settings](design/screens/aaspaas-profile-connections.png)
+- [UI usability review](docs/ui-usability.md)
 - [Group conversation preview](design/screens/aaspaas-group-chat.png)
 - [Approved soft theme reference](design/reference/aaspaas-soft-theme-approved.png)
 
