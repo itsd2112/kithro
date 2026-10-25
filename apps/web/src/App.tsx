@@ -1,3 +1,6 @@
+import { SignInDialog } from './components/SignInDialog';
+import { ProfileOnboarding } from './components/ProfileOnboarding';
+import { useAuth } from './hooks/use-auth';
 import { useEffect, useRef, useState } from 'react';
 import { interestSchema, type Interest } from '@aaspaas/contracts';
 import {
@@ -232,6 +235,26 @@ function GroupPreview({ group, onClose }: { group: ExampleGroup; onClose: () => 
 }
 
 export function App() {
+  const auth = useAuth();
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [authNotice, setAuthNotice] = useState(() => {
+    const status = new URL(window.location.href).searchParams.get('auth');
+    return status === 'failed'
+      ? 'Google sign-in was cancelled or could not be completed. Please try again.'
+      : status === 'unavailable'
+        ? 'Google sign-in is being set up. Please check back soon.'
+        : '';
+  });
+  const user = auth.session?.user;
+  const showProfile = Boolean(user && (!user.onboarded || profileOpen));
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('auth')) {
+      url.searchParams.delete('auth');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+  }, []);
   const [area, setArea] = useState('Dhampur');
   const [interest, setInterest] = useState<Interest | 'All'>('All');
   const [search, setSearch] = useState('');
@@ -239,6 +262,14 @@ export function App() {
   const [health, setHealth] = useState<'checking' | 'connected' | 'offline'>('checking');
   const [healthAttempt, setHealthAttempt] = useState(0);
   const lastGroupButton = useRef<HTMLButtonElement | null>(null);
+  const initializedAccount = useRef<string | null>(null);
+  useEffect(() => {
+    if (user?.onboarded && initializedAccount.current !== user.id) {
+      setArea(user.locality ?? 'Dhampur');
+      setInterest(user.interests[0] ?? 'All');
+      initializedAccount.current = user.id;
+    } else if (!user) initializedAccount.current = null;
+  }, [user]);
   useEffect(() => {
     const controller = new AbortController();
     getApiHealth(controller.signal)
@@ -257,6 +288,7 @@ export function App() {
         .includes(search.toLocaleLowerCase().trim()),
   );
   function closeGroup() {
+    setProfileOpen(false);
     setSelectedGroup(null);
     requestAnimationFrame(() => {
       if (lastGroupButton.current) document.getElementById(lastGroupButton.current.id)?.focus();
@@ -279,7 +311,10 @@ export function App() {
             <img src={logo} width="160" height="54" alt="Aaspaas" />
           </a>
           <nav aria-label="Main navigation" className="main-nav">
-            <button onClick={closeGroup} aria-current={!selectedGroup ? 'page' : undefined}>
+            <button
+              onClick={closeGroup}
+              aria-current={!selectedGroup && !showProfile ? 'page' : undefined}
+            >
               Explore
             </button>
             <button disabled title="Group membership is coming next">
@@ -289,16 +324,67 @@ export function App() {
               Chats
             </button>
           </nav>
-          <button
-            className="secondary-button sign-in"
-            disabled
-            title="Google sign-in is being implemented next"
-          >
-            Sign in <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
+          {user ? (
+            <button
+              className="profile-button"
+              aria-label="My profile"
+              onClick={() => {
+                setProfileOpen(true);
+                setSelectedGroup(null);
+              }}
+            >
+              <span className="profile-avatar" aria-hidden="true">
+                {user.displayName.charAt(0).toUpperCase()}
+              </span>
+              <span>{user.displayName.split(' ')[0]}</span>
+            </button>
+          ) : (
+            <button className="secondary-button sign-in" onClick={() => setShowSignIn(true)}>
+              Sign in <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
+          )}
         </header>
         <main>
-          {selectedGroup ? (
+          {authNotice && (
+            <div className="auth-notice" role="alert">
+              <span>{authNotice}</span>
+              <button
+                className="text-button"
+                onClick={() => {
+                  setAuthNotice('');
+                  setShowSignIn(true);
+                }}
+              >
+                Try sign in
+              </button>
+              <button
+                className="text-button"
+                aria-label="Dismiss sign-in notice"
+                onClick={() => setAuthNotice('')}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          {showProfile && user && auth.session?.csrfToken ? (
+            <ProfileOnboarding
+              key={user.id}
+              user={user}
+              csrfToken={auth.session.csrfToken}
+              onSaved={(session) => {
+                auth.setSession(session);
+                setProfileOpen(false);
+                setSelectedGroup(null);
+                if (session.user?.locality) setArea(session.user.locality);
+                setInterest(session.user?.interests[0] ?? 'All');
+              }}
+              onSignOut={async () => {
+                await auth.signOut();
+                setProfileOpen(false);
+              }}
+              onBack={() => setProfileOpen(false)}
+            />
+          ) : selectedGroup ? (
             <GroupPreview key={selectedGroup.id} group={selectedGroup} onClose={closeGroup} />
           ) : (
             <>
@@ -307,7 +393,16 @@ export function App() {
                   <MapPin size={17} aria-hidden="true" />
                   <span className="sr-only">Choose your area</span>
                   <select value={area} onChange={(event) => setArea(event.target.value)}>
-                    {['Dhampur', 'Sherkot', 'Bijnor', 'Meerut', 'Moradabad'].map((name) => (
+                    {Array.from(
+                      new Set([
+                        ...(user?.locality ? [user.locality] : []),
+                        'Dhampur',
+                        'Sherkot',
+                        'Bijnor',
+                        'Meerut',
+                        'Moradabad',
+                      ]),
+                    ).map((name) => (
                       <option key={name}>{name}</option>
                     ))}
                   </select>
@@ -448,9 +543,12 @@ export function App() {
             </button>
           </div>
         </footer>
-        {!selectedGroup && (
+        {!selectedGroup && !showProfile && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
-            <button onClick={closeGroup} aria-current={!selectedGroup ? 'page' : undefined}>
+            <button
+              onClick={closeGroup}
+              aria-current={!selectedGroup && !showProfile ? 'page' : undefined}
+            >
               <Compass size={21} />
               Explore
             </button>
@@ -462,13 +560,22 @@ export function App() {
               <MessageCircle size={21} />
               Chats
             </button>
-            <button disabled title="Profiles follow Google sign-in">
+            <button onClick={() => (user ? setProfileOpen(true) : setShowSignIn(true))}>
               <UserRound size={21} />
               Profile
             </button>
           </nav>
         )}
       </div>
+      {showSignIn && (
+        <SignInDialog
+          configured={auth.session?.googleConfigured ?? false}
+          loading={auth.loading}
+          error={auth.error}
+          onRetry={() => void auth.reload()}
+          onClose={() => setShowSignIn(false)}
+        />
+      )}
     </>
   );
 }

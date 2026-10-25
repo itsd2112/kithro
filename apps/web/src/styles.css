@@ -1102,3 +1102,331 @@ h3 {
     transition: none;
   }
 }
+
+/* Account screens share the calm discovery palette. */
+.profile-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  font-size: 12px;
+  margin-left: auto;
+  min-height: 44px;
+  min-width: 44px;
+}
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile-button > span:last-child {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sign-in-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 40px);
+  padding: 38px 32px 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 18px 80px #21152c1c;
+}
+.sign-in-dialog::backdrop {
+  background: #211b2559;
+  backdrop-filter: blur(3px);
+}
+.dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: var(--muted);
+}
+.sign-in-dialog h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin-top: 18px;
+  letter-spacing: -1px;
+}
+.sign-in-dialog p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin-top: 18px;
+}
+.google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 50px;
+  width: 100%;
+  padding: 12px 16px;
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
+  font-weight: 500;
+}
+.google-button:disabled {
+  opacity: 0.55;
+}
+.sign-in-dialog .sign-in-footnote {
+  font-size: 11px;
+  margin-top: 25px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sign-in-dialog .feature-note {
+  font-size: 12px;
+}
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  color: var(--brand);
+  padding: 10px 0;
+  min-height: 44px;
+  font-size: 12px;
+}
+.auth-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 12px 0 22px;
+}
+.onboarding {
+  max-width: 590px;
+  margin: 25px auto 30px;
+}
+.onboarding > .text-button {
+  margin-bottom: 16px;
+}
+.onboarding h1 {
+  font-size: 30px;
+  line-height: 1.25;
+  margin-top: 12px;
+}
+.onboarding-intro {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin-top: 12px;
+  max-width: 480px;
+}
+.onboarding form {
+  margin-top: 30px;
+}
+.onboarding fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.onboarding input:not([type='checkbox']) {
+  display: block;
+  min-height: 48px;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 16px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+.field-hint {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.field-hint svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.onboarding .interest-picker {
+  margin-top: 28px;
+}
+.interest-picker legend {
+  font-size: 13px;
+  font-weight: 600;
+}
+.interest-picker > p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 7px;
+}
+.interest-picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+.interest-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 12px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.interest-choice input {
+  accent-color: var(--brand);
+}
+.interest-choice.is-selected {
+  background: var(--tint);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.onboarding-submit {
+  min-height: 48px;
+  width: 100%;
+  margin-top: 28px;
+  font-size: 14px;
+}
+.form-error {
+  border-left: 2px solid var(--brand);
+  color: var(--ink);
+  background: var(--tint);
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+.account-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 531px) and (max-width: 700px) {
+  .sign-in {
+    display: inline-flex;
+  }
+}
+@media (max-width: 530px) {
+  .profile-button > span:last-child {
+    display: none;
+  }
+  .onboarding {
+    margin-top: 26px;
+  }
+  .onboarding h1 {
+    font-size: 27px;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .sign-in-dialog {
+    padding: 38px 24px 24px;
+  }
+}
+
+.profile-details {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.profile-details h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  letter-spacing: -0.2px;
+}
+.profile-details h2 > span {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.profile-details .form-row {
+  margin-top: 18px;
+}
+.profile-details input[type='date'],
+.profile-details select {
+  color-scheme: light;
+}
+.profile-details select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  .profile-details input[type='date'],
+  .profile-details select {
+    color-scheme: dark;
+  }
+}
+.connection-preference {
+  margin-top: 24px;
+}
+.connection-preference select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 14px;
+}
+.optional-label {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}

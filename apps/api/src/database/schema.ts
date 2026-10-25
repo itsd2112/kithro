@@ -1,6 +1,8 @@
 import {
   type AnyPgColumn,
   index,
+  date,
+  uniqueIndex,
   pgEnum,
   pgTable,
   text,
@@ -23,4 +25,71 @@ export const localities = pgTable(
   (table) => [index('localities_parent_idx').on(table.parentId)],
 );
 
-// Account, group and messaging tables are added with their complete feature migrations.
+export const accounts = pgTable(
+  'accounts',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    googleSubject: text('google_subject').notNull(),
+    email: text('email').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex('accounts_google_subject_idx').on(table.googleSubject)],
+);
+
+export const profileGender = pgEnum('profile_gender', [
+  'female',
+  'male',
+  'non_binary',
+  'prefer_not_to_say',
+]);
+
+export const connectionPreference = pgEnum('connection_preference', [
+  'any',
+  'female',
+  'male',
+  'non_binary',
+]);
+
+export const profiles = pgTable('profiles', {
+  accountId: uuid('account_id')
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: 'cascade' }),
+  displayName: text('display_name').notNull(),
+  birthDate: date('birth_date', { mode: 'string' }),
+  gender: profileGender('gender'),
+  connectionPreference: connectionPreference('connection_preference'),
+  locality: text('locality'),
+  district: text('district'),
+  interests: text('interests').array().default([]).notNull(),
+  onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    csrfToken: text('csrf_token').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('sessions_expiry_idx').on(table.expiresAt),
+    index('sessions_account_idx').on(table.accountId),
+  ],
+);
+
+export const oauthTransactions = pgTable(
+  'oauth_transactions',
+  {
+    stateHash: text('state_hash').primaryKey(),
+    browserHash: text('browser_hash').notNull(),
+    nonce: text('nonce').notNull(),
+    codeVerifier: text('code_verifier').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('oauth_transactions_expiry_idx').on(table.expiresAt)],
+);

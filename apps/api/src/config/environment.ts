@@ -5,6 +5,9 @@ export const environmentSchema = z.object({
   API_HOST: z.string().default('127.0.0.1'),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
+  GOOGLE_CLIENT_ID: z.string().trim().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().trim().default(''),
+  GOOGLE_REDIRECT_URI: z.url().default('http://localhost:5173/api/auth/google/callback'),
   DATABASE_URL: z.string().regex(/^postgres(?:ql)?:\/\//),
 });
 
@@ -17,5 +20,35 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
     const fields = [...new Set(parsed.error.issues.map((issue) => issue.path.join('.')))];
     throw new Error(`Invalid configuration: ${fields.join(', ')}. Run npm run setup.`);
   }
-  return parsed.data;
+  const env = parsed.data;
+  if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
+    throw new Error(
+      'Configure both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or leave both empty.',
+    );
+  }
+  const web = new URL(env.WEB_ORIGIN);
+  const callback = new URL(env.GOOGLE_REDIRECT_URI);
+  if (
+    web.pathname !== '/' ||
+    web.search ||
+    web.hash ||
+    web.username ||
+    web.password ||
+    callback.pathname !== '/api/auth/google/callback' ||
+    callback.search ||
+    callback.hash ||
+    callback.username ||
+    callback.password
+  ) {
+    throw new Error(
+      'WEB_ORIGIN must be an origin and GOOGLE_REDIRECT_URI must end in /api/auth/google/callback.',
+    );
+  }
+  if (
+    env.NODE_ENV === 'production' &&
+    (web.protocol !== 'https:' || callback.protocol !== 'https:' || !env.GOOGLE_CLIENT_ID)
+  ) {
+    throw new Error('Production requires HTTPS and Google OAuth credentials.');
+  }
+  return env;
 }

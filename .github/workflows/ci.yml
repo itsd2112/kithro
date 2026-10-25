@@ -24,6 +24,7 @@ jobs:
       - run: npm run db:up
       - run: npm run db:migrate
       - run: npm run smoke
+      - run: npm run auth:smoke
       - name: Stop local services
         if: always()
         run: docker compose down

@@ -37,26 +37,29 @@ design/                Design previews and handoff notes
 system-design/         Architecture document and editable diagrams
 ```
 
-The first schema migration provides a locality hierarchy. The frontend uses clearly labeled example communities, not database records. View group opens illustrative Chat, About and Plans panels; the composer, join and RSVP actions stay disabled until their backend milestones. Google login, sessions, group memberships, message persistence, Socket.IO, Plans and moderation are planned features; no simulated authentication or unrestricted messaging endpoint is present.
+The database includes a locality hierarchy, Google accounts, profiles, browser-bound OAuth transactions and server-side sessions. Google login, profile onboarding/editing and logout are implemented, including optional private birthday/gender details and server-calculated age. Configure your Google web OAuth client using [the setup guide](docs/google-login-setup.md). Credentials are intentionally absent from Git.
+
+The frontend still uses clearly labelled example communities and conversations. View group opens illustrative Chat, About and Plans panels. Group creation/membership, message persistence, Socket.IO, real Plans and moderation are upcoming milestones; sign-in does not enable those unfinished actions.
 
 ## Useful commands
 
-| Command               | Purpose                                                                 |
-| --------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`         | Build/watch shared contracts and run both apps                          |
-| `npm run dev:api`     | Run only the API with Nest watch mode                                   |
-| `npm run dev:web`     | Run only the frontend                                                   |
-| `npm run build`       | Compile contracts/API and build frontend assets                         |
-| `npm run check`       | Build, lint, run unit/API tests and check formatting                    |
-| `npm run smoke`       | Verify built API against the running local database and restricted role |
-| `npm run db:generate` | Generate a SQL migration after editing the Drizzle schema               |
-| `npm run db:migrate`  | Apply checked-in migrations with the admin connection                   |
-| `npm run db:stop`     | Stop PostgreSQL while retaining its volume                              |
-| `npm run db:down`     | Remove the PostgreSQL container/network while retaining its volume      |
+| Command               | Purpose                                                                           |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `npm run dev`         | Build/watch shared contracts and run both apps                                    |
+| `npm run dev:api`     | Run only the API with Nest watch mode                                             |
+| `npm run dev:web`     | Run only the frontend                                                             |
+| `npm run build`       | Compile contracts/API and build frontend assets                                   |
+| `npm run check`       | Build, lint, run unit/API tests and check formatting                              |
+| `npm run auth:smoke`  | Exercise real PostgreSQL auth/session transactions with a stubbed Google provider |
+| `npm run smoke`       | Verify built API against the running local database and restricted role           |
+| `npm run db:generate` | Generate a SQL migration after editing the Drizzle schema                         |
+| `npm run db:migrate`  | Apply checked-in migrations with the admin connection                             |
+| `npm run db:stop`     | Stop PostgreSQL while retaining its volume                                        |
+| `npm run db:down`     | Remove the PostgreSQL container/network while retaining its volume                |
 
 The Vite development proxy forwards `/api` to NestJS, avoiding separate browser origins for local API calls. A production frontend should set `VITE_API_BASE_URL` to its public API base and `WEB_ORIGIN` on the API to the exact frontend origin. Only `VITE_` variables enter the browser bundle; never put database or OAuth secrets in them.
 
-The API uses the TypeScript compiler and Node watch mode directly, so it does not need the Nest CLI or its Angular scaffolding dependencies. Shared contracts compile in their own watch process; the API restarts when imported output changes. Google client credentials and session settings will be added in the authentication milestone. API write routes will require CSRF and resource-level permission enforcement as they are introduced; CORS alone is not authorization.
+The API uses the TypeScript compiler and Node watch mode directly, so it does not need the Nest CLI or its Angular scaffolding dependencies. Shared contracts compile in their own watch process; the API restarts when imported output changes. Google credentials stay in the root `.env`. Profile/logout writes enforce exact Origin and session-bound CSRF checks. Future group/message routes will also require resource permissions; CORS alone is not authorization.
 
 ## Database troubleshooting
 
@@ -71,6 +74,8 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - [Current desktop](design/screens/aaspaas-desktop.png)
 - [Current mobile](design/screens/aaspaas-mobile.png)
 - [Current dark mode](design/screens/aaspaas-dark.png)
+- [Sign-in state](design/screens/aaspaas-sign-in.png)
+- [Onboarding example (browser fixture)](design/screens/aaspaas-onboarding-example.png)
 - [Group conversation preview](design/screens/aaspaas-group-chat.png)
 - [Approved soft theme reference](design/reference/aaspaas-soft-theme-approved.png)
 

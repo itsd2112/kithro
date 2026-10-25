@@ -13,3 +13,7 @@ export async function getApiHealth(signal?: AbortSignal): Promise<HealthResponse
   if (!parsed.success) throw new Error('API returned an incompatible health response.');
   return parsed.data;
 }
+
+export function apiUrl(path: string): string {
+  return `${(import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')}${path}`;
+}
