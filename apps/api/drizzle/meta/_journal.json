@@ -29,6 +29,13 @@
       "when": 1792928727225,
       "tag": "0003_adult_connection_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792930688460,
+      "tag": "0004_groups_and_memberships",
+      "breakpoints": true
     }
   ]
 }

@@ -100,3 +100,38 @@ export const sessionResponseSchema = z.object({
   csrfToken: z.nullable(z.string()),
 });
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
+
+const groupLabelSchema = z
+  .string()
+  .check(z.trim(), z.minLength(2), z.maxLength(100), z.regex(/^[^\p{Cc}<>]+$/u));
+export const createGroupInputSchema = z.object({
+  requestId: z.uuid(),
+  name: z.string().check(z.trim(), z.minLength(3), z.maxLength(80), z.regex(/^[^\p{Cc}<>]+$/u)),
+  description: z.string().check(
+    z.trim(),
+    z.minLength(10),
+    z.maxLength(300),
+    z.refine((text) => !/[\p{Cc}<>]/u.test(text.replace(/\r?\n/g, ''))),
+  ),
+  interest: interestSchema,
+  locality: groupLabelSchema,
+  district: groupLabelSchema,
+});
+export type CreateGroupInput = z.infer<typeof createGroupInputSchema>;
+export const groupSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  interest: interestSchema,
+  locality: z.string(),
+  district: z.string(),
+  members: z.number().check(z.int(), z.minimum(1)),
+  membership: z.nullable(z.enum(['owner', 'member'])),
+  createdAt: z.iso.datetime(),
+});
+export type CommunityGroup = z.infer<typeof groupSchema>;
+export const groupListSchema = z.object({
+  groups: z.array(groupSchema),
+  nextCursor: z.nullable(z.string()),
+});
+export type GroupList = z.infer<typeof groupListSchema>;

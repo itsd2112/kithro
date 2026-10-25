@@ -1,6 +1,6 @@
 # Google login and profile onboarding
 
-This milestone implements Google authorization-code login, database-backed sessions, profile onboarding and logout. Optional private date of birth and gender fields are included; age is calculated on the server using the Asia/Kolkata calendar. There is no signup age gate in this implementation. These details are not publicly exposed or used for discovery filters yet. Adults can optionally save a connection gender preference. Groups, memberships, messaging and Plans remain examples; signing in does not implement those features.
+This milestone implements Google authorization-code login, database-backed sessions, profile onboarding and logout. Optional private date of birth and gender fields are included; age is calculated on the server using the Asia/Kolkata calendar. There is no signup age gate in this implementation. These details are not publicly exposed or used for discovery filters yet. Adults can optionally save a connection gender preference. Real group creation, membership and My groups are now available with a completed profile; see [groups.md](groups.md). Messaging, personal connections and Plans remain upcoming features.
 
 ## Configure local Google login
 

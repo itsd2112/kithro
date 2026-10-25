@@ -32,7 +32,8 @@
     "db:generate": "npm run db:generate --workspace @aaspaas/api",
     "db:migrate": "npm run db:migrate --workspace @aaspaas/api",
     "smoke": "node scripts/smoke.mjs",
-    "auth:smoke": "npm run auth:smoke --workspace @aaspaas/api"
+    "auth:smoke": "npm run auth:smoke --workspace @aaspaas/api",
+    "groups:smoke": "npm run groups:smoke --workspace @aaspaas/api"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

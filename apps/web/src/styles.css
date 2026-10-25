@@ -1430,3 +1430,137 @@ h3 {
   font-weight: 400;
   color: var(--muted);
 }
+.group-loading {
+  padding: 40px 15px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.load-more {
+  text-align: center;
+  margin-top: 20px;
+}
+.example-section {
+  margin-top: 22px;
+}
+.example-section h2 {
+  font-size: 16px;
+  margin: 8px 0;
+}
+.example-section .feature-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.live-group {
+  max-width: 720px;
+  margin: 8px auto 20px;
+}
+.live-group > .text-button {
+  margin-bottom: 22px;
+}
+.live-group h1 {
+  margin-top: 12px;
+}
+.live-group-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+.live-group-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.live-group-description {
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 26px;
+}
+.membership-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+.membership-badge {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--brand);
+  background: var(--tint);
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 12px;
+}
+.coming-next {
+  display: flex;
+  gap: 14px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  margin-top: 35px;
+}
+.coming-next > svg {
+  flex-shrink: 0;
+}
+.coming-next h2 {
+  font-size: 15px;
+  color: var(--ink);
+}
+.coming-next p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.create-dialog {
+  width: min(560px, calc(100% - 28px));
+}
+.create-dialog form {
+  margin-top: 22px;
+}
+.create-dialog fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.create-dialog input,
+.create-dialog textarea,
+.create-dialog select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+.create-dialog textarea {
+  resize: vertical;
+}
+.create-dialog .form-label {
+  margin-top: 18px;
+}
+.create-dialog .form-row {
+  margin-top: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .create-dialog select {
+    color-scheme: dark;
+  }
+}
+.group-content h3,
+.group-content > p,
+.live-group h1 {
+  overflow-wrap: anywhere;
+}

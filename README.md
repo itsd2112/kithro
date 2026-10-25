@@ -39,23 +39,24 @@ system-design/         Architecture document and editable diagrams
 
 The database includes a locality hierarchy, Google accounts, profiles, browser-bound OAuth transactions and server-side sessions. Google login, profile onboarding/editing and logout are implemented, including optional private birthday/gender details and server-calculated age. Configure your Google web OAuth client using [the setup guide](docs/google-login-setup.md). Credentials are intentionally absent from Git.
 
-The frontend still uses clearly labelled example communities and conversations. View group opens illustrative Chat, About and Plans panels. Group creation/membership, message persistence, Socket.IO, real Plans and moderation are upcoming milestones; sign-in does not enable those unfinished actions.
+Explore and My groups now use real PostgreSQL groups and memberships. Signed-in users with completed profiles can create, join and leave groups. See [the groups guide](docs/groups.md) for permissions and verification. Illustrative communities are available behind a clearly labelled toggle; messaging, personal connections, Socket.IO, Plans and moderation remain upcoming milestones.
 
 ## Useful commands
 
-| Command               | Purpose                                                                           |
-| --------------------- | --------------------------------------------------------------------------------- |
-| `npm run dev`         | Build/watch shared contracts and run both apps                                    |
-| `npm run dev:api`     | Run only the API with Nest watch mode                                             |
-| `npm run dev:web`     | Run only the frontend                                                             |
-| `npm run build`       | Compile contracts/API and build frontend assets                                   |
-| `npm run check`       | Build, lint, run unit/API tests and check formatting                              |
-| `npm run auth:smoke`  | Exercise real PostgreSQL auth/session transactions with a stubbed Google provider |
-| `npm run smoke`       | Verify built API against the running local database and restricted role           |
-| `npm run db:generate` | Generate a SQL migration after editing the Drizzle schema                         |
-| `npm run db:migrate`  | Apply checked-in migrations with the admin connection                             |
-| `npm run db:stop`     | Stop PostgreSQL while retaining its volume                                        |
-| `npm run db:down`     | Remove the PostgreSQL container/network while retaining its volume                |
+| Command                | Purpose                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `npm run dev`          | Build/watch shared contracts and run both apps                                    |
+| `npm run dev:api`      | Run only the API with Nest watch mode                                             |
+| `npm run dev:web`      | Run only the frontend                                                             |
+| `npm run build`        | Compile contracts/API and build frontend assets                                   |
+| `npm run check`        | Build, lint, run unit/API tests and check formatting                              |
+| `npm run groups:smoke` | Verify real HTTP group APIs and PostgreSQL membership invariants                  |
+| `npm run auth:smoke`   | Exercise real PostgreSQL auth/session transactions with a stubbed Google provider |
+| `npm run smoke`        | Verify built API against the running local database and restricted role           |
+| `npm run db:generate`  | Generate a SQL migration after editing the Drizzle schema                         |
+| `npm run db:migrate`   | Apply checked-in migrations with the admin connection                             |
+| `npm run db:stop`      | Stop PostgreSQL while retaining its volume                                        |
+| `npm run db:down`      | Remove the PostgreSQL container/network while retaining its volume                |
 
 The Vite development proxy forwards `/api` to NestJS, avoiding separate browser origins for local API calls. A production frontend should set `VITE_API_BASE_URL` to its public API base and `WEB_ORIGIN` on the API to the exact frontend origin. Only `VITE_` variables enter the browser bundle; never put database or OAuth secrets in them.
 
@@ -74,6 +75,8 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - [Current desktop](design/screens/aaspaas-desktop.png)
 - [Current mobile](design/screens/aaspaas-mobile.png)
 - [Current dark mode](design/screens/aaspaas-dark.png)
+- [Create group example](design/screens/aaspaas-create-group-example.png)
+- [Real group detail with temporary QA data](design/screens/aaspaas-live-group-example.png)
 - [Sign-in state](design/screens/aaspaas-sign-in.png)
 - [Onboarding example (browser fixture)](design/screens/aaspaas-onboarding-example.png)
 - [Group conversation preview](design/screens/aaspaas-group-chat.png)

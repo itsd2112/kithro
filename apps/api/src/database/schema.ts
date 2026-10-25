@@ -1,6 +1,7 @@
 import {
   type AnyPgColumn,
   index,
+  primaryKey,
   date,
   uniqueIndex,
   pgEnum,
@@ -92,4 +93,49 @@ export const oauthTransactions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (table) => [index('oauth_transactions_expiry_idx').on(table.expiresAt)],
+);
+
+export const groupInterest = pgEnum('group_interest', [
+  'Study',
+  'Fitness',
+  'Sports',
+  'Learning',
+  'Hobbies',
+]);
+export const groups = pgTable(
+  'groups',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'restrict' }),
+    requestId: uuid('request_id').notNull(),
+    name: text('name').notNull(),
+    description: text('description').notNull(),
+    interest: groupInterest('interest').notNull(),
+    locality: text('locality').notNull(),
+    district: text('district').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('groups_owner_request_idx').on(table.ownerId, table.requestId),
+    index('groups_created_idx').on(table.createdAt, table.id),
+    index('groups_owner_idx').on(table.ownerId),
+  ],
+);
+export const groupMemberships = pgTable(
+  'group_memberships',
+  {
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => groups.id, { onDelete: 'cascade' }),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    joinedAt: timestamp('joined_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.groupId, table.accountId] }),
+    index('group_memberships_account_idx').on(table.accountId),
+  ],
 );
