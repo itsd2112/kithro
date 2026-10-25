@@ -5,6 +5,7 @@ The active identity is the purple connected “aa” wordmark with a small orang
 - `purple/aaspaas-wordmark.png`: transparent full-resolution wordmark.
 - `purple/aaspaas-icon.png`: transparent rounded-square app icon.
 - The app consumes a lossless WebP copy of the wordmark and a PNG favicon.
+- Dark mode renders the same transparent wordmark in warm off-white (`#FAF9F6`), preserving the original orange accent through an inline SVG colour filter in `AppLogo`. It has no light background tile; the light-mode asset stays purple.
 
 ## Palette
 

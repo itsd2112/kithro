@@ -15,13 +15,17 @@ import { ConfirmConnectionDialog } from './components/ConfirmConnectionDialog';
 import { PersonCard } from './components/PersonCard';
 import { DirectChat } from './components/DirectChat';
 import { getPeople, getConnections, getBlocked, connectionAction } from './lib/people';
-import logo from './assets/aaspaas-wordmark.webp';
+import { AppLogo } from './components/AppLogo';
+import { useAppearance } from './components/ThemeSelector';
+import { AccountMenu } from './components/AccountMenu';
+import { AccountSettings } from './components/AccountSettings';
 const GroupsWorkspace = lazy(() =>
   import('./GroupsWorkspace').then((m) => ({ default: m.GroupsWorkspace })),
 );
-type View = AppSection;
+type View = AppSection | 'settings';
 const emptyConnections: ConnectionsList = { incoming: [], outgoing: [], connected: [] };
 export function App() {
+  useAppearance();
   const auth = useAuth();
   const user = auth.session?.user;
   const [view, setView] = useState<View>('people');
@@ -120,6 +124,17 @@ export function App() {
     if (next === 'profile') profile();
     else if (next === 'connections' && !user) setSignIn(true);
     else navigate(next);
+  }
+  async function signOut() {
+    await auth.signOut();
+    setChat(null);
+    setPeople({ people: [], nextCursor: null });
+    setConnections(emptyConnections);
+    setBlocked([]);
+    setConfirmation(null);
+    setArea(null);
+    navigate('people');
+    setNotice('You’re logged out.');
   }
   async function act(
     action: 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock',
@@ -227,23 +242,29 @@ export function App() {
             }}
             aria-label="Aaspaas home"
           >
-            <img src={logo} width="160" height="54" alt="Aaspaas" />
+            <AppLogo />
           </a>
-          <AppNavigation active={showProfile ? 'profile' : view} onNavigate={openSection} />
-          <button
-            className={user ? 'profile-button' : 'secondary-button sign-in'}
-            onClick={profile}
-            aria-label={user ? 'My profile' : 'Sign in'}
-          >
-            {user ? (
-              <>
-                <span className="profile-avatar">{user.displayName.slice(0, 1)}</span>
-                <span>{user.displayName.split(' ')[0]}</span>
-              </>
-            ) : (
-              'Sign in'
-            )}
-          </button>
+          <AppNavigation
+            active={showProfile || view === 'settings' ? 'profile' : view}
+            onNavigate={openSection}
+          />
+          {user ? (
+            <AccountMenu
+              user={user}
+              active={showProfile ? 'profile' : view === 'settings' ? 'settings' : null}
+              onProfile={profile}
+              onSettings={() => navigate('settings')}
+              onLogOut={signOut}
+            />
+          ) : (
+            <button
+              className="secondary-button sign-in"
+              onClick={() => setSignIn(true)}
+              aria-label="Sign in"
+            >
+              Sign in
+            </button>
+          )}
         </header>
         <main tabIndex={-1} ref={main} id="main-content" className="view-content" key={view}>
           {notice && (
@@ -273,15 +294,11 @@ export function App() {
                 setAttempt((v) => v + 1);
                 setNotice('Profile saved.');
               }}
-              onSignOut={async () => {
-                await auth.signOut();
-                setChat(null);
-                setPeople({ people: [], nextCursor: null });
-                setConnections(emptyConnections);
-                navigate('people');
-              }}
+              onSignOut={signOut}
               onBack={() => navigate('people')}
             />
+          ) : view === 'settings' && user ? (
+            <AccountSettings user={user} onProfile={profile} onBack={() => navigate('people')} />
           ) : view === 'groups' ? (
             <Suspense
               fallback={
@@ -609,7 +626,11 @@ export function App() {
             Explore groups
           </button>
         </footer>
-        <AppNavigation mobile active={showProfile ? 'profile' : view} onNavigate={openSection} />
+        <AppNavigation
+          mobile
+          active={showProfile || view === 'settings' ? 'profile' : view}
+          onNavigate={openSection}
+        />
       </div>
       {confirmation && (
         <ConfirmConnectionDialog

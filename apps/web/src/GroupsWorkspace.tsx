@@ -169,7 +169,6 @@ export function GroupsWorkspace({
                     ))}
                   </select>
                 </label>
-                <span className="area-note">A town, a village, a shared interest.</span>
               </div>
             )}
             <section className="discovery-heading" aria-labelledby="discovery-title">

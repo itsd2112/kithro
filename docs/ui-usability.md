@@ -13,6 +13,14 @@ The interface keeps the soft purple identity while making the next action explic
 - Group creation uses the same location fields and validation behavior, with purpose character counts. Purpose line breaks are normalized to spaces before submission.
 - Native controls remain keyboard and touch usable. Form text is 16px on mobile to avoid input zoom; controls are at least 44–48px high.
 
+## Appearance
+
+Settings has an Appearance selector with System (default), Light and Dark. An explicit choice overrides device appearance, persists in browser storage and syncs across tabs. System follows live device changes. A small public boot script applies the saved palette before React paints; controls and the logo use the same resolved theme. When browser storage is blocked, selection still works for the current visit. Header layouts were checked from 320 to 1140px.
+
+## Account menu
+
+The signed-in name/avatar opens an account menu with My profile, Settings and Log out. It supports arrow keys, Tab, Escape, outside clicks and responsive positioning. Settings provides appearance, discovery status, a link to edit profile/preferences and the private Google account email. Appearance changes apply across the app, and System mode continues to follow the device after leaving Settings. Logout uses the existing Origin/CSRF-protected endpoint, clears private UI state only after success and displays a retry message on failure. Browser testing verified actual PostgreSQL session revocation and anonymous state after refresh.
+
 ## Navigation and connecting
 
 - People nearby, Connections and Groups share one persistent desktop/mobile navigation and one auth session. Groups has its own Explore groups / My groups sub-navigation. Global tabs stay available inside group details, profile and chat.
