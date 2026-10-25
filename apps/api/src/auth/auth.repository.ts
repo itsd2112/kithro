@@ -61,6 +61,8 @@ export class AuthRepository {
         birthDate: profiles.birthDate,
         gender: profiles.gender,
         connectionPreference: profiles.connectionPreference,
+        discoverable: profiles.discoverable,
+        connectionPurpose: profiles.connectionPurpose,
         locality: profiles.locality,
         district: profiles.district,
         interests: profiles.interests,
@@ -79,6 +81,7 @@ export class AuthRepository {
       user: accountProfileSchema.parse({
         ...user,
         age,
+        discoverable: age !== null && age >= 18 && user.discoverable,
         connectionPreference: age !== null && age >= 18 ? user.connectionPreference : null,
         onboarded: Boolean(onboardedAt),
       }),
@@ -93,6 +96,8 @@ export class AuthRepository {
         .select({
           birthDate: profiles.birthDate,
           connectionPreference: profiles.connectionPreference,
+          discoverable: profiles.discoverable,
+          connectionPurpose: profiles.connectionPurpose,
         })
         .from(profiles)
         .where(eq(profiles.accountId, accountId))

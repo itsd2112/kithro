@@ -1,6 +1,6 @@
 # Real groups and memberships
 
-Groups are now PostgreSQL records. Anyone can browse public group metadata; creating, joining and leaving require Google sign-in and a completed profile. Communities remain interest-first. Adult gender preferences belong to the separate future personal-connections feature and do not filter group membership.
+Groups are now PostgreSQL records. Anyone can browse public group metadata; creating, joining and leaving require Google sign-in and a completed profile. Communities remain interest-first. Adult gender preferences belong to the separate personal-connections feature and do not filter group membership.
 
 ## User flow
 
@@ -39,7 +39,7 @@ Migration `0004_groups_and_memberships.sql` adds `groups` and `group_memberships
 - Member counts are calculated from membership rows, not caller-provided counters.
 - SQL errors become generic service errors rather than exposing queries or credentials.
 
-No group member list, messaging endpoint, direct connections or Socket.IO subscription has been added. Resource permissions must be implemented with those features. This local milestone does not establish public-launch readiness.
+No group member list, group messaging endpoint or Socket.IO subscription has been added. Direct connections and private chat are implemented separately; see [people-and-chat.md](people-and-chat.md). This local milestone does not establish public-launch readiness.
 
 ## Verification
 

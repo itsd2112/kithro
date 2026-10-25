@@ -1,6 +1,6 @@
 # Aaspaas
 
-Local communities around places, activities and a shared purpose.
+Find local people through shared interests, with communities around places and activities.
 
 ## Development setup
 
@@ -39,28 +39,31 @@ system-design/         Architecture document and editable diagrams
 
 The database includes a locality hierarchy, Google accounts, profiles, browser-bound OAuth transactions and server-side sessions. Google login, profile onboarding/editing and logout are implemented, including optional private birthday/gender details and server-calculated age. Configure your Google web OAuth client using [the setup guide](docs/google-login-setup.md). Credentials are intentionally absent from Git.
 
-Explore and My groups now use real PostgreSQL groups and memberships. Signed-in users with completed profiles can create, join and leave groups. See [the groups guide](docs/groups.md) for permissions and verification. Illustrative communities are available behind a clearly labelled toggle; messaging, personal connections, Socket.IO, Plans and moderation remain upcoming milestones.
+The home screen is people-first: adults (18+) explicitly opt in to shared-interest discovery, send connection requests, and chat privately after acceptance. DOB and email stay private; optional preferences work both ways. Blocking/removing revokes chat access. See [the people and chat guide](docs/people-and-chat.md). Signup and groups remain available without this adult-only discovery feature.
+
+Explore and My groups use real PostgreSQL groups and memberships. Signed-in users with completed profiles can create, join and leave groups. See [the groups guide](docs/groups.md) for permissions and verification. Illustrative communities are available behind a clearly labelled toggle; group messaging, Socket.IO, Plans and moderation remain upcoming milestones. Direct chat currently uses HTTP polling.
 
 ## Useful commands
 
-| Command                | Purpose                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------- |
-| `npm run dev`          | Build/watch shared contracts and run both apps                                    |
-| `npm run dev:api`      | Run only the API with Nest watch mode                                             |
-| `npm run dev:web`      | Run only the frontend                                                             |
-| `npm run build`        | Compile contracts/API and build frontend assets                                   |
-| `npm run check`        | Build, lint, run unit/API tests and check formatting                              |
-| `npm run groups:smoke` | Verify real HTTP group APIs and PostgreSQL membership invariants                  |
-| `npm run auth:smoke`   | Exercise real PostgreSQL auth/session transactions with a stubbed Google provider |
-| `npm run smoke`        | Verify built API against the running local database and restricted role           |
-| `npm run db:generate`  | Generate a SQL migration after editing the Drizzle schema                         |
-| `npm run db:migrate`   | Apply checked-in migrations with the admin connection                             |
-| `npm run db:stop`      | Stop PostgreSQL while retaining its volume                                        |
-| `npm run db:down`      | Remove the PostgreSQL container/network while retaining its volume                |
+| Command                | Purpose                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`          | Build/watch shared contracts and run both apps                                       |
+| `npm run dev:api`      | Run only the API with Nest watch mode                                                |
+| `npm run dev:web`      | Run only the frontend                                                                |
+| `npm run build`        | Compile contracts/API and build frontend assets                                      |
+| `npm run check`        | Build, lint, run unit/API tests and check formatting                                 |
+| `npm run people:smoke` | Verify opt-in discovery, request permissions, private chat, blocking and persistence |
+| `npm run groups:smoke` | Verify real HTTP group APIs and PostgreSQL membership invariants                     |
+| `npm run auth:smoke`   | Exercise real PostgreSQL auth/session transactions with a stubbed Google provider    |
+| `npm run smoke`        | Verify built API against the running local database and restricted role              |
+| `npm run db:generate`  | Generate a SQL migration after editing the Drizzle schema                            |
+| `npm run db:migrate`   | Apply checked-in migrations with the admin connection                                |
+| `npm run db:stop`      | Stop PostgreSQL while retaining its volume                                           |
+| `npm run db:down`      | Remove the PostgreSQL container/network while retaining its volume                   |
 
 The Vite development proxy forwards `/api` to NestJS, avoiding separate browser origins for local API calls. A production frontend should set `VITE_API_BASE_URL` to its public API base and `WEB_ORIGIN` on the API to the exact frontend origin. Only `VITE_` variables enter the browser bundle; never put database or OAuth secrets in them.
 
-The API uses the TypeScript compiler and Node watch mode directly, so it does not need the Nest CLI or its Angular scaffolding dependencies. Shared contracts compile in their own watch process; the API restarts when imported output changes. Google credentials stay in the root `.env`. Profile/logout writes enforce exact Origin and session-bound CSRF checks. Future group/message routes will also require resource permissions; CORS alone is not authorization.
+The API uses the TypeScript compiler and Node watch mode directly, so it does not need the Nest CLI or its Angular scaffolding dependencies. Shared contracts compile in their own watch process; the API restarts when imported output changes. Google credentials stay in the root `.env`. Profile/logout writes enforce exact Origin and session-bound CSRF checks. Groups, connection requests and message routes enforce their own resource permissions; CORS alone is not authorization.
 
 ## Database troubleshooting
 
@@ -68,13 +71,16 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - Initialization scripts run only when the database volume is empty. Editing passwords in `.env` does not change credentials inside an existing volume; rotate the database roles deliberately rather than deleting data.
 - Build the apps and apply migrations before `npm run smoke`. The smoke command starts its own temporary API port and shuts it down afterward.
 - Do not run `docker compose down -v` unless you intend to erase the local database. Neither standard stop command removes the volume.
-- CI is configured to run the same checks and a real PostgreSQL smoke check after the repository is pushed to GitHub. No remote repository or deployment is configured yet.
+- CI is configured to run the same checks and a real PostgreSQL smoke check after the repository is pushed to GitHub. The GitHub remote is configured; no public deployment is configured.
 
 ## App design images
 
 - [Current desktop](design/screens/aaspaas-desktop.png)
 - [Current mobile](design/screens/aaspaas-mobile.png)
 - [Current dark mode](design/screens/aaspaas-dark.png)
+- [People discovery with temporary QA profiles](design/screens/aaspaas-people-example.png)
+- [Connections with temporary QA profiles](design/screens/aaspaas-connections-example.png)
+- [Private chat with temporary QA profiles](design/screens/aaspaas-private-chat-example.png)
 - [Create group example](design/screens/aaspaas-create-group-example.png)
 - [Real group detail with temporary QA data](design/screens/aaspaas-live-group-example.png)
 - [Sign-in state](design/screens/aaspaas-sign-in.png)
@@ -84,7 +90,7 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 
 ## Brand
 
-Aaspaas (आस-पास): local communities around shared interests.
+Aaspaas (आस-पास): local people connected through shared interests.
 
 - [Purple wordmark](brand/purple/aaspaas-wordmark.png)
 - [App icon](brand/purple/aaspaas-icon.png)

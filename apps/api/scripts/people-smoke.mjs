@@ -1,0 +1,360 @@
+import 'reflect-metadata';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { config } from 'dotenv';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { eq, inArray } from 'drizzle-orm';
+import { peopleListSchema, connectionsListSchema, threadSchema } from '@aaspaas/contracts';
+import { AppModule } from '../dist/app.module.js';
+import { configureApp } from '../dist/bootstrap.js';
+import { AuthRepository } from '../dist/auth/auth.repository.js';
+import { DatabaseService } from '../dist/database/database.service.js';
+import { accounts, connections, directMessages } from '../dist/database/schema.js';
+import { hashToken, randomToken } from '../dist/auth/google.service.js';
+config({ path: fileURLToPath(new URL('../../../.env', import.meta.url)), quiet: true });
+const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+const app = module.createNestApplication();
+const origin = process.env.WEB_ORIGIN || 'http://localhost:5173';
+configureApp(app, origin);
+await app.listen(0, '127.0.0.1');
+const database = app.get(DatabaseService),
+  repository = app.get(AuthRepository);
+const ids = [],
+  locality = 'People smoke ' + randomUUID();
+const http = () => request(app.getHttpServer());
+async function account(changes = {}) {
+  const token = randomToken(),
+    csrf = randomToken();
+  const id = await repository.establishSession(
+    {
+      subject: 'people-smoke-' + randomUUID(),
+      email: 'private@example.invalid',
+      displayName: 'Smoke Person',
+    },
+    hashToken(token),
+    csrf,
+    new Date(Date.now() + 600_000),
+  );
+  ids.push(id);
+  const profile = {
+    displayName: 'Smoke Person',
+    locality,
+    district: 'Bijnor',
+    interests: ['Study'],
+    birthDate: '2000-01-01',
+    gender: 'male',
+    connectionPreference: 'any',
+    discoverable: true,
+    connectionPurpose: 'Looking for a study partner for daily SSC practice.',
+    ...changes,
+  };
+  await repository.saveProfile(id, profile);
+  return {
+    id,
+    csrf,
+    profile,
+    cookie: `${process.env.NODE_ENV === 'production' ? '__Host-' : ''}aaspaas_session=${token}`,
+  };
+}
+function write(method, path, user) {
+  const client = http();
+  return client[method](path)
+    .set('Origin', origin)
+    .set('Cookie', user.cookie)
+    .set('X-CSRF-Token', user.csrf);
+}
+function read(path, user) {
+  return http().get(path).set('Cookie', user.cookie);
+}
+async function roster(user, query = {}) {
+  return peopleListSchema.parse(
+    (
+      await read('/api/people', user)
+        .query({ locality, ...query })
+        .expect(200)
+    ).body,
+  );
+}
+async function list(user) {
+  return connectionsListSchema.parse((await read('/api/connections', user).expect(200)).body);
+}
+try {
+  const a = await account({ displayName: 'Smoke A', connectionPreference: 'female' }),
+    b = await account({ displayName: 'Smoke B', gender: 'female', connectionPreference: 'male' }),
+    outsider = await account({ interests: ['Sports'] }),
+    minor = await account({
+      birthDate: '2015-01-01',
+      discoverable: false,
+      connectionPreference: null,
+    }),
+    hidden = await account({ discoverable: false }),
+    nonmatch = await account({ gender: 'female', connectionPreference: 'female' });
+  await http().get('/api/people').expect(401);
+  await read('/api/people', minor).expect(403);
+  await read('/api/people', hidden).expect(403);
+  await http()
+    .post(`/api/people/${b.id}/request`)
+    .set('Origin', origin)
+    .set('Cookie', a.cookie)
+    .expect(403);
+  await http()
+    .post(`/api/people/${b.id}/request`)
+    .set('Origin', 'https://evil.example')
+    .set('Cookie', a.cookie)
+    .set('X-CSRF-Token', a.csrf)
+    .expect(403);
+  const page = await roster(a);
+  assert.deepEqual(
+    page.people.map((p) => p.id),
+    [b.id],
+  );
+  assert.deepEqual(page.people[0].sharedInterests, ['Study']);
+  for (const key of [
+    'birthDate',
+    'email',
+    'connectionPreference',
+    'googleSubject',
+    'discoverable',
+    'csrfToken',
+  ])
+    assert.equal(page.people[0][key], undefined);
+  assert.equal((await roster(a, { q: '%' })).people.length, 0);
+  await read('/api/people', a).query({ cursor: 'bad' }).expect(400);
+  await write('post', `/api/people/${a.id}/request`, a).expect(400);
+  await write('post', `/api/people/${minor.id}/request`, a).expect(403);
+  await write('post', `/api/people/${hidden.id}/request`, a).expect(403);
+  await write('post', `/api/people/${nonmatch.id}/request`, a).expect(403);
+  await write('post', `/api/people/${outsider.id}/request`, a).expect(403);
+  await Promise.all(
+    Array.from({ length: 4 }, () => write('post', `/api/people/${b.id}/request`, a).expect(201)),
+  );
+  const pending = await list(b),
+    pairId = pending.incoming[0].connectionId;
+  assert.equal(pending.incoming.length, 1);
+  assert.equal((await list(a)).outgoing.length, 1);
+  await write('post', `/api/people/${a.id}/request`, b).expect(409);
+  await read(`/api/connections/${pairId}/messages`, a).expect(403);
+  await write('put', `/api/connections/${pairId}/accept`, a).expect(403);
+  await write('put', `/api/connections/${pairId}/accept`, outsider).expect(404);
+  await Promise.all(
+    Array.from({ length: 3 }, () =>
+      write('put', `/api/connections/${pairId}/accept`, b).expect(200),
+    ),
+  );
+  const empty = threadSchema.parse(
+    (await read(`/api/connections/${pairId}/messages`, a).expect(200)).body,
+  );
+  assert.equal(empty.generation, 1);
+  assert.equal(empty.messages.length, 0);
+  assert.equal((await list(a)).connected.length, 1);
+  await read(`/api/connections/${pairId}/messages`, outsider).expect(404);
+  const message = {
+    generation: 1,
+    clientMessageId: randomUUID(),
+    body: 'Hello! SSC practice at 6?',
+  };
+  const sends = await Promise.all(
+    Array.from({ length: 4 }, () =>
+      write('post', `/api/connections/${pairId}/messages`, a).send(message).expect(201),
+    ),
+  );
+  assert.equal(new Set(sends.map((r) => r.body.id)).size, 1);
+  await write('post', `/api/connections/${pairId}/messages`, a)
+    .send({ ...message, body: 'Different message' })
+    .expect(409);
+  await write('post', `/api/connections/${pairId}/messages`, a)
+    .send({ ...message, generation: 2, clientMessageId: randomUUID() })
+    .expect(409);
+  await write('post', `/api/connections/${pairId}/messages`, a)
+    .send({ ...message, body: '\u0000' })
+    .expect(400);
+  const parallel = await Promise.all(
+    Array.from({ length: 6 }, (_, i) =>
+      write('post', `/api/connections/${pairId}/messages`, i % 2 ? a : b)
+        .send({ generation: 1, clientMessageId: randomUUID(), body: `Practice ${i}` })
+        .expect(201),
+    ),
+  );
+  assert.equal(new Set(parallel.map((r) => r.body.sequence)).size, 6);
+  const thread = threadSchema.parse(
+    (await read(`/api/connections/${pairId}/messages`, b).expect(200)).body,
+  );
+  assert.equal(thread.messages.length, 7);
+  assert.equal(thread.messages[0].mine, false);
+  assert.deepEqual(
+    thread.messages.map((m) => m.sequence),
+    [1, 2, 3, 4, 5, 6, 7],
+  );
+  assert.equal(
+    (
+      await read(`/api/connections/${pairId}/messages`, b)
+        .query({ generation: 1, after: 5 })
+        .expect(200)
+    ).body.messages.length,
+    2,
+  );
+  assert.equal(
+    (
+      await read(`/api/connections/${pairId}/messages`, a)
+        .query({ generation: 1, before: 4 })
+        .expect(200)
+    ).body.messages.length,
+    3,
+  );
+  await repository.saveProfile(b.id, { ...b.profile, discoverable: false });
+  assert.equal((await roster(a)).people.length, 0);
+  await read(`/api/connections/${pairId}/messages`, a).expect(200);
+  // Changing an adult profile to a younger DOB must revoke private chat immediately.
+  await repository.saveProfile(b.id, {
+    ...b.profile,
+    birthDate: '2015-01-01',
+    discoverable: false,
+    connectionPreference: null,
+  });
+  await read(`/api/connections/${pairId}/messages`, a).expect(403);
+  await write('post', `/api/connections/${pairId}/messages`, a)
+    .send({ ...message, clientMessageId: randomUUID() })
+    .expect(403);
+  await repository.saveProfile(b.id, b.profile);
+  const race = await Promise.all([
+    write('put', `/api/people/${a.id}/block`, b),
+    write('post', `/api/connections/${pairId}/messages`, a).send({
+      ...message,
+      clientMessageId: randomUUID(),
+      body: 'Concurrent send',
+    }),
+  ]);
+  assert.equal(race[0].status, 200);
+  assert([201, 404].includes(race[1].status));
+  await read(`/api/connections/${pairId}/messages`, a).expect(404);
+  await write('post', `/api/connections/${pairId}/messages`, a)
+    .send({ ...message, clientMessageId: randomUUID() })
+    .expect(404);
+  assert.equal((await roster(a)).people.length, 0);
+  assert.equal((await read('/api/connections/blocked', b).expect(200)).body[0].id, a.id);
+  await write('put', `/api/people/${b.id}/block`, a).expect(200);
+  await write('delete', `/api/people/${a.id}/block`, b).expect(200);
+  await read(`/api/connections/${pairId}/messages`, a).expect(404); // Other person's block remains.
+  await write('delete', `/api/people/${b.id}/block`, a).expect(200);
+  await read(`/api/connections/${pairId}/messages`, a).expect(403); // Unblock never restores acceptance.
+  await write('post', `/api/people/${b.id}/request`, a).expect(409);
+  await database.db
+    .update(connections)
+    .set({ updatedAt: new Date(Date.now() - 8 * 86400_000) })
+    .where(eq(connections.id, pairId));
+  await write('post', `/api/people/${b.id}/request`, a).expect(201);
+  await write('put', `/api/connections/${pairId}/accept`, b).expect(200);
+  const fresh = threadSchema.parse(
+    (await read(`/api/connections/${pairId}/messages`, a).expect(200)).body,
+  );
+  assert.equal(fresh.generation, 2);
+  assert.equal(fresh.messages.length, 0);
+  await read(`/api/connections/${pairId}/messages`, a).query({ generation: 1 }).expect(409);
+  await write('delete', `/api/connections/${pairId}`, a).expect(200);
+  await read(`/api/connections/${pairId}/messages`, b).expect(403);
+  // Decline and cancel are role-specific and do not silently create acceptance.
+  const pendingA = await account(),
+    pendingB = await account();
+  await write('post', `/api/people/${pendingB.id}/request`, pendingA).expect(201);
+  const pendingId = (await list(pendingB)).incoming[0].connectionId;
+  await write('post', `/api/connections/${pendingId}/messages`, pendingA)
+    .send({ generation: 1, clientMessageId: randomUUID(), body: 'Too early' })
+    .expect(403);
+  await write('post', `/api/connections/${pendingId}/decline`, pendingA).expect(403);
+  await write('delete', `/api/connections/${pendingId}/request`, pendingB).expect(403);
+  await write('post', `/api/connections/${pendingId}/decline`, pendingB).expect(201);
+  await write('post', `/api/people/${pendingB.id}/request`, pendingA).expect(409);
+  await database.db
+    .update(connections)
+    .set({ updatedAt: new Date(Date.now() - 8 * 86400_000) })
+    .where(eq(connections.id, pendingId));
+  await write('post', `/api/people/${pendingB.id}/request`, pendingA).expect(201);
+  await write('delete', `/api/connections/${pendingId}/request`, pendingA).expect(200);
+  await write('put', `/api/connections/${pendingId}/accept`, pendingB).expect(403);
+  // Pagination is bounded and never skips rows even when creation dates match.
+  await repository.saveProfile(a.id, { ...a.profile, connectionPreference: 'any' });
+  const peers = [];
+  for (let i = 0; i < 21; i++) peers.push(await account({ displayName: `Page ${i}` }));
+  const first = await roster(a);
+  assert.equal(first.people.length, 20);
+  assert(first.nextCursor);
+  const second = await roster(a, { cursor: first.nextCursor });
+  assert.equal(
+    new Set([...first.people, ...second.people].map((p) => p.id)).size,
+    first.people.length + second.people.length,
+  );
+  assert.equal(second.nextCursor, null);
+  // Rate limits are enforced from persistent rows, not a per-process counter.
+  await database.db.insert(connections).values(
+    peers.map((p, i) => ({
+      accountA: a.id < p.id ? a.id : p.id,
+      accountB: a.id < p.id ? p.id : a.id,
+      requesterId: a.id,
+      state: 'cancelled',
+      requestedAt: new Date(),
+      updatedAt: new Date(Date.now() - 8 * 86400_000),
+      latestSequence: i,
+    })),
+  );
+  // 21 fixtures + the original request; add nine distinct sent rows to reach the quota.
+  const quotaPeers = [];
+  for (let i = 0; i < 9; i++) quotaPeers.push(await account());
+  await database.db.insert(connections).values(
+    quotaPeers.map((p) => ({
+      accountA: a.id < p.id ? a.id : p.id,
+      accountB: a.id < p.id ? p.id : a.id,
+      requesterId: a.id,
+      state: 'cancelled',
+      requestedAt: new Date(),
+      updatedAt: new Date(Date.now() - 8 * 86400_000),
+    })),
+  );
+  const over = await account();
+  await write('post', `/api/people/${over.id}/request`, a).expect(429);
+  // Message read pagination uses sequence, independent of client or wall-clock timestamps.
+  await database.db
+    .update(connections)
+    .set({ state: 'accepted', generation: 3, latestSequence: 75 })
+    .where(eq(connections.id, pairId));
+  await database.db.insert(directMessages).values(
+    Array.from({ length: 75 }, (_, i) => ({
+      connectionId: pairId,
+      generation: 3,
+      sequence: i + 1,
+      senderId: a.id,
+      clientMessageId: randomUUID(),
+      body: `History ${i}`,
+    })),
+  );
+  const last50 = (await read(`/api/connections/${pairId}/messages`, b).expect(200)).body;
+  assert.equal(last50.messages.length, 50);
+  assert.equal(last50.messages[0].sequence, 26);
+  assert.equal(last50.hasEarlier, true);
+  const earlier = (
+    await read(`/api/connections/${pairId}/messages`, b)
+      .query({ before: 26, generation: 3 })
+      .expect(200)
+  ).body;
+  assert.equal(earlier.messages.length, 25);
+  assert.equal(earlier.hasEarlier, false);
+  await write('post', `/api/connections/${pairId}/messages`, a)
+    .send({ generation: 3, clientMessageId: randomUUID(), body: 'Over per-minute quota' })
+    .expect(429);
+  const saved = (
+    await database.db.select().from(directMessages).where(eq(directMessages.connectionId, pairId))
+  ).find((m) => m.generation === 3);
+  await write('post', `/api/connections/${pairId}/messages`, a)
+    .send({ generation: 3, clientMessageId: saved.clientMessageId, body: saved.body })
+    .expect(201);
+  console.log(
+    'People HTTP/PostgreSQL smoke passed: adult opt-in, bilateral preferences, shared interests, privacy, CSRF, request/accept authorization and concurrency, private messages and retries, ordered pagination, age-change revocation, block/send race, unblock isolation, reconnect history isolation and request quota. Fixtures removed.',
+  );
+} finally {
+  try {
+    if (ids.length) await database.db.delete(accounts).where(inArray(accounts.id, ids));
+  } finally {
+    await app.close();
+  }
+}

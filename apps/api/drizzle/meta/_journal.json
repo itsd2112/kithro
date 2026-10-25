@@ -36,6 +36,13 @@
       "when": 1792930688460,
       "tag": "0004_groups_and_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792932657534,
+      "tag": "0005_people_connections",
+      "breakpoints": true
     }
   ]
 }

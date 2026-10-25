@@ -63,6 +63,8 @@ class MemoryRepository {
         age: null,
         gender: null,
         connectionPreference: null,
+        discoverable: false,
+        connectionPurpose: '',
       };
       this.users.set(identity.subject, user);
     }
@@ -394,6 +396,38 @@ describe('Google login and account HTTP security', () => {
     await update({ birthDate: '2000-05-15', connectionPreference: 'invalid' }).expect(400);
     const allowed = await update({ birthDate: '2020-01-01' }).expect(200);
     assert.equal(allowed.body.user.connectionPreference, null);
+  });
+  it('requires explicit adult opt-in and a purpose, and clears visibility after a younger or missing birthday', async () => {
+    const m = await member();
+    const update = (extra: object) =>
+      http()
+        .put('/api/auth/profile')
+        .set('Origin', origin)
+        .set('Cookie', m.cookie)
+        .set('X-CSRF-Token', m.csrf)
+        .send({ ...input, ...extra });
+    assert.equal((await update({}).expect(200)).body.user.discoverable, false);
+    await update({ discoverable: true, connectionPurpose: 'Looking for study partners.' }).expect(
+      400,
+    );
+    await update({ birthDate: '2000-01-01', discoverable: true }).expect(400);
+    const enabled = await update({
+      birthDate: '2000-01-01',
+      discoverable: true,
+      connectionPurpose: 'Looking for study partners.',
+    }).expect(200);
+    assert.equal(enabled.body.user.discoverable, true);
+    assert.equal(
+      (await update({ birthDate: '2015-01-01' }).expect(200)).body.user.discoverable,
+      false,
+    );
+    assert.equal(
+      (await update({ birthDate: '2000-01-01' }).expect(200)).body.user.discoverable,
+      false,
+    );
+    await update({ discoverable: true }).expect(200);
+    assert.equal((await update({ birthDate: null }).expect(200)).body.user.discoverable, false);
+    await update({ connectionPurpose: '<script>' }).expect(400);
   });
   it('rejects empty, duplicated or unknown interests and unsafe/oversized labels', async () => {
     const m = await member();

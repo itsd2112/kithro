@@ -63,6 +63,10 @@ export const profileInputSchema = z.object({
   birthDate: z.optional(z.nullable(birthDateSchema)),
   gender: z.optional(z.nullable(genderSchema)),
   connectionPreference: z.optional(z.nullable(connectionPreferenceSchema)),
+  discoverable: z.optional(z.boolean()),
+  connectionPurpose: z.optional(
+    z.string().check(z.trim(), z.maxLength(160), z.regex(/^[^\p{Cc}<>]*$/u)),
+  ),
   displayName: z
     .string()
     .check(z.trim(), z.minLength(2), z.maxLength(80), z.regex(/^[^\p{Cc}<>]+$/u)),
@@ -92,6 +96,8 @@ export const accountProfileSchema = z.object({
   age: z.nullable(z.number().check(z.int(), z.minimum(0), z.maximum(130))),
   gender: z.nullable(genderSchema),
   connectionPreference: z.nullable(connectionPreferenceSchema),
+  discoverable: z.boolean(),
+  connectionPurpose: z.string(),
 });
 export type AccountProfile = z.infer<typeof accountProfileSchema>;
 export const sessionResponseSchema = z.object({
@@ -135,3 +141,55 @@ export const groupListSchema = z.object({
   nextCursor: z.nullable(z.string()),
 });
 export type GroupList = z.infer<typeof groupListSchema>;
+
+export const personSchema = z.object({
+  id: z.uuid(),
+  displayName: z.string(),
+  locality: z.string(),
+  district: z.string(),
+  age: z.number().check(z.int(), z.minimum(18)),
+  gender: z.nullable(genderSchema),
+  interests: z.array(interestSchema),
+  sharedInterests: z.array(interestSchema),
+  purpose: z.string(),
+  connectionId: z.nullable(z.uuid()),
+  status: z.enum(['none', 'incoming', 'outgoing', 'accepted', 'cooldown']),
+});
+export type Person = z.infer<typeof personSchema>;
+export const peopleListSchema = z.object({
+  people: z.array(personSchema),
+  nextCursor: z.nullable(z.string()),
+});
+export type PeopleList = z.infer<typeof peopleListSchema>;
+export const connectionsListSchema = z.object({
+  incoming: z.array(personSchema),
+  outgoing: z.array(personSchema),
+  connected: z.array(personSchema),
+});
+export type ConnectionsList = z.infer<typeof connectionsListSchema>;
+export const blockedPeopleSchema = z.array(z.object({ id: z.uuid(), displayName: z.string() }));
+export const sendMessageSchema = z.object({
+  clientMessageId: z.uuid(),
+  generation: z.number().check(z.int(), z.minimum(1)),
+  body: z.string().check(
+    z.trim(),
+    z.minLength(1),
+    z.maxLength(2000),
+    z.refine((value) => !/[\p{Cc}]/u.test(value.replace(/[\r\n\t]/g, ''))),
+  ),
+});
+export const directMessageSchema = z.object({
+  id: z.uuid(),
+  sequence: z.number().check(z.int(), z.minimum(1)),
+  body: z.string(),
+  mine: z.boolean(),
+  createdAt: z.iso.datetime(),
+});
+export type DirectMessage = z.infer<typeof directMessageSchema>;
+export const threadSchema = z.object({
+  generation: z.number(),
+  messages: z.array(directMessageSchema),
+  hasEarlier: z.boolean(),
+  latestSequence: z.number(),
+});
+export type DirectThread = z.infer<typeof threadSchema>;

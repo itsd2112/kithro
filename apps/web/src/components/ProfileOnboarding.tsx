@@ -32,6 +32,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
     user.connectionPreference ?? '',
   );
   const [interests, setInterests] = useState<Interest[]>(user.interests);
+  const [discoverable, setDiscoverable] = useState(user.discoverable);
+  const [connectionPurpose, setConnectionPurpose] = useState(user.connectionPurpose);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
@@ -49,11 +51,17 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
       birthDate: birthDate || null,
       gender: gender || null,
       connectionPreference: isAdult ? connectionPreference || null : null,
+      discoverable: isAdult && discoverable,
+      connectionPurpose,
     });
     if (!result.success) {
       setError(
         'Enter a name, town/village and district (at least 2 characters), choose at least one interest and check any date of birth you entered.',
       );
+      return;
+    }
+    if (isAdult && discoverable && connectionPurpose.trim().length < 10) {
+      setError('Add a short purpose of at least 10 characters to enable people discovery.');
       return;
     }
     setBusy(true);
@@ -166,7 +174,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               A little about you <span>Optional</span>
             </h2>
             <p className="field-hint">
-              These details are visible only to you for now. You can skip or remove them.
+              Your birthday stays private. Age and optional gender appear on your card only when you
+              enable people discovery.
             </p>
             <div className="form-row">
               <div>
@@ -179,7 +188,10 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                   type="date"
                   max={indiaCalendarDate()}
                   value={birthDate}
-                  onChange={(event) => setBirthDate(event.target.value)}
+                  onChange={(event) => {
+                    setBirthDate(event.target.value);
+                    if ((ageInYears(event.target.value) ?? -1) < 18) setDiscoverable(false);
+                  }}
                   aria-describedby="birth-date-hint"
                 />
                 <p id="birth-date-hint" className="field-hint">
@@ -228,8 +240,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                   <option value="non_binary">Non-binary people</option>
                 </select>
                 <p id="preference-hint" className="field-hint">
-                  Saved for future connection requests, alongside shared interests. Chat will
-                  require mutual acceptance.
+                  Used alongside shared interests and the other person’s preference. This preference
+                  stays private. Chat opens after acceptance.
                 </p>
               </>
             ) : (
@@ -239,6 +251,49 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               </p>
             )}
           </div>
+          <section className="discovery-settings" aria-labelledby="visibility-title">
+            <h2 id="visibility-title">
+              Meet people nearby <span className="optional-label">18+ · Optional</span>
+            </h2>
+            {isAdult ? (
+              <>
+                <label className="visibility-choice">
+                  <input
+                    type="checkbox"
+                    checked={discoverable}
+                    onChange={(event) => setDiscoverable(event.target.checked)}
+                  />{' '}
+                  Let people with shared interests find me
+                </label>
+                <p className="field-hint">
+                  When enabled, other opted-in adults can see your name, age, optional gender,
+                  town/village, interests and purpose. Your email and birthday stay private. Turn
+                  this off anytime to leave discovery; existing accepted connections remain.
+                </p>
+                <label className="form-label" htmlFor="connection-purpose">
+                  What would you like to connect over?
+                </label>
+                <textarea
+                  id="connection-purpose"
+                  maxLength={160}
+                  minLength={discoverable ? 10 : undefined}
+                  required={discoverable}
+                  rows={3}
+                  placeholder="e.g. Looking for an SSC study partner for evening practice."
+                  value={connectionPurpose}
+                  onChange={(event) => setConnectionPurpose(event.target.value)}
+                />
+                <p className="field-hint">
+                  {connectionPurpose.length}/160 · A specific purpose makes saying hello easier.
+                </p>
+              </>
+            ) : (
+              <p className="field-hint">
+                Add a date of birth showing you are 18+ to opt in. You can still explore and join
+                groups.
+              </p>
+            )}
+          </section>
           <fieldset className="interest-picker">
             <legend>What brings you here?</legend>
             <p>Choose one or more. You can change these later.</p>

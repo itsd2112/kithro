@@ -1,0 +1,107 @@
+import { MapPin, MessageCircle, UserPlus } from 'lucide-react';
+import type { Person } from '@aaspaas/contracts';
+type Action = 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block';
+export function PersonCard({
+  person: p,
+  busy,
+  onAction,
+  onChat,
+  onConnections,
+}: {
+  person: Person;
+  busy: boolean;
+  onAction: (action: Action, person: Person) => void;
+  onChat: (person: Person) => void;
+  onConnections?: () => void;
+}) {
+  return (
+    <article className="person-card">
+      <div className="person-heading">
+        <span className="person-avatar" aria-hidden="true">
+          {p.displayName.slice(0, 1).toLocaleUpperCase()}
+        </span>
+        <div>
+          <h3>
+            {p.displayName} <span>{p.age}</span>
+          </h3>
+          <p>
+            <MapPin size={13} aria-hidden="true" />
+            {p.locality}, {p.district}
+          </p>
+        </div>
+      </div>
+      {p.gender && (
+        <p className="person-gender">
+          {p.gender === 'female' ? 'Woman' : p.gender === 'male' ? 'Man' : 'Non-binary'}
+        </p>
+      )}
+      <p className="person-purpose">{p.purpose || 'Here to connect over shared interests.'}</p>
+      <div className="person-tags">
+        {p.sharedInterests.map((i) => (
+          <span key={i}>{i === 'Study' ? 'Study & exams' : i}</span>
+        ))}
+      </div>
+      <div className="person-actions">
+        {p.status === 'none' && (
+          <button className="primary-button" disabled={busy} onClick={() => onAction('request', p)}>
+            <UserPlus size={15} />
+            Connect
+          </button>
+        )}
+        {p.status === 'outgoing' && (
+          <>
+            <span className="request-status">Request sent</span>
+            <button className="text-button" disabled={busy} onClick={() => onAction('cancel', p)}>
+              Cancel request
+            </button>
+          </>
+        )}
+        {p.status === 'incoming' &&
+          (onConnections ? (
+            <button className="primary-button" onClick={onConnections}>
+              Review request
+            </button>
+          ) : (
+            <>
+              <button
+                className="primary-button"
+                disabled={busy}
+                onClick={() => onAction('accept', p)}
+              >
+                Accept
+              </button>
+              <button
+                className="text-button"
+                disabled={busy}
+                onClick={() => onAction('decline', p)}
+              >
+                Decline
+              </button>
+            </>
+          ))}
+        {p.status === 'accepted' && (
+          <>
+            <button className="primary-button" onClick={() => onChat(p)}>
+              <MessageCircle size={15} />
+              Chat
+            </button>
+            {!onConnections && (
+              <button className="text-button" disabled={busy} onClick={() => onAction('remove', p)}>
+                Remove
+              </button>
+            )}
+          </>
+        )}
+        {p.status === 'cooldown' && (
+          <span className="request-status">You can reconnect after seven days</span>
+        )}
+        <details className="person-menu">
+          <summary aria-label={`Options for ${p.displayName}`}>•••</summary>
+          <button disabled={busy} onClick={() => onAction('block', p)}>
+            Block person
+          </button>
+        </details>
+      </div>
+    </article>
+  );
+}

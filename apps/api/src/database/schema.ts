@@ -1,6 +1,10 @@
+import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
   index,
+  boolean,
+  integer,
+  check,
   primaryKey,
   date,
   uniqueIndex,
@@ -59,6 +63,8 @@ export const profiles = pgTable('profiles', {
   birthDate: date('birth_date', { mode: 'string' }),
   gender: profileGender('gender'),
   connectionPreference: connectionPreference('connection_preference'),
+  discoverable: boolean('discoverable').default(false).notNull(),
+  connectionPurpose: text('connection_purpose').default('').notNull(),
   locality: text('locality'),
   district: text('district'),
   interests: text('interests').array().default([]).notNull(),
@@ -137,5 +143,71 @@ export const groupMemberships = pgTable(
   (table) => [
     primaryKey({ columns: [table.groupId, table.accountId] }),
     index('group_memberships_account_idx').on(table.accountId),
+  ],
+);
+
+export const relationState = pgEnum('relation_state', [
+  'none',
+  'pending',
+  'accepted',
+  'declined',
+  'cancelled',
+  'removed',
+]);
+export const connections = pgTable(
+  'connections',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    accountA: uuid('account_a')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    accountB: uuid('account_b')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    requesterId: uuid('requester_id').references(() => accounts.id, { onDelete: 'set null' }),
+    state: relationState('state').default('none').notNull(),
+    blockedA: boolean('blocked_a').default(false).notNull(),
+    blockedB: boolean('blocked_b').default(false).notNull(),
+    generation: integer('generation').default(0).notNull(),
+    latestSequence: integer('latest_sequence').default(0).notNull(),
+    requestedAt: timestamp('requested_at', { withTimezone: true, precision: 3 }),
+    updatedAt: timestamp('updated_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('connections_pair_idx').on(table.accountA, table.accountB),
+    index('connections_b_idx').on(table.accountB),
+    index('connections_requester_idx').on(table.requesterId, table.requestedAt),
+    check('connections_canonical_pair', sql`${table.accountA} < ${table.accountB}`),
+    check(
+      'connections_requester_party',
+      sql`${table.requesterId} IS NULL OR ${table.requesterId} IN (${table.accountA},${table.accountB})`,
+    ),
+  ],
+);
+export const directMessages = pgTable(
+  'direct_messages',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    connectionId: uuid('connection_id')
+      .notNull()
+      .references(() => connections.id, { onDelete: 'cascade' }),
+    generation: integer('generation').notNull(),
+    sequence: integer('sequence').notNull(),
+    senderId: uuid('sender_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    clientMessageId: uuid('client_message_id').notNull(),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('direct_messages_seq_idx').on(table.connectionId, table.generation, table.sequence),
+    uniqueIndex('direct_messages_client_idx').on(
+      table.connectionId,
+      table.generation,
+      table.senderId,
+      table.clientMessageId,
+    ),
+    index('direct_messages_sender_idx').on(table.senderId, table.createdAt),
   ],
 );

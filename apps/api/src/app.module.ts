@@ -1,3 +1,4 @@
+import { PeopleModule } from './people/people.module.js';
 import { GroupsModule } from './groups/groups.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { Module } from '@nestjs/common';
@@ -17,6 +18,7 @@ import { HealthController } from './health/health.controller.js';
     DatabaseModule,
     AuthModule,
     GroupsModule,
+    PeopleModule,
   ],
   controllers: [HealthController],
 })

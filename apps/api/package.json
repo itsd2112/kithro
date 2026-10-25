@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config drizzle.config.ts",
     "auth:smoke": "node scripts/auth-smoke.mjs",
-    "groups:smoke": "node scripts/groups-smoke.mjs"
+    "groups:smoke": "node scripts/groups-smoke.mjs",
+    "people:smoke": "node scripts/people-smoke.mjs"
   },
   "dependencies": {
     "@aaspaas/contracts": "0.1.0",

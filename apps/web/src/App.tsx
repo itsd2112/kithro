@@ -1,530 +1,624 @@
-import { CreateGroupDialog } from './components/CreateGroupDialog';
-import { LiveGroupDetail } from './components/LiveGroupDetail';
-import { CommunityCard } from './components/CommunityCard';
-import { ExampleGroupPreview as GroupPreview } from './components/ExampleGroupPreview';
-import { useGroups } from './hooks/use-groups';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Dumbbell,
+  MapPin,
+  Search,
+  Users,
+  UserRound,
+  MessageCircle,
+  Compass,
+} from 'lucide-react';
+import {
+  interestSchema,
+  type Interest,
+  type Person,
+  type PeopleList,
+  type ConnectionsList,
+} from '@aaspaas/contracts';
+import { useAuth } from './hooks/use-auth';
 import { SignInDialog } from './components/SignInDialog';
 import { ProfileOnboarding } from './components/ProfileOnboarding';
-import { useAuth } from './hooks/use-auth';
-import { useEffect, useRef, useState } from 'react';
-import { interestSchema, type Interest, type CommunityGroup } from '@aaspaas/contracts';
-import {
-  ArrowUpRight,
-  Compass,
-  MapPin,
-  MessageCircle,
-  Plus,
-  RefreshCw,
-  Search,
-  UserRound,
-  Users,
-} from 'lucide-react';
+import { PersonCard } from './components/PersonCard';
+import { DirectChat } from './components/DirectChat';
+import { getPeople, getConnections, getBlocked, connectionAction } from './lib/people';
 import logo from './assets/aaspaas-wordmark.webp';
-import { exampleGroups, type ExampleGroup } from './data/example-groups';
-import { getApiHealth } from './lib/api';
-
+const GroupsWorkspace = lazy(() =>
+  import('./GroupsWorkspace').then((m) => ({ default: m.GroupsWorkspace })),
+);
+type View = 'people' | 'connections' | 'groups' | 'profile';
+const emptyConnections: ConnectionsList = { incoming: [], outgoing: [], connected: [] };
 export function App() {
   const auth = useAuth();
-  const [showSignIn, setShowSignIn] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [authNotice, setAuthNotice] = useState(() => {
-    const status = new URL(window.location.href).searchParams.get('auth');
-    return status === 'failed'
-      ? 'Google sign-in was cancelled or could not be completed. Please try again.'
-      : status === 'unavailable'
-        ? 'Google sign-in is being set up. Please check back soon.'
-        : '';
-  });
   const user = auth.session?.user;
-  const showProfile = Boolean(user && (!user.onboarded || profileOpen));
+  const [view, setView] = useState<View>('people');
+  const [signIn, setSignIn] = useState(false);
+  const [notice, setNotice] = useState(() =>
+    new URL(location.href).searchParams.has('auth')
+      ? 'Google sign-in could not be completed. Please try again.'
+      : '',
+  );
+  const [area, setArea] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [interest, setInterest] = useState<Interest | 'All'>('All');
+  const [attempt, setAttempt] = useState(0);
+  const [people, setPeople] = useState<PeopleList>({ people: [], nextCursor: null });
+  const [connections, setConnections] = useState<ConnectionsList>(emptyConnections);
+  const [blocked, setBlocked] = useState<{ id: string; displayName: string }[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [moreLoading, setMoreLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [chat, setChat] = useState<Person | null>(null);
+  const adult = Boolean(user?.onboarded && user.age !== null && user.age >= 18);
+  const eligible = adult && Boolean(user?.discoverable);
+  const locality = area ?? user?.locality ?? '';
   useEffect(() => {
-    const url = new URL(window.location.href);
+    const url = new URL(location.href);
     if (url.searchParams.has('auth')) {
       url.searchParams.delete('auth');
-      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
     }
   }, []);
-  const [area, setArea] = useState('Dhampur');
-  const [interest, setInterest] = useState<Interest | 'All'>('All');
-  const [search, setSearch] = useState('');
-  const [view, setView] = useState<'nearby' | 'mine'>('nearby');
-  const [showExamples, setShowExamples] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [selectedLive, setSelectedLive] = useState<CommunityGroup | null>(null);
-  const [selectedGroup, setSelectedGroup] = useState<ExampleGroup | null>(null);
-  const district =
-    area === user?.locality
-      ? (user.district ?? undefined)
-      : (
-          {
-            Dhampur: 'Bijnor',
-            Sherkot: 'Bijnor',
-            Bijnor: 'Bijnor',
-            Meerut: 'Meerut',
-            Moradabad: 'Moradabad',
-          } as Record<string, string>
-        )[area];
-  const live = useGroups(
-    {
-      mine: view === 'mine',
-      locality: view === 'nearby' ? area : undefined,
-      district: view === 'nearby' ? district : undefined,
-      interest: interest === 'All' ? undefined : interest,
-      q: search,
-    },
-    user?.id,
-  );
-  const [health, setHealth] = useState<'checking' | 'connected' | 'offline'>('checking');
-  const [healthAttempt, setHealthAttempt] = useState(0);
-  const lastGroupButton = useRef<HTMLButtonElement | null>(null);
-  const initializedAccount = useRef<string | null>(null);
   useEffect(() => {
-    if (user?.onboarded && initializedAccount.current !== user.id) {
-      setArea(user.locality ?? 'Dhampur');
-      setInterest(user.interests[0] ?? 'All');
-      initializedAccount.current = user.id;
-    } else if (!user) initializedAccount.current = null;
-  }, [user]);
-  useEffect(() => {
+    if (!adult || (view !== 'connections' && (view !== 'people' || !eligible))) return;
     const controller = new AbortController();
-    getApiHealth(controller.signal)
-      .then(() => setHealth('connected'))
-      .catch(() => {
-        if (!controller.signal.aborted) setHealth('offline');
-      });
-    return () => controller.abort();
-  }, [healthAttempt]);
-  const groups = exampleGroups.filter(
-    (group) =>
-      group.areas.includes(area) &&
-      (interest === 'All' || group.interest === interest) &&
-      `${group.name} ${group.description} ${group.interest}`
-        .toLocaleLowerCase()
-        .includes(search.toLocaleLowerCase().trim()),
-  );
-  function closeGroup() {
-    setSelectedLive(null);
-    setProfileOpen(false);
-    setSelectedGroup(null);
-    requestAnimationFrame(() => {
-      if (lastGroupButton.current) document.getElementById(lastGroupButton.current.id)?.focus();
-    });
-  }
-  function showGroup(group: ExampleGroup, button: HTMLButtonElement) {
-    lastGroupButton.current = button;
-    setSelectedGroup(group);
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError('');
+      const task =
+        view === 'people'
+          ? getPeople(
+              new URLSearchParams({
+                ...(locality ? { locality, district: user?.district ?? '' } : {}),
+                ...(search.trim() ? { q: search.trim() } : {}),
+                ...(interest !== 'All' ? { interest } : {}),
+              }),
+              controller.signal,
+            ).then(setPeople)
+          : Promise.all([getConnections(controller.signal), getBlocked(controller.signal)]).then(
+              ([c, b]) => {
+                setConnections(c);
+                setBlocked(b);
+              },
+            );
+      task
+        .catch((e) => {
+          if (!controller.signal.aborted)
+            setError(e instanceof Error ? e.message : 'Could not load connections.');
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    }, 200);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [adult, eligible, view, locality, user?.district, user?.id, search, interest, attempt]);
+  // Refresh request state while this page is visible; no paid realtime service needed.
+  useEffect(() => {
+    if (view !== 'connections' || !adult || chat) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setAttempt((v) => v + 1);
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [view, adult, chat]);
+  function navigate(next: View) {
+    setChat(null);
+    setError('');
+    setNotice('');
+    setView(next);
     window.scrollTo({ top: 0 });
   }
-  function explore() {
-    closeGroup();
-    setView('nearby');
+  function profile() {
+    if (!user) setSignIn(true);
+    else navigate('profile');
   }
-  function openMine() {
-    if (!user) {
-      setShowSignIn(true);
+  async function act(
+    action: 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock',
+    p: { id: string; connectionId?: string | null; displayName: string },
+  ) {
+    if (!auth.session?.csrfToken || busy) return;
+    if (
+      (action === 'block' || action === 'remove') &&
+      !window.confirm(
+        `${action === 'block' ? 'Block' : 'Remove'} ${p.displayName}? Chat access will end. ${action === 'block' ? 'Unblocking will not restore the connection.' : 'You can request a new connection after seven days.'}`,
+      )
+    )
       return;
+    const route: Record<typeof action, [string, string]> = {
+      request: [`/people/${p.id}/request`, 'POST'],
+      accept: [`/connections/${p.connectionId}/accept`, 'PUT'],
+      decline: [`/connections/${p.connectionId}/decline`, 'POST'],
+      cancel: [`/connections/${p.connectionId}/request`, 'DELETE'],
+      remove: [`/connections/${p.connectionId}`, 'DELETE'],
+      block: [`/people/${p.id}/block`, 'PUT'],
+      unblock: [`/people/${p.id}/block`, 'DELETE'],
+    };
+    setBusy(true);
+    setError('');
+    try {
+      const [path, method] = route[action];
+      await connectionAction(path, method, auth.session.csrfToken);
+      setNotice(
+        action === 'request'
+          ? 'Request sent. Chat opens when they accept.'
+          : action === 'accept'
+            ? 'You’re connected. You can say hello now.'
+            : action === 'unblock'
+              ? 'Unblocked. Your old connection has not been restored.'
+              : 'Updated.',
+      );
+      setAttempt((v) => v + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setBusy(false);
     }
-    closeGroup();
-    setInterest('All');
-    setSearch('');
-    setView('mine');
   }
-  function openCreate() {
-    if (!user) {
-      setShowSignIn(true);
-      return;
+  async function loadMore() {
+    if (!people.nextCursor || moreLoading) return;
+    const snapshot = people;
+    setMoreLoading(true);
+    try {
+      const data = await getPeople(
+        new URLSearchParams({
+          cursor: people.nextCursor,
+          ...(locality ? { locality, district: user?.district ?? '' } : {}),
+          ...(search.trim() ? { q: search.trim() } : {}),
+          ...(interest !== 'All' ? { interest } : {}),
+        }),
+      );
+      setPeople((current) =>
+        current === snapshot
+          ? { people: [...current.people, ...data.people], nextCursor: data.nextCursor }
+          : current,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load more.');
+    } finally {
+      setMoreLoading(false);
     }
-    if (!user.onboarded) {
-      setProfileOpen(true);
-      return;
-    }
-    setCreateOpen(true);
   }
+  const showProfile = user && (!user.onboarded || view === 'profile');
+  const card = (p: Person, discover = false) => (
+    <PersonCard
+      key={p.id}
+      person={p}
+      busy={busy}
+      onAction={(a, p) => void act(a, p)}
+      onChat={(p) => {
+        setChat(p);
+        setNotice('');
+      }}
+      onConnections={discover ? () => navigate('connections') : undefined}
+    />
+  );
+  if (view === 'groups')
+    return (
+      <Suspense fallback={<p className="group-loading">Opening groups…</p>}>
+        <GroupsWorkspace
+          onPeople={() => {
+            navigate('people');
+            void auth.reload();
+          }}
+        />
+      </Suspense>
+    );
   return (
     <>
       <div className="preview-note">
         <span className="preview-badge">Development preview</span>
-        <span>Example communities are labelled. Group messaging is coming next.</span>
+        <span>Local people. Shared purpose.</span>
       </div>
-      <div className="app-shell">
+      <div className="app-shell people-shell">
         <header className="app-header">
-          <a href="/" className="brand-link" aria-label="Aaspaas home">
+          <a
+            className="brand-link"
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('people');
+            }}
+            aria-label="Aaspaas home"
+          >
             <img src={logo} width="160" height="54" alt="Aaspaas" />
           </a>
-          <nav aria-label="Main navigation" className="main-nav">
+          <nav className="main-nav" aria-label="Main navigation">
             <button
-              onClick={explore}
-              aria-current={
-                !selectedGroup && !selectedLive && !showProfile && view === 'nearby'
-                  ? 'page'
-                  : undefined
-              }
+              onClick={() => navigate('people')}
+              aria-current={view === 'people' && !showProfile ? 'page' : undefined}
             >
-              Explore
+              People nearby
             </button>
             <button
-              onClick={openMine}
-              aria-current={
-                view === 'mine' && !selectedLive && !selectedGroup && !showProfile
-                  ? 'page'
-                  : undefined
-              }
+              onClick={() => (user ? navigate('connections') : setSignIn(true))}
+              aria-current={view === 'connections' ? 'page' : undefined}
             >
-              My groups
+              Connections
             </button>
-            <button disabled title="Messaging is coming next">
-              Chats
-            </button>
+            <button onClick={() => navigate('groups')}>Groups</button>
           </nav>
-          {user ? (
-            <button
-              className="profile-button"
-              aria-label="My profile"
-              onClick={() => {
-                setProfileOpen(true);
-                setSelectedGroup(null);
-                setSelectedLive(null);
-              }}
-            >
-              <span className="profile-avatar" aria-hidden="true">
-                {user.displayName.charAt(0).toUpperCase()}
-              </span>
-              <span>{user.displayName.split(' ')[0]}</span>
-            </button>
-          ) : (
-            <button className="secondary-button sign-in" onClick={() => setShowSignIn(true)}>
-              Sign in <ArrowUpRight size={15} aria-hidden="true" />
-            </button>
-          )}
+          <button
+            className={user ? 'profile-button' : 'secondary-button sign-in'}
+            onClick={profile}
+            aria-label={user ? 'My profile' : 'Sign in'}
+          >
+            {user ? (
+              <>
+                <span className="profile-avatar">{user.displayName.slice(0, 1)}</span>
+                <span>{user.displayName.split(' ')[0]}</span>
+              </>
+            ) : (
+              'Sign in'
+            )}
+          </button>
         </header>
         <main>
-          {authNotice && (
-            <div className="auth-notice" role="alert">
-              <span>{authNotice}</span>
-              <button
-                className="text-button"
-                onClick={() => {
-                  setAuthNotice('');
-                  setShowSignIn(true);
-                }}
-              >
-                Try sign in
-              </button>
-              <button
-                className="text-button"
-                aria-label="Dismiss sign-in notice"
-                onClick={() => setAuthNotice('')}
-              >
+          {notice && (
+            <div className="auth-notice" role="status">
+              <span>{notice}</span>
+              <button className="text-button" onClick={() => setNotice('')}>
                 Dismiss
               </button>
             </div>
           )}
-          {showProfile && user && auth.session?.csrfToken ? (
+          {auth.error && (
+            <div className="form-error" role="alert">
+              {auth.error}{' '}
+              <button className="text-button" onClick={() => void auth.reload()}>
+                Retry sign in
+              </button>
+            </div>
+          )}
+          {showProfile && auth.session?.csrfToken ? (
             <ProfileOnboarding
               key={user.id}
               user={user}
               csrfToken={auth.session.csrfToken}
               onSaved={(session) => {
                 auth.setSession(session);
-                setProfileOpen(false);
-                setSelectedLive(null);
-                setView('nearby');
-                setSelectedGroup(null);
-                if (session.user?.locality) setArea(session.user.locality);
-                setInterest(session.user?.interests[0] ?? 'All');
+                setView('people');
+                setAttempt((v) => v + 1);
+                setNotice('Profile saved.');
               }}
               onSignOut={async () => {
                 await auth.signOut();
-                setSelectedLive(null);
-                setView('nearby');
-                setProfileOpen(false);
+                setChat(null);
+                setPeople({ people: [], nextCursor: null });
+                setConnections(emptyConnections);
+                navigate('people');
               }}
-              onBack={() => setProfileOpen(false)}
+              onBack={() => navigate('people')}
             />
-          ) : selectedLive ? (
-            <LiveGroupDetail
-              group={selectedLive}
-              csrfToken={auth.session?.csrfToken ?? null}
-              onSignIn={() => setShowSignIn(true)}
-              onClose={() => {
-                setSelectedLive(null);
-                requestAnimationFrame(() => document.getElementById('groups-title')?.focus());
+          ) : chat && auth.session?.csrfToken ? (
+            <DirectChat
+              key={chat.connectionId}
+              person={chat}
+              csrfToken={auth.session.csrfToken}
+              onBack={() => {
+                setChat(null);
+                setAttempt((v) => v + 1);
               }}
-              onUpdated={(group) => {
-                setSelectedLive(group);
-                live.reload();
+              onRevoked={(message) => {
+                setChat(null);
+                setNotice(message);
+                setAttempt((v) => v + 1);
               }}
             />
-          ) : selectedGroup ? (
-            <GroupPreview key={selectedGroup.id} group={selectedGroup} onClose={closeGroup} />
           ) : (
             <>
-              {view === 'nearby' && (
-                <div className="area-row">
-                  <label className="area-picker">
-                    <MapPin size={17} aria-hidden="true" />
-                    <span className="sr-only">Choose your area</span>
-                    <select value={area} onChange={(event) => setArea(event.target.value)}>
-                      {Array.from(
-                        new Set([
-                          area,
-                          ...(user?.locality ? [user.locality] : []),
-                          'Dhampur',
-                          'Sherkot',
-                          'Bijnor',
-                          'Meerut',
-                          'Moradabad',
-                        ]),
-                      ).map((name) => (
-                        <option key={name}>{name}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <span className="area-note">A town, a village, a shared interest.</span>
-                </div>
-              )}
-              <section className="discovery-heading" aria-labelledby="discovery-title">
-                <div>
-                  <span className="eyebrow">Good company starts nearby</span>
-                  <h1 id="discovery-title">
-                    {view === 'mine' ? 'Your groups. Your people.' : 'Find your people nearby.'}
-                  </h1>
-                  <p>Study, play and grow together.</p>
-                </div>
-                <label className="search-field">
-                  <Search size={19} aria-hidden="true" />
-                  <span className="sr-only">Search groups or interests</span>
-                  <input
-                    type="search"
-                    placeholder="Search groups or interests"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                  />
-                </label>
-              </section>
-              <div className="interest-filters" aria-label="Filter by interest">
-                {(['All', ...interestSchema.options] as const).map((item) => (
+              <section className="people-hero">
+                <span className="eyebrow">
+                  <MapPin size={14} />A little closer to your people
+                </span>
+                <h1>
+                  Your next <em>“same here”</em>
+                  <br />
+                  could be nearby.
+                </h1>
+                <p>
+                  A study partner. A gym buddy. Someone to learn with.
+                  <br className="desktop-break" /> Find people around you who want to do the same
+                  things.
+                </p>
+                {!user && (
                   <button
-                    key={item}
-                    aria-pressed={interest === item}
-                    onClick={() => setInterest(item)}
+                    className="primary-button"
+                    disabled={auth.loading}
+                    onClick={() => setSignIn(true)}
                   >
-                    {item === 'All' ? 'All groups' : item === 'Study' ? 'Study & exams' : item}
+                    Find your people <ArrowRight size={16} />
                   </button>
-                ))}
-              </div>
-              <section id="groups" aria-labelledby="groups-title">
-                <div className="section-heading">
-                  <div>
-                    <h2 id="groups-title" tabIndex={-1}>
-                      {view === 'mine' ? 'My groups' : 'Groups near you'}
-                    </h2>
-                    <p>
-                      {view === 'mine'
-                        ? 'Your communities, all in one place.'
-                        : 'A shared interest. A familiar place. A fresh start.'}
-                    </p>
-                  </div>
-                  <button className="secondary-button" onClick={openCreate}>
-                    <Plus size={15} aria-hidden="true" />
-                    New group
-                  </button>
+                )}
+                <div className="purpose-notes" aria-label="Ways to connect">
+                  <span>
+                    <BookOpen size={16} />
+                    Study together
+                  </span>
+                  <span>
+                    <Dumbbell size={16} />
+                    Show up together
+                  </span>
+                  <span>
+                    <Users size={16} />
+                    Start something
+                  </span>
                 </div>
-                {live.error && (
-                  <div className="auth-notice" role="alert">
-                    <span>{live.error}</span>
-                    <button className="text-button" onClick={live.reload}>
-                      Retry groups
+              </section>
+              {auth.loading ? (
+                <p className="group-loading" role="status">
+                  Loading your account…
+                </p>
+              ) : !user ? (
+                <section className="people-intro">
+                  <h2>Start with something in common.</h2>
+                  <div>
+                    <article>
+                      <span>01</span>
+                      <h3>Say what brings you here</h3>
+                      <p>Your town or village and a few interests are a good start.</p>
+                    </article>
+                    <article>
+                      <span>02</span>
+                      <h3>Find a familiar interest</h3>
+                      <p>Adults can opt in to discover people with shared interests nearby.</p>
+                    </article>
+                    <article>
+                      <span>03</span>
+                      <h3>Connect, then say hello</h3>
+                      <p>Send a request. Once accepted, your private conversation opens.</p>
+                    </article>
+                  </div>
+                  <button className="text-button" onClick={() => navigate('groups')}>
+                    Explore local groups <ArrowRight size={15} />
+                  </button>
+                </section>
+              ) : !adult ? (
+                <section className="empty-state">
+                  <Users size={28} />
+                  <h2>There’s a place for you here.</h2>
+                  <p>
+                    People discovery and private connections start at 18. Groups are open to you;
+                    add a date of birth in your profile if you’re 18+.
+                  </p>
+                  <div className="inline-actions">
+                    <button className="primary-button" onClick={() => navigate('groups')}>
+                      Explore groups
+                    </button>
+                    <button className="secondary-button" onClick={profile}>
+                      Edit profile
                     </button>
                   </div>
-                )}
-                {live.loading ? (
-                  <p className="group-loading" role="status">
-                    Finding your communities…
-                  </p>
-                ) : live.groups.length ? (
-                  <>
-                    <div className="group-grid">
-                      {live.groups.map((group) => (
-                        <CommunityCard
-                          key={group.id}
-                          group={group}
-                          onOpen={() => {
-                            setSelectedLive(group);
-                            window.scrollTo({ top: 0 });
-                          }}
-                        />
-                      ))}
+                </section>
+              ) : view === 'connections' ? (
+                <section aria-labelledby="connections-title">
+                  <div className="section-heading">
+                    <div>
+                      <h2 id="connections-title">Your connections</h2>
+                      <p>A shared purpose. A conversation worth starting.</p>
                     </div>
-                    {live.nextCursor && (
-                      <div className="load-more">
-                        <button
-                          className="secondary-button"
-                          onClick={() => void live.loadMore()}
-                          disabled={live.moreLoading}
-                        >
-                          {live.moreLoading ? 'Loading…' : 'Load more groups'}
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  !live.error && (
-                    <div className="empty-state">
-                      <Users size={28} aria-hidden="true" />
+                    <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
+                      Refresh
+                    </button>
+                  </div>
+                  {error && (
+                    <p className="form-error" role="alert">
+                      {error}
+                    </p>
+                  )}
+                  {loading && (
+                    <p role="status" className="field-hint">
+                      Refreshing connections…
+                    </p>
+                  )}
+                  {(['incoming', 'connected', 'outgoing'] as const).map((section) => (
+                    <section className="connection-section" key={section}>
                       <h3>
-                        {search || interest !== 'All'
-                          ? 'No matching groups'
-                          : view === 'mine'
-                            ? 'No groups joined yet'
-                            : 'No groups here yet'}
+                        {section === 'incoming'
+                          ? 'Requests for you'
+                          : section === 'connected'
+                            ? 'Connected · Chat is open'
+                            : 'Requests you sent'}{' '}
+                        <span>{connections[section].length}</span>
                       </h3>
-                      <p>
-                        {view === 'mine'
-                          ? 'Find a community in Explore, or start one of your own.'
-                          : 'Start a little community for people who share your interests.'}
-                      </p>
-                      <button
-                        className="secondary-button"
-                        onClick={view === 'mine' ? explore : openCreate}
-                      >
-                        {view === 'mine' ? 'Explore groups' : 'Start the first group'}
-                      </button>
-                    </div>
-                  )
-                )}
-              </section>
-              {view === 'nearby' && (
-                <section className="example-section">
-                  <button
-                    className="text-button"
-                    aria-expanded={showExamples}
-                    onClick={() => setShowExamples((value) => !value)}
-                  >
-                    {showExamples ? 'Hide example communities' : 'See example communities'}
-                  </button>
-                  {showExamples && (
-                    <>
-                      <h2>Illustrative examples</h2>
-                      <p className="feature-note">
-                        These are sample communities, not real groups or members.
-                      </p>
-                      <div className="group-grid">
-                        {groups.map((group) => (
-                          <CommunityCard
-                            key={group.id}
-                            sample
-                            group={{ ...group, locality: group.areas.join(' & ') }}
-                            onOpen={(button) => showGroup(group, button)}
-                          />
-                        ))}
-                      </div>
-                      {!groups.length && (
-                        <p className="feature-note">
-                          Try Dhampur or Sherkot to see example communities.
+                      {connections[section].length ? (
+                        <div className="people-grid">
+                          {connections[section].map((p) => card(p))}
+                        </div>
+                      ) : (
+                        <p className="field-hint">
+                          {section === 'incoming'
+                            ? 'New requests will appear here.'
+                            : section === 'connected'
+                              ? 'Your accepted connections will appear here.'
+                              : 'No pending requests.'}
                         </p>
                       )}
+                    </section>
+                  ))}
+                  <details className="blocked-list">
+                    <summary>Blocked people ({blocked.length})</summary>
+                    {blocked.length ? (
+                      blocked.map((p) => (
+                        <div key={p.id}>
+                          <span>{p.displayName}</span>
+                          <button
+                            className="text-button"
+                            disabled={busy}
+                            onClick={() => void act('unblock', p)}
+                          >
+                            Unblock
+                          </button>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="field-hint">You haven’t blocked anyone.</p>
+                    )}
+                  </details>
+                </section>
+              ) : !eligible ? (
+                <section className="empty-state">
+                  <Compass size={28} />
+                  <h2>Ready to meet your kind of people?</h2>
+                  <p>
+                    People discovery is off. Choose a purpose and turn it on in your profile to find
+                    other adults with shared interests.
+                  </p>
+                  <button className="primary-button" onClick={profile}>
+                    Set up people discovery
+                  </button>
+                  <button className="text-button" onClick={() => navigate('groups')}>
+                    Explore groups
+                  </button>
+                </section>
+              ) : (
+                <section aria-labelledby="people-title">
+                  <div className="section-heading">
+                    <div>
+                      <h2 id="people-title">People with something in common</h2>
+                      <p>Shared interests first. Your preferences work both ways.</p>
+                    </div>
+                    <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
+                      Refresh
+                    </button>
+                  </div>
+                  <div className="people-filters">
+                    <label>
+                      <span>
+                        <MapPin size={14} />
+                        Area
+                      </span>
+                      <select
+                        aria-label="People area"
+                        value={locality}
+                        onChange={(e) => setArea(e.target.value)}
+                      >
+                        <option value={user.locality ?? ''}>
+                          {user.locality} · {user.district}
+                        </option>
+                        <option value="">All areas</option>
+                      </select>
+                    </label>
+                    <label className="people-search">
+                      <span>
+                        <Search size={14} />
+                        Search people or purpose
+                      </span>
+                      <input
+                        maxLength={100}
+                        value={search}
+                        placeholder="e.g. SSC practice, running…"
+                        onChange={(e) => setSearch(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <div
+                    className="interest-filters"
+                    role="group"
+                    aria-label="Filter people by interest"
+                  >
+                    {(['All', ...interestSchema.options] as const).map((i) => (
+                      <button
+                        key={i}
+                        aria-pressed={interest === i}
+                        className={interest === i ? 'is-active' : ''}
+                        onClick={() => setInterest(i)}
+                      >
+                        {i === 'All' ? 'Shared interests' : i === 'Study' ? 'Study & exams' : i}
+                      </button>
+                    ))}
+                  </div>
+                  {error ? (
+                    <div className="form-error" role="alert">
+                      {error}{' '}
+                      <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
+                        Retry
+                      </button>
+                    </div>
+                  ) : loading ? (
+                    <p className="group-loading" role="status">
+                      Finding people with shared interests…
+                    </p>
+                  ) : people.people.length ? (
+                    <>
+                      <div className="people-grid">{people.people.map((p) => card(p, true))}</div>
+                      {people.nextCursor && (
+                        <div className="load-more">
+                          <button
+                            className="secondary-button"
+                            disabled={moreLoading}
+                            onClick={() => void loadMore()}
+                          >
+                            Load more people
+                          </button>
+                        </div>
+                      )}
                     </>
+                  ) : (
+                    <div className="empty-state">
+                      <Users size={28} />
+                      <h3>No matching people yet</h3>
+                      <p>
+                        As more people nearby opt in, you’ll find them here. Try all areas or
+                        explore a local group meanwhile.
+                      </p>
+                      <button className="secondary-button" onClick={() => navigate('groups')}>
+                        Explore groups
+                      </button>
+                    </div>
                   )}
+                  <p className="feature-note people-privacy">
+                    You’re visible to other opted-in adults. Manage visibility and preferences in
+                    your profile.
+                  </p>
                 </section>
               )}
-              <section className="create-strip">
-                <span className="create-icon">
-                  <Users size={23} aria-hidden="true" />
-                </span>
-                <div>
-                  <h2>Something missing? Start a little community.</h2>
-                  <p>Your idea could be someone else’s reason to join in.</p>
-                </div>
-                <button className="secondary-button" onClick={openCreate}>
-                  Create a group <Plus size={16} aria-hidden="true" />
-                </button>
-              </section>
             </>
           )}
         </main>
         <footer className="app-footer">
           <span>Aaspaas · Local people. Shared purpose.</span>
-          <div className="api-status" role="status">
-            <span className={`status-dot status-${health}`} aria-hidden="true" />
-            <span>
-              {health === 'connected'
-                ? 'API connected'
-                : health === 'checking'
-                  ? 'Checking API…'
-                  : 'API not connected'}
-            </span>
-            <button
-              aria-label="Retry API connection"
-              title="Retry API connection"
-              onClick={() => {
-                setHealth('checking');
-                setHealthAttempt((value) => value + 1);
-              }}
-            >
-              <RefreshCw size={13} aria-hidden="true" />
-            </button>
-          </div>
+          <button className="text-button" onClick={() => navigate('groups')}>
+            Explore groups
+          </button>
         </footer>
-        {!selectedGroup && !selectedLive && !showProfile && (
+        {!showProfile && !chat && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
             <button
-              onClick={explore}
-              aria-current={
-                !selectedGroup && !selectedLive && !showProfile && view === 'nearby'
-                  ? 'page'
-                  : undefined
-              }
+              aria-current={view === 'people' ? 'page' : undefined}
+              onClick={() => navigate('people')}
             >
               <Compass size={21} />
-              Explore
+              People
             </button>
             <button
-              onClick={openMine}
-              aria-current={
-                view === 'mine' && !selectedLive && !selectedGroup && !showProfile
-                  ? 'page'
-                  : undefined
-              }
+              aria-current={view === 'connections' ? 'page' : undefined}
+              onClick={() => (user ? navigate('connections') : setSignIn(true))}
             >
-              <Users size={21} />
-              My groups
-            </button>
-            <button disabled title="Messaging is coming next">
               <MessageCircle size={21} />
-              Chats
+              Connections
             </button>
-            <button onClick={() => (user ? setProfileOpen(true) : setShowSignIn(true))}>
+            <button onClick={() => navigate('groups')}>
+              <Users size={21} />
+              Groups
+            </button>
+            <button onClick={profile}>
               <UserRound size={21} />
               Profile
             </button>
           </nav>
         )}
       </div>
-      {createOpen && user?.onboarded && auth.session?.csrfToken && (
-        <CreateGroupDialog
-          user={user}
-          csrfToken={auth.session.csrfToken}
-          onClose={() => setCreateOpen(false)}
-          onCreated={(group) => {
-            setCreateOpen(false);
-            setSelectedLive(group);
-            setSelectedGroup(null);
-            setView('nearby');
-            setArea(group.locality);
-            setInterest('All');
-            setSearch('');
-            live.reload();
-          }}
-        />
-      )}
-      {showSignIn && (
+      {signIn && (
         <SignInDialog
           configured={auth.session?.googleConfigured ?? false}
           loading={auth.loading}
           error={auth.error}
           onRetry={() => void auth.reload()}
-          onClose={() => setShowSignIn(false)}
+          onClose={() => setSignIn(false)}
         />
       )}
     </>
