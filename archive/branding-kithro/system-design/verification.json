@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "pages": 23,
+  "diagrams": 10,
+  "mermaid_render_validation": "all 10 passed with Mermaid 11",
+  "pdf_review": "all 23 pages visually inspected after final font embedding",
+  "architecture": "React Vite, NestJS, PostgreSQL Drizzle, Socket.IO, Google OIDC and opaque sessions",
+  "status": "proposed architecture; implementation and capacity unverified"
+}

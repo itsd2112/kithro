@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.test-dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+*.log
+.DS_Store
+__pycache__/
+.local/
+.cache/
+.vite/
+test-results/
+playwright-report/

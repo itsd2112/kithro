@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant S as Sender
+  participant A as NestJS
+  participant D as PostgreSQL
+  participant R as Recipient
+  S->>A: POST body and clientMessageId
+  A->>D: TX authorize, deduplicate, allocate seq, insert, commit
+  D-->>A: Stored id and seq
+  A-->>S: 201 persisted result
+  A-->>R: conversation.changed with ID and seq only
+  R->>A: GET history after confirmed cursor
+  A->>D: Recheck read permission and fetch rows
+  D-->>A: Authorized message rows
+  A-->>R: Bodies and continuation cursor

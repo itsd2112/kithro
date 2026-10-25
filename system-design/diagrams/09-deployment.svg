@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="500" height="310" preserveAspectRatio="xMinYMin meet" viewBox="0 0 500 310" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="500" height="310"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-310)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="135" y="67" width="365" height="140" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd; stroke-dasharray: 3, 3;"/>
+			<text x="145" y="195" style="font-family: AaspaasSans; font-size: 8px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,390) scale(1,-1)">SMALL VPS   Docker Compose</text>
+			<polyline points="175 282.5, 145 282.5" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="145 282.5, 149.5022 280.3252, 149.5022 284.6748" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<polyline points="250 255, 222.5 165" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="222.5 165, 225.8955 168.6702, 221.7357 169.9412" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="218.423095703125" y="216" width="61.15380859375" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="221.423095703125" y="219" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,438) scale(1,-1)">API and socket</text>
+			<polyline points="427.5 255, 410 165" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="410 165, 412.9942 169.0044, 408.7245 169.8346" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="423.93154296875" y="200" width="56.13691406250001" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="426.93154296875" y="203" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,406) scale(1,-1)">Deploy image</text>
+			<polyline points="290 135, 340 135" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="340 135, 335.4978 137.1748, 335.4978 132.8252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<polyline points="410 105, 410 79, 55 79, 55 114" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="55 114, 52.82517 109.4978, 57.17483 109.4978" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="215.137548828125" y="83" width="39.72490234374999" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="218.137548828125" y="86" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,172) scale(1,-1)">TLS SQL</text>
+			<polyline points="55 114, 72.5 50" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="72.5 50, 73.41033 54.91643, 69.2147 53.76919" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="69.352880859375" y="70" width="49.29423828124999" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="72.352880859375" y="73" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,146) scale(1,-1)">Daily export</text>
+			<rect x="0" y="255" width="145" height="55" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="35.73974609374999" y="285.2" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,570) scale(1,-1)">Cloudflare Pages</text>
+			<text x="38.23364257812499" y="273.8" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,547) scale(1,-1)">React static build</text>
+			<rect x="175" y="255" width="150" height="55" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="231.993408203125" y="285.2" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,570) scale(1,-1)">Browser</text>
+			<text x="214.481201171875" y="273.8" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,547) scale(1,-1)">app.example.com</text>
+			<rect x="355" y="255" width="145" height="55" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="395.9912109375" y="285.2" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,570) scale(1,-1)">CI and registry</text>
+			<text x="383.4755859375" y="273.8" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,547) scale(1,-1)">Tests and image build</text>
+			<rect x="0" y="114" width="110" height="66" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="16.495117187499993" y="155.4" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,310) scale(1,-1)">Neon PostgreSQL</text>
+			<text x="15.728271484374993" y="144.0" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,288) scale(1,-1)">TLS pooled runtime</text>
+			<text x="19.733886718749993" y="132.6" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,265) scale(1,-1)">Direct admin path</text>
+			<rect x="155" y="105" width="135" height="60" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="208.747314453125" y="143.4" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,286) scale(1,-1)">Caddy</text>
+			<text x="188.484130859375" y="132.0" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,264) scale(1,-1)">api.example.com</text>
+			<text x="186.7373046875" y="120.60000000000001" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,241) scale(1,-1)">HTTPS and proxy</text>
+			<rect x="340" y="105" width="140" height="60" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="373.237548828125" y="143.4" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,286) scale(1,-1)">NestJS container</text>
+			<text x="375.984130859375" y="132.0" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,264) scale(1,-1)">One API process</text>
+			<text x="376.480712890625" y="120.60000000000001" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,241) scale(1,-1)">Internal port only</text>
+			<rect x="0" y="0" width="145" height="50" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="18.979003906249993" y="27.7" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,55) scale(1,-1)">Separate backup storage</text>
+			<text x="29.227050781249993" y="16.299999999999997" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,32) scale(1,-1)">Encrypted daily dump</text>
+		</g>
+	</g>
+</svg>

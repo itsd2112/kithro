@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant B as Browser
+  participant A as NestJS
+  participant G as Google
+  participant D as PostgreSQL
+  B->>A: Start login
+  A->>D: Store one-use state and login transaction
+  A-->>B: Redirect with state and nonce
+  B->>G: Sign in and consent
+  G-->>A: Callback through browser
+  A->>G: Exchange code and validate ID token
+  A->>D: Map issuer and subject, save session hash
+  A-->>B: Set HttpOnly session cookie and redirect

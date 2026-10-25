@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="500" height="260" preserveAspectRatio="xMinYMin meet" viewBox="0 0 500 260" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="500" height="260"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-260)" style="clip-path: url(#clip)">
+		<g transform="">
+			<polyline points="110 216, 185 216" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="185 216, 180.4978 218.1748, 180.4978 213.8252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="128.7291015625" y="227" width="36.54179687499999" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="131.7291015625" y="230" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,460) scale(1,-1)">Request</text>
+			<polyline points="310 216, 385 216" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="385 216, 380.4978 218.1748, 380.4978 213.8252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="311.638427734375" y="227" width="70.72314453125" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="314.638427734375" y="230" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,460) scale(1,-1)">Recipient accepts</text>
+			<polyline points="247.5 192, 247.5 115" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="247.5 115, 249.6748 119.5022, 245.3252 119.5022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="269.725537109375" y="146" width="72.54892578124998" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="272.725537109375" y="149" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,298) scale(1,-1)">Recipient declines</text>
+			<polyline points="442.5 192, 442.5 115" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="442.5 115, 444.6748 119.5022, 440.3252 119.5022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="405.762646484375" y="146" width="78.47470703124998" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="408.762646484375" y="149" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,298) scale(1,-1)">Remove connection</text>
+			<polyline points="247 240, 247 258, 55 258, 55 240" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="55 240, 57.17483 244.5022, 52.82517 244.5022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="111.04287109375" y="246" width="73.91425781249998" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="114.04287109375" y="249" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,498) scale(1,-1)">Requester cancels</text>
+			<polyline points="185 91, 150 91, 150 216, 185 216" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd; stroke-dasharray: 3, 2;"/>
+			<polygon points="185 216, 180.4978 218.1748, 180.4978 213.8252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="40.39931640625" y="139" width="81.20136718750001" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="43.39931640625" y="142" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,284) scale(1,-1)">Retry after cooldown</text>
+			<rect x="0" y="192" width="110" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="41.998779296875" y="213.0" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,426) scale(1,-1)">NONE</text>
+			<rect x="185" y="192" width="125" height="48" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="226.997314453125" y="213.0" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,426) scale(1,-1)">PENDING</text>
+			<rect x="385" y="192" width="115" height="48" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="417.747802734375" y="213.0" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,426) scale(1,-1)">ACCEPTED</text>
+			<rect x="185" y="67" width="125" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="224.4990234375" y="88.0" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,176) scale(1,-1)">DECLINED</text>
+			<rect x="385" y="67" width="115" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="419.747314453125" y="88.0" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,176) scale(1,-1)">REMOVED</text>
+			<rect x="0" y="0" width="500" height="35" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="97.94921874999997" y="14.5" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,29) scale(1,-1)">Either directed block denies private contact regardless of request state</text>
+		</g>
+	</g>
+</svg>

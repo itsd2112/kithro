@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="500" height="223.2" preserveAspectRatio="xMinYMin meet" viewBox="0 0 500 223" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="500" height="223.2"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-223)" style="clip-path: url(#clip)">
+		<g transform="">
+			<polyline points="250 176.4, 250 156.96, 75 156.96, 75 136.8" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="75 136.8, 77.17483 141.3022, 72.82517 141.3022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="56.27666015625" y="159.72" width="37.446679687499994" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="59.27666015625" y="162.72" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,325) scale(1,-1)">1 : many</text>
+			<polyline points="250 176.4, 250 136.8" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 136.8, 252.1748 141.3022, 247.8252 141.3022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="262.56220703125" y="146.76" width="58.87558593749998" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="265.56220703125" y="149.76" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,299) scale(1,-1)">1 : zero or one</text>
+			<polyline points="325 200.16, 425 200.16, 425 136.8" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="425 136.8, 427.1748 141.3022, 422.8252 141.3022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="446.27666015625" y="157.56" width="37.446679687499966" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="449.27666015625" y="160.56" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,321) scale(1,-1)">1 : many</text>
+			<polyline points="250 82.8, 250 46.8" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 46.8, 252.1748 51.30224, 247.8252 51.30224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="273.27666015625" y="60.359999999999985" width="37.446679687499966" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="276.27666015625" y="63.359999999999985" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,126) scale(1,-1)">1 : many</text>
+			<polyline points="425 82.8, 425 46.8" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="425 46.8, 427.1748 51.30224, 422.8252 51.30224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="445.27666015625" y="60.359999999999985" width="37.446679687499966" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="448.27666015625" y="63.359999999999985" style="font-family: AaspaasSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,126) scale(1,-1)">1 : many</text>
+			<rect x="175" y="176.39999999999998" width="150" height="46.80000000000001" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="230.4970703125" y="208.2" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,416) scale(1,-1)">GROUPS</text>
+			<text x="209.9833984375" y="196.79999999999998" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,393) scale(1,-1)">id PK · owner_id FK</text>
+			<text x="208.473876953125" y="185.39999999999998" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,370) scale(1,-1)">Purpose and interest</text>
+			<rect x="0" y="82.80000000000001" width="150" height="54.0" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="41.49609374999999" y="118.20000000000002" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,236) scale(1,-1)">MEMBERSHIPS</text>
+			<text x="25.710937499999993" y="106.80000000000001" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,213) scale(1,-1)">group_id and account_id</text>
+			<text x="23.487304687499993" y="95.40000000000002" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,190) scale(1,-1)">UNIQUE pair · role · state</text>
+			<rect x="175" y="82.80000000000001" width="150" height="54.0" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="210.745849609375" y="118.20000000000002" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,236) scale(1,-1)">CONVERSATIONS</text>
+			<text x="209.726318359375" y="106.80000000000001" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,213) scale(1,-1)">group_id OR pair_id</text>
+			<text x="199.970458984375" y="95.40000000000002" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,190) scale(1,-1)">Unique owner · next_seq</text>
+			<rect x="350" y="82.80000000000001" width="150" height="54.0" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="409.748779296875" y="118.20000000000002" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,236) scale(1,-1)">PLANS</text>
+			<text x="400.485107421875" y="106.80000000000001" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,213) scale(1,-1)">group_id FK</text>
+			<text x="383.48046875" y="95.40000000000002" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,190) scale(1,-1)">UTC start and venue</text>
+			<rect x="175" y="-1.4210854715202004e-14" width="150" height="46.8" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="224.494140625" y="31.799999999999983" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,63) scale(1,-1)">MESSAGES</text>
+			<text x="211.479736328125" y="20.399999999999984" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,40) scale(1,-1)">conversation_id FK</text>
+			<text x="196.97119140625" y="8.999999999999982" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,17) scale(1,-1)">seq and client message ID</text>
+			<rect x="350" y="-1.4210854715202004e-14" width="150" height="46.8" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="396.244384765625" y="31.799999999999983" style="font-family: AaspaasSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,63) scale(1,-1)">PLAN RSVPS</text>
+			<text x="378.71240234375" y="20.399999999999984" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,40) scale(1,-1)">plan_id and account_id</text>
+			<text x="398.744873046875" y="8.999999999999982" style="font-family: AaspaasSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,17) scale(1,-1)">UNIQUE pair</text>
+		</g>
+	</g>
+</svg>

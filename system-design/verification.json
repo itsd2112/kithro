@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "pages": 23,
+  "diagrams": 10,
+  "mermaid_render_validation": "all 10 passed with Mermaid 11",
+  "pdf_review": "All 23 rendered pages visually reviewed after brand update; no clipping or overflow observed",
+  "architecture": "React Vite, NestJS, PostgreSQL Drizzle, Socket.IO, Google OIDC and opaque sessions",
+  "status": "proposed architecture; implementation and capacity unverified",
+  "brand": "Aaspaas",
+  "branding_update": "2026-10-25"
+}

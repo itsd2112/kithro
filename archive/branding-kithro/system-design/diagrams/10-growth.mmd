@@ -1,0 +1,4 @@
+flowchart TB
+  A["Beta · one API and free DB within quotas"] -->|Measured memory, latency or quota pressure| B["Larger VM or paid database"]
+  B -->|Single instance no longer sufficient| C["Multiple APIs with shared fan-out and rate limits"]
+  C --> D["Separate jobs or search only for measured workloads"]

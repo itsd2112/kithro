@@ -1,0 +1,9 @@
+flowchart LR
+  A["Reconnect or focus"] --> B["Revalidate session and permissions"]
+  B -->|Allowed| C["Subscribe to authorized conversation"]
+  B -->|401 or 403| X["Stop and recover login or eligibility"]
+  C --> D["Fetch after confirmed cursor"]
+  D --> E["Merge by stable ID and sequence"]
+  E --> F["Advance server continuation cursor"]
+  F -->|More pages or hints| D
+  F -->|Caught up| G["Continue live use"]

@@ -1,0 +1,9 @@
+flowchart TB
+  B["Browser · app.example.com"] --> C["Cloudflare Pages · React build"]
+  B -->|API and Socket.IO| P
+  CI["CI · test and build image"] -->|Deploy pinned image| A
+  subgraph V["Small VPS · Docker Compose"]
+    P["Caddy · api.example.com · HTTPS"] --> A["NestJS · one process · private port"]
+  end
+  A -->|TLS pooled SQL| D[("Neon PostgreSQL")]
+  D -->|Direct encrypted daily export| K["Separate backup storage"]

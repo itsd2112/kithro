@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="500" height="317" preserveAspectRatio="xMinYMin meet" viewBox="0 0 500 317" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="500" height="317"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-317)" style="clip-path: url(#clip)">
+		<g transform="">
+			<path d="M 55,277 L 55,5 Z" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; stroke-dasharray: 3, 3;"/>
+			<rect x="4.0" y="281" width="102.0" height="32" rx="4" ry="4" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="39.40537109375" y="294" style="font-family: KithroSansBold; font-size: 9.2px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,588) scale(1,-1)">Sender</text>
+			<path d="M 185,277 L 185,5 Z" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; stroke-dasharray: 3, 3;"/>
+			<rect x="134.0" y="281" width="102.0" height="32" rx="4" ry="4" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="169.403125" y="294" style="font-family: KithroSansBold; font-size: 9.2px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,588) scale(1,-1)">NestJS</text>
+			<path d="M 315,277 L 315,5 Z" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; stroke-dasharray: 3, 3;"/>
+			<rect x="264.0" y="281" width="102.0" height="32" rx="4" ry="4" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="288.41748046875" y="294" style="font-family: KithroSansBold; font-size: 9.2px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,588) scale(1,-1)">PostgreSQL</text>
+			<path d="M 445,277 L 445,5 Z" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; stroke-dasharray: 3, 3;"/>
+			<rect x="394.0" y="281" width="102.0" height="32" rx="4" ry="4" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.8; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="424.2955078125" y="294" style="font-family: KithroSansBold; font-size: 9.2px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,588) scale(1,-1)">Recipient</text>
+			<polyline points="55 252, 185 252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="185 252, 180.4978 254.1748, 180.4978 249.8252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="75.6826416015625" y="256" width="88.63471679687498" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="77.6826416015625" y="257" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,514) scale(1,-1)">POST text and client ID</text>
+			<polyline points="185 224, 315 224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="315 224, 310.4978 226.1748, 310.4978 221.8252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="201.6306640625" y="237" width="96.73867187499997" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="203.6306640625" y="238" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,476) scale(1,-1)">TX check; allocate; insert;</text>
+			<rect x="234.9502197265625" y="228" width="30.099560546874983" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="236.9502197265625" y="229" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,458) scale(1,-1)">commit</text>
+			<polyline points="315 196, 185 196" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="185 196, 189.5022 193.8252, 189.5022 198.1748" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="197.7962158203125" y="200" width="104.40756835937498" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="199.7962158203125" y="201" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,402) scale(1,-1)">Stored message ID and seq</text>
+			<polyline points="185 168, 55 168" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="55 168, 59.50224 165.8252, 59.50224 170.1748" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="82.6554443359375" y="172" width="74.68911132812501" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="84.6554443359375" y="173" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,346) scale(1,-1)">201 persisted result</text>
+			<polyline points="185 140, 445 140" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="445 140, 440.4978 142.1748, 440.4978 137.8252" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="274.497314453125" y="144" width="81.00537109375" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="276.497314453125" y="145" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,290) scale(1,-1)">Changed hint; no text</text>
+			<polyline points="445 112, 185 112" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="185 112, 189.5022 109.8252, 189.5022 114.1748" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="270.0142333984375" y="116" width="89.97153320312498" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="272.0142333984375" y="117" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,234) scale(1,-1)">GET history after cursor</text>
+			<polyline points="185 84, 315 84" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="315 84, 310.4978 86.17483, 310.4978 81.82517" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="193.5286865234375" y="88" width="112.942626953125" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="195.5286865234375" y="89" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,178) scale(1,-1)">Read with current permissions</text>
+			<polyline points="315 56, 185 56" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="185 56, 189.5022 53.82517, 189.5022 58.17483" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="201.4032470703125" y="60" width="97.19350585937497" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="203.4032470703125" y="61" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,122) scale(1,-1)">Authorized message rows</text>
+			<polyline points="185 28, 445 28" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="445 28, 440.4978 30.17483, 440.4978 25.82517" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="263.2470947265625" y="32" width="103.50581054687501" height="9" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="265.2470947265625" y="33" style="font-family: KithroSans; font-size: 8.1px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,66) scale(1,-1)">Message bodies and cursor</text>
+		</g>
+	</g>
+</svg>

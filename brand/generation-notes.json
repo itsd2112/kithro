@@ -1,0 +1,14 @@
+{
+  "mode": "built-in imagegen",
+  "date": "2026-10-25",
+  "reference": "../design/reference/aaspaas-purple-logo-approved.png",
+  "prompts": {
+    "wordmark": "Extract and faithfully reproduce only the large top aaspaas wordmark from the approved reference. Preserve exact rounded lowercase letters, linked initial aa, aubergine purple #43204F and orange #FF824D inset. Genuinely transparent background, tightly framed horizontal asset, no extra samples or backdrop.",
+    "icon": "Extract and faithfully reproduce only the bottom-left app icon: aubergine rounded square, ivory connected aa, orange inset, transparent outside corners, no other lettering.",
+    "study": "Square editorial photograph of a modest Indian student desk, stacked exam books without readable text, notebook and pen, natural daylight, realistic warm neutral colors, no people or logos.",
+    "cricket": "Square editorial photograph of a red cricket ball near wooden stumps on a small-town Indian field, soft morning daylight, muted earthy colors, no people or logos.",
+    "fitness": "Square editorial photograph of black dumbbells and folded towel on a modest local Indian gym floor, natural window light, desaturated warm neutral colors, no people or logos."
+  },
+  "encoding": "Photos encoded as WebP quality 82; wordmark lossless WebP. Original PNG artwork preserved in design/assets-original and brand/purple.",
+  "usage": "Illustrative community imagery; not photos of verified local groups."
+}

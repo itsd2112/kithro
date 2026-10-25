@@ -1,0 +1,11 @@
+erDiagram
+  GROUPS ||--o{ MEMBERSHIPS : has
+  GROUPS ||--o| CONVERSATIONS : owns
+  GROUPS ||--o{ PLANS : offers
+  CONVERSATIONS ||--o{ MESSAGES : contains
+  PLANS ||--o{ PLAN_RSVPS : receives
+  USER_PAIRS ||--o| CONVERSATIONS : owns_direct
+  USER_PAIRS ||--o{ BLOCKS : has
+  GROUPS { uuid id PK }
+  CONVERSATIONS { uuid group_id FK }
+  MESSAGES { bigint seq }

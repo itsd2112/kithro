@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="500" height="165.6" preserveAspectRatio="xMinYMin meet" viewBox="0 0 500 165" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="500" height="165.6"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-165)" style="clip-path: url(#clip)">
+		<g transform="">
+			<polyline points="250 131.04, 250 100.8" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 100.8, 252.1748 105.3022, 247.8252 105.3022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="183.65019531250002" y="110.03999999999999" width="132.69960937499994" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="186.65019531250002" y="113.03999999999999" style="font-family: KithroSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,226) scale(1,-1)">Memory, quota or latency pressure</text>
+			<polyline points="250 66.24, 250 36" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 36, 252.1748 40.50224, 247.8252 40.50224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="176.349072265625" y="45.239999999999995" width="147.30185546874998" height="12.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="179.349072265625" y="48.239999999999995" style="font-family: KithroSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,96) scale(1,-1)">A single instance is no longer sufficient</text>
+			<rect x="60" y="131.04" width="380" height="34.56" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="237.750244140625" y="151.01999999999998" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,302) scale(1,-1)">BETA</text>
+			<text x="149.934326171875" y="139.61999999999998" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,279) scale(1,-1)">One API instance and free database within quotas</text>
+			<rect x="60" y="66.24" width="380" height="34.56" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="202.501708984375" y="86.22" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,172) scale(1,-1)">MEASURED GROWTH</text>
+			<text x="152.94677734375" y="74.82" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,149) scale(1,-1)">Larger VM or paid database before new services</text>
+			<rect x="60" y="1.4399999999999977" width="380" height="34.56" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="165.2470703125" y="21.419999999999998" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,42) scale(1,-1)">MULTIPLE INSTANCES WHEN NEEDED</text>
+			<text x="143.44580078125" y="10.019999999999998" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,20) scale(1,-1)">Shared fan-out and rate limits with tested consistency</text>
+		</g>
+	</g>
+</svg>

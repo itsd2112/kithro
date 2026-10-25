@@ -1,0 +1,56 @@
+{
+  "name": "aaspaas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.11.0 <25",
+    "npm": ">=11 <12"
+  },
+  "packageManager": "npm@11.6.2",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "predev": "npm run build --workspace @aaspaas/contracts",
+    "dev": "concurrently -k --names contracts,api,web \"npm run dev --workspace @aaspaas/contracts\" \"npm run dev --workspace @aaspaas/api\" \"npm run dev --workspace @aaspaas/web\"",
+    "dev:api": "npm run build --workspace @aaspaas/contracts && npm run dev --workspace @aaspaas/api",
+    "dev:web": "npm run build --workspace @aaspaas/contracts && npm run dev --workspace @aaspaas/web",
+    "build": "npm run build --workspace @aaspaas/contracts && npm run build --workspace @aaspaas/api && npm run build --workspace @aaspaas/web",
+    "typecheck": "npm run build --workspace @aaspaas/contracts && npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build --workspace @aaspaas/contracts && npm run test:unit",
+    "test:unit": "npm run test --workspace @aaspaas/api && npm run test --workspace @aaspaas/web",
+    "check": "npm run build && npm run lint && npm run test:unit && npm run format:check",
+    "db:up": "docker compose up -d --wait",
+    "db:stop": "docker compose stop",
+    "db:down": "docker compose down",
+    "db:generate": "npm run db:generate --workspace @aaspaas/api",
+    "db:migrate": "npm run db:migrate --workspace @aaspaas/api",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@eslint/js": "10.0.1",
+    "concurrently": "10.0.6",
+    "dotenv": "18.0.9",
+    "eslint": "10.13.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.13.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0"
+  },
+  "overrides": {
+    "@nestjs/platform-express": {
+      "multer": "2.5.0"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.28.2"
+    }
+  }
+}

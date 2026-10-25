@@ -1,0 +1,96 @@
+# Aaspaas
+
+Local communities around places, activities and a shared purpose.
+
+## Development setup
+
+Requires Node.js 24.11 or newer within the Node 24 line, npm 11, and Docker with Compose. Dependencies are pinned in the committed lockfile. Run commands from this folder.
+
+```sh
+nvm use
+npm ci
+npm run setup
+npm run db:up
+npm run db:migrate
+npm run dev
+```
+
+- Web: http://localhost:5173
+- API liveness: http://127.0.0.1:3001/api/health
+- Database readiness: http://127.0.0.1:3001/api/ready
+- PostgreSQL: `127.0.0.1:5433`, database `aaspaas`.
+
+`npm run setup` generates an ignored `.env` with separate random local admin/application passwords and preserves an existing file. The database starts in Docker with a named persistent volume. The API connects as `aaspaas_app`, which cannot create tables or roles; migrations use the admin connection. These are development credentials, not a production provisioning procedure.
+
+The API starts without requiring an immediate database connection. `/api/health` never queries the database. `/api/ready` explicitly tests it; do not use that endpoint for frequent production liveness probes against a serverless database.
+
+## Workspace layout
+
+```text
+apps/web/              React, Vite, Tailwind and the Aaspaas interface
+apps/api/              NestJS with its Express adapter and Drizzle
+packages/contracts/    Shared Zod contracts and TypeScript types
+infra/postgres/        Local runtime-role initialization
+scripts/               Environment setup and integration smoke command
+brand/                 Selected logo assets
+design/                Design previews and handoff notes
+system-design/         Architecture document and editable diagrams
+```
+
+The first schema migration provides a locality hierarchy. The frontend uses clearly labeled example communities, not database records. View group opens illustrative Chat, About and Plans panels; the composer, join and RSVP actions stay disabled until their backend milestones. Google login, sessions, group memberships, message persistence, Socket.IO, Plans and moderation are planned features; no simulated authentication or unrestricted messaging endpoint is present.
+
+## Useful commands
+
+| Command               | Purpose                                                                 |
+| --------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`         | Build/watch shared contracts and run both apps                          |
+| `npm run dev:api`     | Run only the API with Nest watch mode                                   |
+| `npm run dev:web`     | Run only the frontend                                                   |
+| `npm run build`       | Compile contracts/API and build frontend assets                         |
+| `npm run check`       | Build, lint, run unit/API tests and check formatting                    |
+| `npm run smoke`       | Verify built API against the running local database and restricted role |
+| `npm run db:generate` | Generate a SQL migration after editing the Drizzle schema               |
+| `npm run db:migrate`  | Apply checked-in migrations with the admin connection                   |
+| `npm run db:stop`     | Stop PostgreSQL while retaining its volume                              |
+| `npm run db:down`     | Remove the PostgreSQL container/network while retaining its volume      |
+
+The Vite development proxy forwards `/api` to NestJS, avoiding separate browser origins for local API calls. A production frontend should set `VITE_API_BASE_URL` to its public API base and `WEB_ORIGIN` on the API to the exact frontend origin. Only `VITE_` variables enter the browser bundle; never put database or OAuth secrets in them.
+
+The API uses the TypeScript compiler and Node watch mode directly, so it does not need the Nest CLI or its Angular scaffolding dependencies. Shared contracts compile in their own watch process; the API restarts when imported output changes. Google client credentials and session settings will be added in the authentication milestone. API write routes will require CSRF and resource-level permission enforcement as they are introduced; CORS alone is not authorization.
+
+## Database troubleshooting
+
+- Start Docker before `npm run db:up`. Change `POSTGRES_PORT` and both local connection URLs together if port 5433 is occupied.
+- Initialization scripts run only when the database volume is empty. Editing passwords in `.env` does not change credentials inside an existing volume; rotate the database roles deliberately rather than deleting data.
+- Build the apps and apply migrations before `npm run smoke`. The smoke command starts its own temporary API port and shuts it down afterward.
+- Do not run `docker compose down -v` unless you intend to erase the local database. Neither standard stop command removes the volume.
+- CI is configured to run the same checks and a real PostgreSQL smoke check after the repository is pushed to GitHub. No remote repository or deployment is configured yet.
+
+## App design images
+
+- [Current desktop](design/screens/aaspaas-desktop.png)
+- [Current mobile](design/screens/aaspaas-mobile.png)
+- [Current dark mode](design/screens/aaspaas-dark.png)
+- [Group conversation preview](design/screens/aaspaas-group-chat.png)
+- [Approved soft theme reference](design/reference/aaspaas-soft-theme-approved.png)
+
+## Brand
+
+Aaspaas (आस-पास): local communities around shared interests.
+
+- [Purple wordmark](brand/purple/aaspaas-wordmark.png)
+- [App icon](brand/purple/aaspaas-icon.png)
+- [Asset notes](brand/README.md)
+
+The project directory is `aaspaas`. Active configuration uses the `aaspaas` database, `aaspaas_admin` and `aaspaas_app` roles, the `aaspaas_postgres_data` Docker volume and `@aaspaas` packages. The previous database volume is retained as a rollback copy after the local name migration.
+
+## System design
+
+- [Reading copy](aaspaas-system-design.pdf)
+- [Editable Markdown](system-design/aaspaas-system-design.md)
+- [Individual SVG and Mermaid diagrams](system-design/diagrams/)
+- [Complete source archive](aaspaas-system-design-v1.zip)
+
+The system-design folder includes the prose source, diagram definitions and PDF build script. See its README for rebuilding. The selected architecture is React, NestJS, PostgreSQL, Socket.IO and Google login with server-side sessions.
+
+Previous Kithro branding, mockups and documents are preserved in `archive/branding-kithro/`. The reference HTML fragment relies on the conversation preview runtime; it is not a standalone production application. Communities are examples and no backend has been deployed.

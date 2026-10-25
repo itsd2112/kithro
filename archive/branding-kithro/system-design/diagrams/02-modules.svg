@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="500" height="305" preserveAspectRatio="xMinYMin meet" viewBox="0 0 500 305" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="500" height="305"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-305)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="78" width="500" height="155" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd; stroke-dasharray: 3, 3;"/>
+			<text x="10" y="221" style="font-family: KithroSans; font-size: 8px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,442) scale(1,-1)">DOMAIN SERVICES   one process</text>
+			<polyline points="120 261, 120 243, 250 243, 250 211" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 211, 252.1748 215.5022, 247.8252 215.5022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<polyline points="380 261, 380 243, 415 243, 415 211" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="415 211, 417.1748 215.5022, 412.8252 215.5022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<polyline points="85 90, 85 62, 250 62, 250 45" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 45, 252.1748 49.50224, 247.8252 49.50224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<polyline points="250 90, 250 45" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 45, 252.1748 49.50224, 247.8252 49.50224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<polyline points="415 90, 415 62, 250 62, 250 45" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 45, 252.1748 49.50224, 247.8252 49.50224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="0" y="261" width="240" height="44" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="83.7451171875" y="285.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,571) scale(1,-1)">HTTP controllers</text>
+			<text x="59.95971679687499" y="274.3" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,548) scale(1,-1)">Validation and session guards</text>
+			<rect x="260" y="261" width="240" height="44" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="340.23388671875" y="285.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,571) scale(1,-1)">Socket.IO gateway</text>
+			<text x="324.468505859375" y="274.3" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,548) scale(1,-1)">Admission and invalidations</text>
+			<rect x="10" y="163" width="150" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="43.75073242187499" y="189.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,379) scale(1,-1)">Auth and Accounts</text>
+			<text x="42.97509765624999" y="178.29999999999998" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,356) scale(1,-1)">Identity and sessions</text>
+			<rect x="175" y="163" width="150" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="201.9853515625" y="189.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,379) scale(1,-1)">Discovery and Groups</text>
+			<text x="199.974853515625" y="178.29999999999998" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,356) scale(1,-1)">Locality and membership</text>
+			<rect x="340" y="163" width="150" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="387.74951171875" y="189.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,379) scale(1,-1)">Connections</text>
+			<text x="373.2255859375" y="178.29999999999998" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,356) scale(1,-1)">Requests and blocks</text>
+			<rect x="10" y="90" width="150" height="48" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="61.744140625" y="116.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,233) scale(1,-1)">Messaging</text>
+			<text x="35.47583007812499" y="105.3" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,210) scale(1,-1)">History and idempotency</text>
+			<rect x="175" y="90" width="150" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="237.994140625" y="116.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,233) scale(1,-1)">Plans</text>
+			<text x="207.7333984375" y="105.3" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,210) scale(1,-1)">Activities and RSVPs</text>
+			<rect x="340" y="90" width="150" height="48" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="390.7509765625" y="116.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,233) scale(1,-1)">Moderation</text>
+			<text x="369.72314453125" y="105.3" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,210) scale(1,-1)">Reports and staff audit</text>
+			<rect x="85" y="3" width="330" height="42" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="169.7294921875" y="26.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,53) scale(1,-1)">Repositories and Drizzle transactions</text>
+			<text x="166.198486328125" y="15.299999999999999" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,30) scale(1,-1)">PostgreSQL is the durable state boundary</text>
+		</g>
+	</g>
+</svg>

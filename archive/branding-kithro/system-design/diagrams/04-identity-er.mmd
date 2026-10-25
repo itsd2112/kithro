@@ -1,0 +1,11 @@
+erDiagram
+  ACCOUNTS ||--o{ AUTH_IDENTITIES : has
+  ACCOUNTS ||--o{ SESSIONS : owns
+  ACCOUNTS ||--o| PROFILES : has
+  LOCALITIES ||--o{ PROFILES : selected_by
+  LOCALITIES o|--o{ LOCALITIES : parent_of
+  ACCOUNTS { uuid id PK }
+  AUTH_IDENTITIES { uuid account_id FK }
+  SESSIONS { uuid account_id FK }
+  PROFILES { uuid account_id PK,FK }
+  LOCALITIES { uuid id PK }

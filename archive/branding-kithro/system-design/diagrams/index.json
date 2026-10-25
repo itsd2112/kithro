@@ -1,0 +1,42 @@
+[
+  {
+    "id": "01-context",
+    "title": "Figure 1 System context and trust boundaries"
+  },
+  {
+    "id": "02-modules",
+    "title": "Figure 2 One application with explicit module ownership"
+  },
+  {
+    "id": "03-auth",
+    "title": "Figure 3 Google identity becomes a Kithro session"
+  },
+  {
+    "id": "04-identity-er",
+    "title": "Figure 4 Identity sessions and locality relationships"
+  },
+  {
+    "id": "05-community-er",
+    "title": "Figure 5 Reusable groups conversations and plans"
+  },
+  {
+    "id": "06-connection-state",
+    "title": "Figure 6 Connection states with independent directed blocks"
+  },
+  {
+    "id": "07-message-send",
+    "title": "Figure 7 Persist once then publish a change hint"
+  },
+  {
+    "id": "08-reconnect",
+    "title": "Figure 8 Reconciliation closes missed notification gaps"
+  },
+  {
+    "id": "09-deployment",
+    "title": "Figure 9 Separate static delivery from the API and database"
+  },
+  {
+    "id": "10-growth",
+    "title": "Figure 10 Grow in response to measured pressure"
+  }
+]

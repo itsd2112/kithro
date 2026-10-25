@@ -1,0 +1,6 @@
+flowchart TB
+  B["User browser · React"] -->|Public assets| C["Cloudflare Pages"]
+  B -->|HTTPS API and Socket.IO| A["NestJS API · permission boundary"]
+  B -->|Login redirect| G["Google OIDC"]
+  A -->|Code exchange| G
+  A -->|TLS SQL| D[("Neon PostgreSQL")]

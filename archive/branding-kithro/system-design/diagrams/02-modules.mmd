@@ -1,0 +1,12 @@
+flowchart TB
+  HTTP["HTTP controllers and guards"] --> D
+  WS["Socket.IO gateway"] --> D
+  subgraph D["Domain services in one NestJS process"]
+    A["Auth and Accounts"]
+    G["Discovery and Groups"]
+    C["Connections"]
+    M["Messaging"]
+    P["Plans"]
+    R["Moderation"]
+  end
+  D --> DB["Repositories · Drizzle transactions · PostgreSQL"]

@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> None
+  None --> Pending: Request
+  Pending --> None: Requester cancels
+  Pending --> Accepted: Recipient accepts
+  Pending --> Declined: Recipient declines
+  Declined --> Pending: Retry after cooldown
+  Accepted --> Removed: Remove connection
+  Removed --> Pending: Fresh request
+  note right of Accepted
+    Directed blocks are independent.
+    Either block denies private contact.
+    Unblock never restores acceptance.
+  end note

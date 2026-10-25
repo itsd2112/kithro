@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="500" height="295" preserveAspectRatio="xMinYMin meet" viewBox="0 0 500 295" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="500" height="295"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-295)" style="clip-path: url(#clip)">
+		<g transform="">
+			<polyline points="250 243, 250 210, 72 210, 72 180" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="72 180, 74.17483 184.5022, 69.82517 184.5022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="56.69599609375" y="216" width="30.60800781249999" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="59.69599609375" y="219" style="font-family: KithroSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,438) scale(1,-1)">Assets</text>
+			<polyline points="250 243, 250 180" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 180, 252.1748 184.5022, 247.8252 184.5022" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="209.2912109375" y="190" width="81.41757812499998" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="212.2912109375" y="193" style="font-family: KithroSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,386) scale(1,-1)">HTTPS API + socket</text>
+			<polyline points="325 269, 427 269, 427 57" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="427 57, 429.1748 61.50224, 424.8252 61.50224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="399.157763671875" y="162" width="55.684472656249966" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="402.157763671875" y="165" style="font-family: KithroSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,330) scale(1,-1)">Login redirect</text>
+			<polyline points="325 151, 340 151, 340 31, 355 31" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="355 31, 350.4978 33.17483, 350.4978 28.82517" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="308.277978515625" y="102" width="63.44404296875001" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="311.277978515625" y="105" style="font-family: KithroSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,210) scale(1,-1)">Code exchange</text>
+			<polyline points="250 122, 250 57" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="250 57, 252.1748 61.50224, 247.8252 61.50224" style="stroke: rgb(36%,40%,39%); stroke-linecap: butt; stroke-width: 0.4; fill: rgb(36%,40%,39%); fill-rule: evenodd;"/>
+			<rect x="230.137548828125" y="77" width="39.72490234375002" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="233.137548828125" y="80" style="font-family: KithroSans; font-size: 8.2px;fill: rgb(36%,40%,39%); stroke:none;" transform="translate(0,160) scale(1,-1)">TLS SQL</text>
+			<rect x="175" y="243" width="150" height="52" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="221.23779296875" y="271.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,543) scale(1,-1)">User browser</text>
+			<text x="215.478759765625" y="260.3" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,520) scale(1,-1)">React application</text>
+			<rect x="0" y="122" width="145" height="58" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="35.73974609374999" y="153.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,307) scale(1,-1)">Cloudflare Pages</text>
+			<text x="34.23461914062499" y="142.29999999999998" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,284) scale(1,-1)">Public static assets</text>
+			<rect x="175" y="122" width="150" height="58" rx="5" ry="5" style="stroke: rgb(70%,27%,16%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(97%,93%,90%); fill-rule: evenodd;"/>
+			<text x="225.990478515625" y="153.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,307) scale(1,-1)">NestJS API</text>
+			<text x="197.724853515625" y="142.29999999999998" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,284) scale(1,-1)">Sessions and permissions</text>
+			<rect x="355" y="5" width="145" height="52" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="399.500244140625" y="33.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,67) scale(1,-1)">Google OIDC</text>
+			<text x="395.483642578125" y="22.300000000000004" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,44) scale(1,-1)">Identity provider</text>
+			<rect x="175" y="5" width="150" height="52" rx="5" ry="5" style="stroke: rgb(85%,87%,85%); stroke-linecap: butt; stroke-width: 0.9; fill: rgb(98%,97%,96%); fill-rule: evenodd;"/>
+			<text x="211.4951171875" y="33.7" style="font-family: KithroSansBold; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,67) scale(1,-1)">Neon PostgreSQL</text>
+			<text x="208.478271484375" y="22.300000000000004" style="font-family: KithroSans; font-size: 9px;fill: rgb(14%,16%,17%); stroke:none;" transform="translate(0,44) scale(1,-1)">Durable private state</text>
+		</g>
+	</g>
+</svg>
