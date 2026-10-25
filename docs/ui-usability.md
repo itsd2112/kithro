@@ -15,6 +15,7 @@ The interface keeps the soft purple identity while making the next action explic
 
 ## Navigation and connecting
 
+- People nearby, Connections and Groups share one persistent desktop/mobile navigation and one auth session. Groups has its own Explore groups / My groups sub-navigation. Global tabs stay available inside group details, profile and chat.
 - The home heading explains the product directly. Signed-in users get a smaller introduction so people and filters appear sooner. Connections open directly on requests/accepted connections rather than repeating the landing hero.
 - Search fields have bounded input lengths, native search behavior and clear filter reset. Groups also offer All areas.
 - A Connect card explains that it sends a request and chat opens after acceptance. Sending/accepting show progress; acceptance says “Accept request”.

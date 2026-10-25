@@ -1,15 +1,6 @@
+import { AppNavigation, type AppSection } from './components/AppNavigation';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  BookOpen,
-  Dumbbell,
-  MapPin,
-  Search,
-  Users,
-  UserRound,
-  MessageCircle,
-  Compass,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, Dumbbell, MapPin, Search, Users, Compass } from 'lucide-react';
 import {
   interestSchema,
   type Interest,
@@ -28,7 +19,7 @@ import logo from './assets/aaspaas-wordmark.webp';
 const GroupsWorkspace = lazy(() =>
   import('./GroupsWorkspace').then((m) => ({ default: m.GroupsWorkspace })),
 );
-type View = 'people' | 'connections' | 'groups' | 'profile';
+type View = AppSection;
 const emptyConnections: ConnectionsList = { incoming: [], outgoing: [], connected: [] };
 export function App() {
   const auth = useAuth();
@@ -125,6 +116,11 @@ export function App() {
     if (!user) setSignIn(true);
     else navigate('profile');
   }
+  function openSection(next: AppSection) {
+    if (next === 'profile') profile();
+    else if (next === 'connections' && !user) setSignIn(true);
+    else navigate(next);
+  }
   async function act(
     action: 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock',
     p: { id: string; connectionId?: string | null; displayName: string },
@@ -211,17 +207,6 @@ export function App() {
       onConnections={discover ? () => navigate('connections') : undefined}
     />
   );
-  if (view === 'groups')
-    return (
-      <Suspense fallback={<p className="group-loading">Opening groups…</p>}>
-        <GroupsWorkspace
-          onPeople={() => {
-            navigate('people');
-            void auth.reload();
-          }}
-        />
-      </Suspense>
-    );
   return (
     <>
       <a href="#main-content" className="skip-link">
@@ -244,21 +229,7 @@ export function App() {
           >
             <img src={logo} width="160" height="54" alt="Aaspaas" />
           </a>
-          <nav className="main-nav" aria-label="Main navigation">
-            <button
-              onClick={() => navigate('people')}
-              aria-current={view === 'people' && !showProfile ? 'page' : undefined}
-            >
-              People nearby
-            </button>
-            <button
-              onClick={() => (user ? navigate('connections') : setSignIn(true))}
-              aria-current={view === 'connections' ? 'page' : undefined}
-            >
-              Connections
-            </button>
-            <button onClick={() => navigate('groups')}>Groups</button>
-          </nav>
+          <AppNavigation active={showProfile ? 'profile' : view} onNavigate={openSection} />
           <button
             className={user ? 'profile-button' : 'secondary-button sign-in'}
             onClick={profile}
@@ -311,6 +282,21 @@ export function App() {
               }}
               onBack={() => navigate('people')}
             />
+          ) : view === 'groups' ? (
+            <Suspense
+              fallback={
+                <p className="group-loading" role="status">
+                  Opening groups…
+                </p>
+              }
+            >
+              <GroupsWorkspace
+                user={user ?? null}
+                csrfToken={auth.session?.csrfToken ?? null}
+                onSignIn={() => setSignIn(true)}
+                onProfile={profile}
+              />
+            </Suspense>
           ) : chat && auth.session?.csrfToken ? (
             <DirectChat
               key={chat.connectionId}
@@ -623,32 +609,7 @@ export function App() {
             Explore groups
           </button>
         </footer>
-        {!showProfile && !chat && (
-          <nav className="mobile-nav" aria-label="Mobile navigation">
-            <button
-              aria-current={view === 'people' ? 'page' : undefined}
-              onClick={() => navigate('people')}
-            >
-              <Compass size={21} />
-              People
-            </button>
-            <button
-              aria-current={view === 'connections' ? 'page' : undefined}
-              onClick={() => (user ? navigate('connections') : setSignIn(true))}
-            >
-              <MessageCircle size={21} />
-              Connections
-            </button>
-            <button onClick={() => navigate('groups')}>
-              <Users size={21} />
-              Groups
-            </button>
-            <button onClick={profile}>
-              <UserRound size={21} />
-              Profile
-            </button>
-          </nav>
-        )}
+        <AppNavigation mobile active={showProfile ? 'profile' : view} onNavigate={openSection} />
       </div>
       {confirmation && (
         <ConfirmConnectionDialog

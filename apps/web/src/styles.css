@@ -2364,3 +2364,36 @@ summary:focus-visible {
     transition: none;
   }
 }
+
+.group-navigation {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 6px 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.group-navigation button {
+  min-height: 44px;
+  padding: 10px 17px;
+  font-size: 13px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+}
+.group-navigation [aria-current] {
+  background: var(--tint);
+  color: var(--brand);
+  font-weight: 600;
+}
+.group-workspace-content {
+  animation: view-enter 0.16s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group-workspace-content {
+    animation: none;
+  }
+}
