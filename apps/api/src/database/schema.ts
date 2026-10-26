@@ -284,6 +284,10 @@ export const reports = pgTable(
     uniqueIndex('reports_request_idx').on(t.reporterId, t.requestId),
     index('reports_queue_idx').on(t.status, t.createdAt, t.id),
     index('reports_reporter_idx').on(t.reporterId, t.createdAt),
+    index('reports_target_account_idx').on(t.targetAccountId),
+    index('reports_target_group_idx').on(t.targetGroupId),
+    index('reports_connection_idx').on(t.parentConnectionId),
+    index('reports_retention_idx').on(t.createdAt, t.id),
   ],
 );
 export const moderationEvents = pgTable(
@@ -298,5 +302,8 @@ export const moderationEvents = pgTable(
     note: text('note').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
   },
-  (t) => [index('moderation_events_report_idx').on(t.reportId, t.createdAt)],
+  (t) => [
+    index('moderation_events_report_idx').on(t.reportId, t.createdAt),
+    index('moderation_events_actor_idx').on(t.actorId),
+  ],
 );

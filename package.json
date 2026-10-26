@@ -36,7 +36,9 @@
     "groups:smoke": "npm run groups:smoke --workspace @aaspaas/api",
     "people:smoke": "npm run people:smoke --workspace @aaspaas/api",
     "moderation:smoke": "npm run moderation:smoke --workspace @aaspaas/api",
-    "admin:grant": "npm run admin:grant --workspace @aaspaas/api --"
+    "admin:grant": "npm run admin:grant --workspace @aaspaas/api --",
+    "deletion:smoke": "npm run deletion:smoke --workspace @aaspaas/api",
+    "retention:purge": "npm run retention:purge --workspace @aaspaas/api"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

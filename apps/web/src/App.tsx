@@ -130,8 +130,7 @@ export function App() {
     setNotice('');
     setView('connections');
   }
-  async function signOut() {
-    await auth.signOut();
+  function clearAccountUi(message: string) {
     setChat(null);
     setPeople({ people: [], nextCursor: null });
     setConnectionFilters({ section: 'chats', q: '', interest: 'All' });
@@ -140,7 +139,18 @@ export function App() {
     setVisited({ groups: false, connections: false });
     setError('');
     navigate('people');
-    setNotice('You’re logged out.');
+    setSearch('');
+    setTopic('All');
+    setInterest('All');
+    setNotice(message);
+  }
+  async function signOut() {
+    await auth.signOut();
+    clearAccountUi('You’re logged out.');
+  }
+  function accountDeleted() {
+    auth.setSession((previous) => (previous ? { ...previous, user: null, csrfToken: null } : null));
+    clearAccountUi('Your Aaspaas account has been deleted.');
   }
   async function act(
     action: 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock',
@@ -224,7 +234,7 @@ export function App() {
       .find((heading) => heading.getClientRects().length > 0)
       ?.focus({ preventScroll: true });
   }, [view]);
-  const showProfile = user && (!user.onboarded || view === 'profile');
+  const showProfile = user && ((!user.onboarded && view !== 'settings') || view === 'profile');
   const card = (p: Person, discover = false) => (
     <PersonCard
       key={p.id}
@@ -359,6 +369,7 @@ export function App() {
             />
           ) : view === 'settings' && user ? (
             <AccountSettings
+              onDeleted={accountDeleted}
               csrfToken={auth.session?.csrfToken ?? null}
               user={user}
               onProfile={profile}

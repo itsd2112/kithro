@@ -4,6 +4,7 @@ import {
   Get,
   Post,
   Put,
+  Delete,
   Req,
   Res,
   BadRequestException,
@@ -19,6 +20,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { profileInputSchema, type SessionResponse } from '@aaspaas/contracts';
 import type { Environment } from '../config/environment.js';
 import { AuthService, validToken } from './auth.service.js';
+import { AccountDeletionService } from './account-deletion.service.js';
 import { AuthRepository } from './auth.repository.js';
 import { hashToken } from './google.service.js';
 
@@ -31,6 +33,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly repository: AuthRepository,
+    private readonly deletion: AccountDeletionService,
     config: ConfigService<Environment, true>,
   ) {
     this.secure = config.get('NODE_ENV', { infer: true }) === 'production';
@@ -143,5 +146,25 @@ export class AuthController {
       throw new ServiceUnavailableException('Could not sign out. Please try again.');
     }
     res.clearCookie(this.cookieName, this.options(0));
+  }
+  @Get('account/deletion')
+  async deletionPreview(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    this.noStore(res);
+    const session = await this.auth.session(this.cookies(req)[this.cookieName]);
+    if (!session) throw new UnauthorizedException('Please sign in again.');
+    return this.deletion.preview(session.user.id, session.csrfToken);
+  }
+  @Delete('account')
+  @HttpCode(204)
+  async deleteAccount(
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.noStore(res);
+    const session = await this.requireWrite(req);
+    await this.deletion.remove(session.user.id, session.csrfToken, body);
+    res.clearCookie(this.cookieName, this.options(0));
+    res.clearCookie(this.loginCookieName, this.options(0));
   }
 }

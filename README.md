@@ -45,6 +45,8 @@ Explore and My groups use real PostgreSQL groups and memberships. Signed-in user
 
 Reporting for people, groups and individual messages is available, with a moderator-only review queue, audit notes and reversible message/group/account actions. See [moderation setup](docs/moderation.md) and the [first-release checklist](docs/first-release-checklist.md). Moderator access must be explicitly granted through the operator CLI.
 
+Account deletion is available from Settings with a typed confirmation, owned-group impact preview, session/message cleanup and a 90-day moderation-case retention workflow. See [account deletion](docs/account-deletion.md).
+
 ## Useful commands
 
 | Command                         | Purpose                                                                              |
@@ -54,6 +56,8 @@ Reporting for people, groups and individual messages is available, with a modera
 | `npm run dev:web`               | Run only the frontend                                                                |
 | `npm run build`                 | Compile contracts/API and build frontend assets                                      |
 | `npm run check`                 | Build, lint, run unit/API tests and check formatting                                 |
+| `npm run deletion:smoke`        | Verify atomic account deletion, shared-group cleanup and report retention            |
+| `npm run retention:purge`       | Remove expired report cases and review history (operator command)                    |
 | `npm run moderation:smoke`      | Verify reports, moderator permissions, actions, reversals and privacy                |
 | `npm run admin:grant -- <uuid>` | Grant moderator access to an existing account (operator only)                        |
 | `npm run people:smoke`          | Verify opt-in discovery, request permissions, private chat, blocking and persistence |
@@ -78,6 +82,10 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - CI is configured to run the same checks and a real PostgreSQL smoke check after the repository is pushed to GitHub. The GitHub remote is configured; no public deployment is configured.
 
 ## App design images
+
+- [Account deletion desktop](design/screens/aaspaas-account-deletion-desktop.png)
+- [Account deletion mobile](design/screens/aaspaas-account-deletion-mobile.png)
+- [Account deletion dark mode](design/screens/aaspaas-account-deletion-dark.png)
 
 - [Report dialog](design/screens/aaspaas-report-dialog.png)
 - [Moderation queue](design/screens/aaspaas-moderation-desktop.png)

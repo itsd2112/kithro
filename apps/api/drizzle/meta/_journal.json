@@ -71,6 +71,13 @@
       "when": 1792954953388,
       "tag": "0009_reports_and_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792987026078,
+      "tag": "0010_account_deletion_retention_indexes",
+      "breakpoints": true
     }
   ]
 }

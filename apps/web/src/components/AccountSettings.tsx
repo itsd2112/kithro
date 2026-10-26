@@ -1,3 +1,4 @@
+import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Eye, Palette, ShieldCheck, UserRound } from 'lucide-react';
 import type { AccountProfile } from '@aaspaas/contracts';
@@ -11,12 +12,15 @@ export function AccountSettings({
   csrfToken,
   onProfile,
   onBack,
+  onDeleted,
 }: {
   user: AccountProfile;
   csrfToken: string | null;
   onProfile: () => void;
   onBack: () => void;
+  onDeleted: () => void;
 }) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [canModerate, setCanModerate] = useState(false),
     [moderationOpen, setModerationOpen] = useState(false);
   useEffect(() => {
@@ -110,6 +114,27 @@ export function AccountSettings({
             </Suspense>
           )}
         </section>
+      )}
+      <section className="settings-card" aria-labelledby="delete-settings-title">
+        <h2 id="delete-settings-title">Delete account</h2>
+        <p className="settings-description">
+          Permanently remove your Aaspaas account. Review what happens to your groups and messages
+          before confirming.
+        </p>
+        <button
+          className="text-button delete-account-link"
+          disabled={!csrfToken}
+          onClick={() => setDeleteOpen(true)}
+        >
+          Delete my account
+        </button>
+      </section>
+      {deleteOpen && csrfToken && (
+        <DeleteAccountDialog
+          csrfToken={csrfToken}
+          onClose={() => setDeleteOpen(false)}
+          onDeleted={onDeleted}
+        />
       )}
     </section>
   );

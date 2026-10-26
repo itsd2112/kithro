@@ -288,10 +288,21 @@ try {
   );
   assert.equal(first.reports.length, 25);
   assert(first.nextCursor);
-  const second = moderationPageSchema.parse(
-    (await read('/api/moderation/reports', admin, { cursor: first.nextCursor }).expect(200)).body,
-  );
-  assert.equal(new Set([...first.reports, ...second.reports].map((r) => r.id)).size, 30);
+  // Other smoke suites or local users may have open reports too. Count only
+  // this suite's fixtures while still exercising real global pagination.
+  const all = [...first.reports];
+  let cursor = first.nextCursor;
+  for (let page = 0; cursor && page < 100; page++) {
+    const next = moderationPageSchema.parse(
+      (await read('/api/moderation/reports', admin, { cursor }).expect(200)).body,
+    );
+    all.push(...next.reports);
+    cursor = next.nextCursor;
+  }
+  assert.equal(cursor, null);
+  assert.equal(new Set(all.map((r) => r.id)).size, all.length);
+  const fixtures = new Set(reportIds);
+  assert.equal(all.filter((r) => fixtures.has(r.id)).length, 30);
   await read('/api/moderation/reports', admin, {
     status: 'resolved',
     cursor: first.nextCursor,

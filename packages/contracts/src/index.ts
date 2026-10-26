@@ -336,3 +336,14 @@ export const moderationPageSchema = z.object({
   reports: z.array(moderationReportSchema),
   nextCursor: z.nullable(z.string()),
 });
+
+export const deletionPreviewSchema = z.object({
+  ownedGroups: z.number().check(z.int(), z.minimum(0)),
+  joinedGroups: z.number().check(z.int(), z.minimum(0)),
+  groupMessages: z.number().check(z.int(), z.minimum(0)),
+  connections: z.number().check(z.int(), z.minimum(0)),
+  otherMembersAffected: z.number().check(z.int(), z.minimum(0)),
+  expiresAt: z.iso.datetime(),
+  token: z.string(),
+});
+export type DeletionPreview = z.infer<typeof deletionPreviewSchema>;

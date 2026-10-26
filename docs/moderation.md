@@ -58,7 +58,7 @@ People reports require an accessible shared-interest profile or existing relatio
 
 Tables `reports`, `moderator_accounts` and `moderation_events` store the queue and audit trail. Account suspension, group closure, hidden-message markers and chat revisions live on their corresponding records. Message actions serialize with sends/reads using the existing parent conversation/group locks. Ordinary profile, metadata, message and connection DTOs do not expose moderation evidence or reporter identity.
 
-Evidence and audit entries are retained; automated retention/purge and the user-facing account deletion flow remain pending. This milestone does not implement appeals, moderator assignment in the browser, automated classifiers, emergency escalation or notification delivery.
+Evidence and audit entries follow a 90-day case window, after which scheduled/operator cleanup removes them. Account deletion removes active personal data and unlinks case references; see [account deletion and retention](account-deletion.md). This milestone does not implement appeals, moderator assignment in the browser, automated classifiers, emergency escalation or notification delivery.
 
 ## Verification
 

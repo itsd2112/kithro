@@ -172,6 +172,11 @@ export class GroupsService {
   async membership(id: string, accountId: string, join: boolean) {
     return this.safe(async () => {
       await this.database.db.transaction(async (tx) => {
+        await tx
+          .select({ id: accounts.id })
+          .from(accounts)
+          .where(eq(accounts.id, accountId))
+          .for('no key update');
         const [group] = await tx
           .select({ ownerId: groups.ownerId, closedAt: groups.closedAt })
           .from(groups)

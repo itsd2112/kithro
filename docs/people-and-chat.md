@@ -66,9 +66,9 @@ Migration `0005_people_connections.sql` adds profile visibility/purpose, `connec
 - New requests lock account rows in sorted order before quota checks. Limits are 30 distinct sent relationships per 24 hours and 100 pending incoming requests per recipient. Decline/cancel/remove have a seven-day re-request cooldown.
 - Sending locks the sender account and relationship. Limits are 60 messages per sender per minute. A server-assigned monotonically increasing sequence orders a conversation; client clocks are irrelevant.
 - Client message IDs are unique per sender, connection and generation. Identical retries return the saved message; reusing a key with different text returns 409. The frontend retains a failed message's key for retry.
-- Reacceptance increments the generation and resets its sequence. Reads always select the active generation, so unblocking/reconnecting cannot expose old history through cursor manipulation. Earlier rows remain in storage; user deletion/retention policy is a follow-up.
+- Reacceptance increments the generation and resets its sequence. Reads always select the active generation, so unblocking/reconnecting cannot expose old history through cursor manipulation. Earlier rows remain in storage until account deletion removes the relationship; see [account deletion](account-deletion.md).
 
-No Redis, paid realtime service or extra hosting component is added. Reporting and moderator actions are implemented; see [moderation](moderation.md). Deletion/retention controls, blocked-list pagination and production operational review remain follow-up work before a wider launch.
+No Redis, paid realtime service or extra hosting component is added. Reporting and moderator actions are implemented; see [moderation](moderation.md). Account deletion and report retention are implemented; see [account deletion](account-deletion.md). Blocked-list pagination and production operational review remain follow-up work before a wider launch.
 
 ## Verification
 

@@ -1,3 +1,4 @@
+import { reportRetentionCutoff } from './retention.service.js';
 import {
   Injectable,
   BadRequestException,
@@ -241,7 +242,7 @@ export class ModerationService {
           .safeParse(input);
         if (!parsed.success) throw new BadRequestException('Check report filters.');
         const f = parsed.data,
-          where = [eq(reports.status, f.status)];
+          where = [eq(reports.status, f.status), gt(reports.createdAt, reportRetentionCutoff())];
         if (f.cursor) {
           let c;
           try {
@@ -316,15 +317,24 @@ export class ModerationService {
     if (r.status === 'open')
       return [
         'dismiss',
-        ...(r.type.includes('message') ? ['hide_message' as const] : []),
-        ...(r.type === 'group' ? ['close_group' as const] : []),
+        ...(r.type.includes('message') &&
+        r.targetAccountId &&
+        (r.targetGroupId || r.parentConnectionId)
+          ? ['hide_message' as const]
+          : []),
+        ...(r.type === 'group' && r.targetGroupId ? ['close_group' as const] : []),
         ...(r.targetAccountId ? ['suspend_account' as const] : []),
       ];
     if (history.some((a) => ['restore_message', 'reopen_group', 'restore_account'].includes(a)))
       return [];
-    if (history.includes('hide_message')) return ['restore_message'];
-    if (history.includes('close_group')) return ['reopen_group'];
-    if (history.includes('suspend_account')) return ['restore_account'];
+    if (
+      history.includes('hide_message') &&
+      r.targetAccountId &&
+      (r.targetGroupId || r.parentConnectionId)
+    )
+      return ['restore_message'];
+    if (history.includes('close_group') && r.targetGroupId) return ['reopen_group'];
+    if (history.includes('suspend_account') && r.targetAccountId) return ['restore_account'];
     return [];
   }
   async review(actor: string, id: string, input: unknown) {
@@ -337,8 +347,20 @@ export class ModerationService {
             'Choose an action and add a review note (5–1000 characters).',
           );
         const { action, note } = parsed.data;
+        // Match account deletion's account-before-resource lock order.
+        const [candidate] = await tx
+          .select({ accountId: reports.targetAccountId })
+          .from(reports)
+          .where(eq(reports.id, id));
+        if (candidate?.accountId && candidate.accountId !== actor)
+          await tx
+            .select({ id: accounts.id })
+            .from(accounts)
+            .where(eq(accounts.id, candidate.accountId))
+            .for('no key update');
         const [r] = await tx.select().from(reports).where(eq(reports.id, id)).for('update');
-        if (!r) throw new NotFoundException('Report not found.');
+        if (!r || r.createdAt <= reportRetentionCutoff())
+          throw new NotFoundException('Report not found.');
         const history = await tx
           .select({ action: moderationEvents.action })
           .from(moderationEvents)

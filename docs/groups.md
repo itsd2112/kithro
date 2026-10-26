@@ -53,7 +53,7 @@ The UI polls every five seconds while the group workspace and page are visible, 
 
 Membership mutations and sends serialize on the group row. Reads take a shared group lock while checking membership and loading messages. A send or read that commits before a leave may succeed; after leave completes, new reads, sends and retries are denied. An already-open chat clears on its next access check. This does not erase text previously seen by a member.
 
-These are shared community conversations: new and rejoining members can read earlier group history. Leaving does not delete messages. Account deletion cascades that sender's messages at the database level; a user-facing account deletion and retention workflow remains pending. There is no new age gate for groups. The separate 18+ personal-discovery and private-connection rules are unchanged. Personal connection blocks do not hide messages between members of the same shared group.
+These are shared community conversations: new and rejoining members can read earlier group history. Leaving does not delete messages. Account deletion cascades that sender's messages at the database level; account deletion is available in Settings; it also deletes groups created by that account and all their messages. See [account deletion](account-deletion.md). There is no new age gate for groups. The separate 18+ personal-discovery and private-connection rules are unchanged. Personal connection blocks do not hide messages between members of the same shared group.
 
 Group chat is access-controlled, not end-to-end encrypted. Attachments, read receipts, push notifications, message editing/deletion, member management remain follow-up work. Reporting and moderator actions are available; see [moderation](moderation.md).
 
