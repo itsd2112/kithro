@@ -15,7 +15,7 @@ The owner chose **an 18+ pilot first, with younger users considered later**. Thi
 
 The operator is the real person or business responsible for Aaspaas. A brand name, a Google Cloud project, a GitHub repository and a moderator account do not establish that legal identity. If the owner operates personally, the final notice can identify the actual individual; if a business operates the service, use that business's real details. Do not invent a company or publish an account's private email as a support address.
 
-The owner is not yet sure which operator details to use. These drafts therefore retain explicit placeholders for operator name, public contact, grievance handling and domain. They are intentionally not linked from the live app or represented as accepted terms.
+The owner will operate Aaspaas personally. The confirmed public support/privacy email is **aaspaas.hello@gmail.com**, with display name **Aaspaas Support**. Exact public operator name, grievance handling and domain remain to be finalized. They are intentionally not linked from the live app or represented as accepted terms.
 
 ## Primary-source research
 

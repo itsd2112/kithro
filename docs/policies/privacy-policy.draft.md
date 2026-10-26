@@ -1,10 +1,11 @@
 # Aaspaas privacy notice — working draft
 
-**Not published or effective.** Operator, contact, audience enforcement and legal retention review remain pending. This draft records the current implementation and flags proposed pilot policy separately.
+**Not published or effective.** Exact public operator identity, grievance process and legal retention review remain pending. This draft records the current implementation and flags proposed pilot policy separately.
 
 Operator: **[CONFIRM RESPONSIBLE PERSON OR BUSINESS]**  
 Website: **[CONFIRM DOMAIN]**  
-Privacy/support contact: **[CONFIRM MONITORED PUBLIC EMAIL]**  
+Privacy/support contact: **Aaspaas Support — aaspaas.hello@gmail.com**
+
 Grievance contact/process: **[CONFIRM]**  
 Effective date/version: **[SET WHEN FINALIZED]**
 
@@ -51,7 +52,7 @@ Current local account deletion removes active profile/account records, sessions 
 
 ## 6. Requests and complaints
 
-Contact **[PUBLIC PRIVACY/GRIEVANCE CONTACT]** for questions and any applicable access, correction, erasure, withdrawal or grievance requests. Add the actual verification and response process, applicable timelines and escalation routes after the operator and legal review are confirmed. Do not invent a response-time guarantee that the operator cannot meet.
+Contact **aaspaas.hello@gmail.com** for questions and any applicable access, correction, erasure, withdrawal or grievance requests. Add the actual verification and response process, applicable timelines and escalation routes after the operator and legal review are confirmed. Do not invent a response-time guarantee that the operator cannot meet.
 
 ## 7. Children and future participation
 

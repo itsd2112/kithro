@@ -25,7 +25,7 @@ The current local implementation supports Google login, profile onboarding, opti
 
 ## Policy drafting status
 
-The owner selected an **18+ pilot first; younger users later**. Operator identity and public contact remain unconfirmed. [Policy drafts and launch gaps](policies/README.md) are saved for review and are not published or linked as effective policies.
+The owner selected an **18+ pilot first; younger users later**. The owner will operate personally. Support/privacy email is **aaspaas.hello@gmail.com** (Aaspaas Support); exact public operator name and grievance process remain to be finalized. [Policy drafts and launch gaps](policies/README.md) are saved for review and are not published or linked as effective policies.
 
 A legal-retention mapping is now an explicit launch task: the current hard-delete and 90-day moderation cleanup are implementation defaults, not a verified Indian statutory retention policy. Review relevant IT Rules, phased DPDP duties, legal holds and backups before publishing deletion/retention promises.
 

@@ -1,6 +1,6 @@
 # Aaspaas community guidelines — working draft
 
-Proposed first pilot: **18+ only**. Publication depends on actual age-policy enforcement and a confirmed operator/support contact.
+Proposed first pilot: **18+ only**. Self-declared adult participation checks are implemented locally. Publication still depends on final operator details, grievance process and policy review.
 
 1. **Be respectful.** No harassment, threats, slurs, bullying, stalking or repeated unwanted messages.
 2. **Respect a no.** A connection request or shared group is not permission to pressure someone for conversation, photos, money, a relationship or a meeting.
@@ -13,7 +13,7 @@ Proposed first pilot: **18+ only**. Publication depends on actual age-policy enf
 9. **Do not misuse reports.** Explain the concern honestly; do not coordinate false reports or use reports to threaten someone.
 10. **Respect moderation.** Content may be hidden, a group closed or an account suspended following review. Use the confirmed support/grievance process for questions rather than evading the action.
 
-Support/privacy/grievance contact: **[CONFIRM BEFORE PUBLICATION]**.
+Support/privacy contact: **Aaspaas Support — aaspaas.hello@gmail.com**. Grievance contact/process: **[CONFIRM BEFORE PUBLICATION]**.
 
 ## सरल हिंदी
 

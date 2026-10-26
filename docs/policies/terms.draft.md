@@ -1,6 +1,6 @@
 # Aaspaas participation terms — working draft
 
-**Not published or accepted by existing users.** Operator/contact, legal review and adult-pilot enforcement remain pending.
+**Not published or accepted by existing users.** Exact public operator identity, grievance process and legal review remain pending. Self-declared adult-pilot participation checks are implemented locally.
 
 Operator: **[CONFIRM]**  
 Contact/domain: **[CONFIRM]**  
@@ -37,3 +37,5 @@ Participation and meetings are voluntary. Respect boundaries and avoid sharing p
 ## Service changes
 
 The pilot may change, and availability may be interrupted. Publish the operator's contact and the process for material changes or closure. Do not describe this draft as an existing service-level or response-time guarantee.
+
+Support/privacy contact: **Aaspaas Support — aaspaas.hello@gmail.com**.

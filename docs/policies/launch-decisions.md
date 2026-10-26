@@ -5,6 +5,8 @@ Decision date: 26 October 2026.
 ## Confirmed
 
 - Launch an **18+ pilot** first.
+- The owner will operate Aaspaas personally; exact public operator name remains to be confirmed.
+- Public support/privacy email: **aaspaas.hello@gmail.com**, display name **Aaspaas Support** (confirmed 27 October 2026).
 - Consider younger users later, with a separately designed consent, privacy and safety model.
 - Keep shared interests and local community connections as the main product purpose.
 - Keep English/Hindi interface choice and private handling of full birthdays and email.
@@ -14,7 +16,6 @@ Decision date: 26 October 2026.
 | Item                         | Needed before public launch                                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Operator identity            | The actual responsible individual/business and required business/grievance contact details.                  |
-| Public support/privacy email | A monitored address chosen by the owner; no address is inferred from Google login.                           |
 | Public domain                | The real website and OAuth production URLs.                                                                  |
 | Grievance process            | Named responsible contact, applicable response timelines, escalation and operations capacity.                |
 | Data processors and location | Hosting/database/monitoring/backup providers, their locations and contracts.                                 |
