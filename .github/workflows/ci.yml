@@ -29,6 +29,7 @@ jobs:
       - run: npm run people:smoke
       - run: npm run moderation:smoke
       - run: npm run deletion:smoke
+      - run: npm run recovery:smoke
       - name: Stop local services
         if: always()
         run: docker compose down

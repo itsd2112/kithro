@@ -9,7 +9,11 @@ import type { Environment } from './config/environment.js';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService<Environment, true>);
-  configureApp(app, config.get('WEB_ORIGIN', { infer: true }));
+  configureApp(
+    app,
+    config.get('WEB_ORIGIN', { infer: true }),
+    config.get('TRUSTED_PROXY_CIDRS', { infer: true }),
+  );
   app.enableShutdownHooks();
   const port = config.get('API_PORT', { infer: true });
   const host = config.get('API_HOST', { infer: true });

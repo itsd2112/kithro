@@ -1,9 +1,13 @@
 # Aaspaas participation terms — working draft
 
-**Not published or accepted by existing users.** Exact public operator identity, grievance process and legal review remain pending. Self-declared adult-pilot participation checks are implemented locally.
+**Not published or accepted by existing users.** Final grievance procedures and legal review remain pending. Self-declared adult-pilot participation checks are implemented locally.
 
-Operator: **[CONFIRM]**  
-Contact/domain: **[CONFIRM]**  
+Operator: **Deepak Kumar (individual operator of Aaspaas)**
+
+Contact: **aaspaas.hello@gmail.com**
+
+Website: **[CONFIRM DOMAIN]**
+
 Effective date/version: **[CONFIRM]**
 
 ## Proposed pilot eligibility

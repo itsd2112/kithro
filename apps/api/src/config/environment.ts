@@ -1,7 +1,29 @@
 import { z } from 'zod';
+import { isIP } from 'node:net';
+
+export function validTrustedProxy(value: string): boolean {
+  const [address, prefix, extra] = value.split('/');
+  const family = isIP(address ?? '');
+  if (!family || extra !== undefined) return false;
+  if (prefix === undefined) return true;
+  return /^\d+$/.test(prefix) && Number(prefix) > 0 && Number(prefix) <= (family === 4 ? 32 : 128);
+}
 
 export const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  TRUSTED_PROXY_CIDRS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+    )
+    .refine(
+      (values) => values.every(validTrustedProxy),
+      'Use explicit trusted proxy IP addresses/CIDRs; wildcard and hop-count trust are not allowed.',
+    ),
   API_HOST: z.string().default('127.0.0.1'),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
@@ -49,6 +71,14 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
     (web.protocol !== 'https:' || callback.protocol !== 'https:' || !env.GOOGLE_CLIENT_ID)
   ) {
     throw new Error('Production requires HTTPS and Google OAuth credentials.');
+  }
+  if (env.NODE_ENV === 'production' && web.origin !== callback.origin) {
+    throw new Error(
+      'Production requires Google callback and frontend on the same origin. Proxy /api through the frontend host.',
+    );
+  }
+  if (env.NODE_ENV === 'production' && env.TRUSTED_PROXY_CIDRS.length === 0) {
+    throw new Error('Production requires explicit TRUSTED_PROXY_CIDRS matching your ingress.');
   }
   return env;
 }

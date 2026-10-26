@@ -24,6 +24,30 @@ describe('configuration validation', () => {
       /API_PORT/,
     );
   });
+  it('accepts explicit trusted proxy networks and rejects broad or ambiguous trust', () => {
+    const base = { DATABASE_URL: 'postgresql://app:test@localhost:5433/aaspaas' };
+    assert.deepEqual(validateEnvironment(base).TRUSTED_PROXY_CIDRS, []);
+    assert.deepEqual(
+      validateEnvironment({ ...base, TRUSTED_PROXY_CIDRS: '127.0.0.1, 10.20.0.0/16, ::1' })
+        .TRUSTED_PROXY_CIDRS,
+      ['127.0.0.1', '10.20.0.0/16', '::1'],
+    );
+    for (const value of [
+      'true',
+      '1',
+      '*',
+      '0.0.0.0/0',
+      '::/0',
+      '10.0.0.1/99',
+      'host.example',
+      '10.0.0.1/-1',
+    ]) {
+      assert.throws(
+        () => validateEnvironment({ ...base, TRUSTED_PROXY_CIDRS: value }),
+        /TRUSTED_PROXY_CIDRS/,
+      );
+    }
+  });
   it('requires matching Google credentials and production HTTPS', () => {
     const base = { DATABASE_URL: 'postgresql://app:test@localhost:5433/aaspaas' };
     assert.throws(
@@ -45,11 +69,25 @@ describe('configuration validation', () => {
     const production = validateEnvironment({
       ...base,
       NODE_ENV: 'production',
+      TRUSTED_PROXY_CIDRS: '127.0.0.1',
       WEB_ORIGIN: 'https://app.example',
-      GOOGLE_REDIRECT_URI: 'https://api.example/api/auth/google/callback',
+      GOOGLE_REDIRECT_URI: 'https://app.example/api/auth/google/callback',
       GOOGLE_CLIENT_ID: 'client',
       GOOGLE_CLIENT_SECRET: 'secret',
     });
     assert.equal(production.NODE_ENV, 'production');
+    assert.throws(
+      () => validateEnvironment({ ...production, TRUSTED_PROXY_CIDRS: '' }),
+      /Production requires explicit TRUSTED_PROXY_CIDRS/,
+    );
+    assert.throws(
+      () =>
+        validateEnvironment({
+          ...production,
+          TRUSTED_PROXY_CIDRS: '',
+          GOOGLE_REDIRECT_URI: 'https://other.example/api/auth/google/callback',
+        }),
+      /same origin/,
+    );
   });
 });

@@ -1,6 +1,6 @@
 # Aaspaas community guidelines — working draft
 
-Proposed first pilot: **18+ only**. Self-declared adult participation checks are implemented locally. Publication still depends on final operator details, grievance process and policy review.
+Proposed first pilot: **18+ only**. Self-declared adult participation checks are implemented locally. Publication still depends on final grievance process and policy review.
 
 1. **Be respectful.** No harassment, threats, slurs, bullying, stalking or repeated unwanted messages.
 2. **Respect a no.** A connection request or shared group is not permission to pressure someone for conversation, photos, money, a relationship or a meeting.
@@ -25,4 +25,4 @@ Support/privacy contact: **Aaspaas Support — aaspaas.hello@gmail.com**. Grieva
 - ग्रुप की साझा रुचि का ध्यान रखें। मिलने का फैसला दोनों की मर्ज़ी से होना चाहिए।
 - समस्या हो तो ऐप में रिपोर्ट करें। निजी कनेक्शन ब्लॉक करने से साझा ग्रुप के पुराने मैसेज नहीं छिपते।
 - रिपोर्ट ईमानदारी से करें। मॉडरेटर रिपोर्ट किया गया कंटेंट देख सकते हैं।
-- मदद/शिकायत का सार्वजनिक संपर्क अंतिम नीति के साथ प्रकाशित होगा।
+- मदद/गोपनीयता के लिए aaspaas.hello@gmail.com पर संपर्क करें। अंतिम शिकायत प्रक्रिया लॉन्च से पहले तय होगी।

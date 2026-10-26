@@ -1,3 +1,4 @@
+import { InformationLinks } from './components/InformationLinks';
 import { LanguageSelector } from './components/LanguageSelector';
 import { useTranslation } from './i18n';
 import { ReportProvider } from './components/Reporting';
@@ -665,6 +666,7 @@ export function App() {
         </main>
         <footer className="app-footer">
           <span>{t('Aaspaas · Local people. Shared purpose.')}</span>
+          <InformationLinks />
           <button className="text-button" onClick={() => navigate('groups')}>
             {t('Explore groups')}
           </button>

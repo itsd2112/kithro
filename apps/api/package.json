@@ -17,7 +17,8 @@
     "moderation:smoke": "node scripts/moderation-smoke.mjs",
     "admin:grant": "node scripts/admin-access.mjs",
     "deletion:smoke": "node scripts/deletion-smoke.mjs",
-    "retention:purge": "node scripts/retention-purge.mjs"
+    "retention:purge": "node scripts/retention-purge.mjs",
+    "recovery:smoke": "node scripts/recovery-smoke.mjs"
   },
   "dependencies": {
     "@aaspaas/contracts": "0.1.0",

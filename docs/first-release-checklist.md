@@ -11,6 +11,10 @@ The current local implementation supports Google login, profile onboarding, opti
 - Account deletion with typed confirmation, affected-group counts, atomic cleanup and a 90-day report-retention workflow; see [account deletion](account-deletion.md).
 - English/Hindi interface and Hindi interest search, with saved preference and preserved user content; see [language support](language-and-usability.md).
 - Self-declared 18+ pilot: sign-in confirmation, required private birthday, and server checks for existing accounts, groups, chat and reporting. Logout and account deletion remain accessible.
+- Help/contact and English/Hindi policy preview URLs, available from sign-in, Settings and the footer. Previews remain explicitly not effective terms.
+- Configurable trusted proxy CIDRs, production same-origin OAuth validation and regression checks for independent client limits/spoofed headers.
+- Isolated real PostgreSQL backup/restore and post-snapshot deletion reconciliation drill, also included in CI.
+- Smaller approved wordmark asset and route-based loading of information pages.
 - Explicit operator-only moderator provisioning; see [moderation](moderation.md).
 
 ## Still required before a public release
@@ -25,7 +29,7 @@ The current local implementation supports Google login, profile onboarding, opti
 
 ## Policy drafting status
 
-The owner selected an **18+ pilot first; younger users later**. The owner will operate personally. Support/privacy email is **aaspaas.hello@gmail.com** (Aaspaas Support); exact public operator name and grievance process remain to be finalized. [Policy drafts and launch gaps](policies/README.md) are saved for review and are not published or linked as effective policies.
+The owner selected an **18+ pilot first; younger users later**. The owner will operate personally. Support/privacy email is **aaspaas.hello@gmail.com** (Aaspaas Support); the confirmed personal operator is **Deepak Kumar**. Final grievance procedures and retention/provider details remain pending. [Policy drafts and launch gaps](policies/README.md) are saved for review; the app exposes clearly marked policy previews rather than effective terms.
 
 A legal-retention mapping is now an explicit launch task: the current hard-delete and 90-day moderation cleanup are implementation defaults, not a verified Indian statutory retention policy. Review relevant IT Rules, phased DPDP duties, legal holds and backups before publishing deletion/retention promises.
 
@@ -33,4 +37,6 @@ A legal-retention mapping is now an explicit launch task: the current hard-delet
 
 Review the implemented Hindi wording with local users, provide a feedback contact and measure signup → completed profile → first request/join → first conversation. Those measurements should follow the published privacy choices.
 
-Account deletion and retention are implemented locally. English/Hindi and local browser usability checks are implemented. The next milestone is audience/policy and deployment decisions, followed by native-device and resident testing. Deployment and legal/operator details need concrete owner decisions before they can be marked complete. New large social features are not needed to validate the initial product.
+Account deletion and retention are implemented locally. English/Hindi and local browser usability checks are implemented. The next milestone is audience/policy and deployment decisions, followed by native-device and resident testing. Hosting and final policy/retention details need concrete owner decisions before they can be marked complete. New large social features are not needed to validate the initial product.
+
+Deployment topology, proxy configuration, recovery drill and outstanding production checks are described in [deployment and recovery](deployment-and-recovery.md).

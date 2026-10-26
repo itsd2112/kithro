@@ -1,4 +1,17 @@
 export const hindi: Record<string, string> = {
+  'Help and policies': 'मदद और नीतियाँ',
+  'Help & contact': 'मदद और संपर्क',
+  Privacy: 'गोपनीयता',
+  'Participation terms': 'इस्तेमाल की शर्तें',
+  'Community guidelines': 'समुदाय के नियम',
+  'Back to Aaspaas': 'आसपास पर वापस जाएँ',
+  'Policy preview': 'नीति का पूर्वावलोकन',
+  'For review before public launch. Final retention and grievance procedures are still being completed. These pages are not yet effective terms.':
+    'सार्वजनिक लॉन्च से पहले समीक्षा के लिए। अंतिम डेटा रिटेंशन और शिकायत प्रक्रियाएँ अभी तय हो रही हैं। ये पेज अभी प्रभावी शर्तें नहीं हैं।',
+  'Last updated: 27 October 2026': 'आखिरी बदलाव: 27 अक्टूबर 2026',
+  'Contact Aaspaas Support': 'आसपास सपोर्ट से संपर्क करें',
+  'Operated personally by {name}.': '{name} द्वारा व्यक्तिगत रूप से संचालित।',
+
   'Aaspaas is currently for people aged 18 or older. Complete your date of birth in your profile.':
     'आसपास अभी 18 साल या उससे अधिक उम्र के लोगों के लिए है। प्रोफ़ाइल में अपनी जन्म तिथि भरें।',
   'Enter your name, town/village, district and at least one distinct interest. A valid date of birth showing you are 18 or older is required.':

@@ -138,7 +138,7 @@ The project directory is `aaspaas`. Active configuration uses the `aaspaas` data
 
 ## Pilot policies
 
-An 18+ pilot has been selected. [Draft policy documents and implementation gaps](docs/policies/README.md) record the decision, pending operator/contact details and retention review. These are working drafts, not published terms. The app now presents an 18+ statement before Google sign-in and requires a private adult birthday before authenticated participation. This is self-declared age, not verified identity.
+An 18+ pilot has been selected. [Draft policy documents and implementation gaps](docs/policies/README.md) record the decision, remaining grievance/provider details and retention review. These are working drafts, not published terms. The app now presents an 18+ statement before Google sign-in and requires a private adult birthday before authenticated participation. This is self-declared age, not verified identity.
 
 ## System design
 
@@ -150,3 +150,9 @@ An 18+ pilot has been selected. [Draft policy documents and implementation gaps]
 The system-design folder includes the prose source, diagram definitions and PDF build script. See its README for rebuilding. The selected architecture is React, NestJS, PostgreSQL, Socket.IO and Google login with server-side sessions.
 
 Previous Kithro branding, mockups and documents are preserved in `archive/branding-kithro/`. The reference HTML fragment relies on the conversation preview runtime; it is not a standalone production application. Communities are examples and no backend has been deployed.
+
+## Help, policies and deployment preparation
+
+Direct URLs `/help`, `/privacy`, `/terms` and `/community-guidelines` support English/Hindi and are linked from sign-in, Settings and the footer. Support is **aaspaas.hello@gmail.com**; the confirmed individual operator is **Deepak Kumar**. Policy pages remain clearly marked previews until retention, provider and final grievance details are complete. No acceptance of unpublished terms is recorded.
+
+Production uses a single HTTPS frontend/API origin. Configure explicit `TRUSTED_PROXY_CIDRS` for the actual ingress, keep the API private and use the provided Nginx template only for its documented single-host topology. See [deployment and recovery](docs/deployment-and-recovery.md). `npm run recovery:smoke` verifies migrations, real backup/restore and deletion reconciliation on disposable local databases; it does not configure production backup scheduling or a durable deletion journal.

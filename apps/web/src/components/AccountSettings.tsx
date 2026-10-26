@@ -1,3 +1,4 @@
+import { InformationLinks } from './InformationLinks';
 import { LanguageSelector } from './LanguageSelector';
 import { useTranslation } from '../i18n';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
@@ -143,6 +144,10 @@ export function AccountSettings({
         >
           {t('Delete my account')}
         </button>
+      </section>
+      <section className="settings-card">
+        <h2>{t('Help and policies')}</h2>
+        <InformationLinks />
       </section>
       {deleteOpen && csrfToken && (
         <DeleteAccountDialog

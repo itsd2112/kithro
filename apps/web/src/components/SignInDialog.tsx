@@ -1,3 +1,4 @@
+import { InformationLinks } from './InformationLinks';
 import { useTranslation } from '../i18n';
 import { useDialog } from '../hooks/use-dialog';
 import { useRef, useState } from 'react';
@@ -81,6 +82,7 @@ export function SignInDialog({ configured, loading, error, onRetry, onClose }: P
           )}
         </>
       )}
+      <InformationLinks />
       <p className="sign-in-footnote">
         {t('No new password needed. First time? We’ll help you set up your profile.')}
       </p>
