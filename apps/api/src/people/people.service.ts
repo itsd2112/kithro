@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   Injectable,
   BadRequestException,
@@ -27,6 +28,8 @@ import {
   ageInYears,
   indiaCalendarDate,
   personSchema,
+  specificInterestCatalog,
+  maxSpecificInterests,
   type Person,
   type ConnectionPreference,
   type ConnectionSection,
@@ -41,7 +44,12 @@ const filters = z.object({
   locality: z.string().trim().max(100).optional(),
   district: z.string().trim().max(100).optional(),
   interest: z.enum(['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies']).optional(),
-  cursor: z.uuid().optional(),
+  topic: z.enum(specificInterestCatalog.map((item) => item.id)).optional(),
+  cursor: z
+    .string()
+    .max(800)
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .optional(),
 });
 const messageQuery = z
   .object({
@@ -50,6 +58,17 @@ const messageQuery = z
     generation: z.coerce.number().int().min(1).max(2147483647).optional(),
   })
   .refine((v) => v.after === undefined || v.before === undefined);
+const specificSearch = (query: string): SQL | undefined => {
+  const ids = specificInterestCatalog
+    .filter((item) => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+    .map((item) => item.id);
+  return ids.length
+    ? sql`${profiles.specificInterests} && ARRAY[${sql.join(
+        ids.map((id) => sql`${id}`),
+        sql`, `,
+      )}]::text[]`
+    : undefined;
+};
 const adult = (p: { birthDate: string | null; onboardedAt: Date | null }) =>
   p.onboardedAt !== null && (ageInYears(p.birthDate) ?? -1) >= 18;
 const allows = (preference: ConnectionPreference | null, gender: Profile['gender']) =>
@@ -103,6 +122,10 @@ export class PeopleService {
       age,
       gender: profile.gender === 'prefer_not_to_say' ? null : profile.gender,
       interests: profile.interests,
+      specificInterests: profile.specificInterests,
+      sharedSpecificInterests: profile.specificInterests.filter((id) =>
+        viewer.specificInterests.includes(id),
+      ),
       sharedInterests: profile.interests.filter((i) => viewer.interests.includes(i)),
       purpose: profile.connectionPurpose,
       connectionId: pair?.id ?? null,
@@ -117,10 +140,39 @@ export class PeopleService {
       const parsed = filters.safeParse(query);
       if (!parsed.success) throw new BadRequestException('Check your people search filters.');
       const f = parsed.data;
+      if (
+        f.topic &&
+        f.interest &&
+        specificInterestCatalog.find((item) => item.id === f.topic)!.category !== f.interest
+      )
+        throw new BadRequestException('Choose a specific interest from this category.');
+      const score = sql<number>`(SELECT count(*)::int FROM unnest(${profiles.specificInterests}) AS shared_topic(id) WHERE shared_topic.id=ANY(ARRAY[${sql.join(
+        viewer.specificInterests.map((id) => sql`${id}`),
+        sql`, `,
+      )}]::text[]))`;
+      const fingerprint = createHash('sha256')
+        .update(
+          JSON.stringify({
+            actorId,
+            criteria: [
+              viewer.interests,
+              viewer.specificInterests,
+              viewer.gender,
+              viewer.connectionPreference,
+            ],
+            q: f.q ?? '',
+            locality: f.locality ?? '',
+            district: f.district ?? '',
+            interest: f.interest ?? '',
+            topic: f.topic ?? '',
+          }),
+        )
+        .digest('hex');
       const where: SQL[] = [
         ne(profiles.accountId, actorId),
         eq(profiles.discoverable, true),
         isNotNull(profiles.onboardedAt),
+        sql`EXISTS (SELECT 1 FROM ${accounts} WHERE ${accounts.id}=${profiles.accountId} AND ${accounts.suspendedAt} IS NULL)`,
         sql`${profiles.birthDate} <= ${indiaCalendarDate()}::date - interval '18 years'`,
         sql`${profiles.interests} && ARRAY[${sql.join(
           viewer.interests.map((i) => sql`${i}`),
@@ -136,15 +188,41 @@ export class PeopleService {
       if (f.locality) where.push(sql`lower(${profiles.locality})=lower(${f.locality})`);
       if (f.district) where.push(sql`lower(${profiles.district})=lower(${f.district})`);
       if (f.interest) where.push(sql`${f.interest}=ANY(${profiles.interests})`);
-      if (f.cursor) where.push(gt(profiles.accountId, f.cursor));
+      if (f.topic) where.push(sql`${profiles.specificInterests} @> ARRAY[${f.topic}]::text[]`);
+      if (f.cursor) {
+        try {
+          const cursor = z
+            .object({
+              id: z.uuid(),
+              score: z.number().int().min(0).max(maxSpecificInterests),
+              fingerprint: z.string(),
+            })
+            .parse(JSON.parse(Buffer.from(f.cursor, 'base64url').toString('utf8')));
+          if (cursor.fingerprint !== fingerprint) throw new Error('Discovery criteria changed');
+          where.push(
+            or(
+              lt(score, cursor.score),
+              and(eq(score, cursor.score), gt(profiles.accountId, cursor.id)),
+            )!,
+          );
+        } catch {
+          throw new BadRequestException(
+            'Your discovery filters changed or the cursor is invalid. Refresh the list.',
+          );
+        }
+      }
       if (f.q) {
         const pattern = '%' + f.q.replace(/[\\%_]/g, '\\$&') + '%';
         where.push(
-          or(ilike(profiles.displayName, pattern), ilike(profiles.connectionPurpose, pattern))!,
+          or(
+            ilike(profiles.displayName, pattern),
+            ilike(profiles.connectionPurpose, pattern),
+            specificSearch(f.q),
+          )!,
         );
       }
       const rows = await this.database.db
-        .select({ profile: profiles, pair: connections })
+        .select({ profile: profiles, pair: connections, matchScore: score })
         .from(profiles)
         .leftJoin(
           connections,
@@ -154,14 +232,23 @@ export class PeopleService {
           ),
         )
         .where(and(...where))
-        .orderBy(asc(profiles.accountId))
+        .orderBy(desc(score), asc(profiles.accountId))
         .limit(21);
       const page = rows.slice(0, 20);
       return {
         people: page
           .filter((r) => adult(r.profile))
           .map((r) => this.dto(r.profile, viewer, r.pair)),
-        nextCursor: rows.length > 20 ? page.at(-1)!.profile.accountId : null,
+        nextCursor:
+          rows.length > 20
+            ? Buffer.from(
+                JSON.stringify({
+                  id: page.at(-1)!.profile.accountId,
+                  score: page.at(-1)!.matchScore,
+                  fingerprint,
+                }),
+              ).toString('base64url')
+            : null,
       };
     });
   }
@@ -192,6 +279,16 @@ export class PeopleService {
     return row;
   }
   private async eligible(tx: Tx, pair: Pair, forNew: boolean) {
+    const active = await tx
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(
+        and(
+          inArray(accounts.id, [pair.accountA, pair.accountB]),
+          sql`${accounts.suspendedAt} IS NULL`,
+        ),
+      );
+    if (active.length !== 2) throw new ForbiddenException('This connection is unavailable.');
     const rows = await tx
       .select()
       .from(profiles)
@@ -305,6 +402,7 @@ export class PeopleService {
         eq(connections.blockedB, false),
         inArray(connections.state, ['accepted', 'pending']),
         isNotNull(profiles.onboardedAt),
+        sql`EXISTS (SELECT 1 FROM ${accounts} WHERE ${accounts.id}=${profiles.accountId} AND ${accounts.suspendedAt} IS NULL)`,
         sql`(${age}) BETWEEN 18 AND 130`,
         or(eq(connections.state, 'accepted'), eq(profiles.discoverable, true)),
       )!;
@@ -322,6 +420,7 @@ export class PeopleService {
             ilike(profiles.district, pattern),
             ilike(profiles.connectionPurpose, pattern),
             sql`array_to_string(${profiles.interests},' ') ILIKE ${pattern}`,
+            specificSearch(f.q),
           )!,
         );
       }
@@ -371,7 +470,7 @@ export class PeopleService {
             body: string;
             mine: boolean;
             createdAt: string;
-          } | null>`(SELECT json_build_object('body',left(dm.body,160),'mine',dm.sender_id=${actor},'createdAt',dm.created_at) FROM direct_messages dm WHERE ${connections.state}='accepted' AND dm.connection_id=${connections.id} AND dm.generation=${connections.generation} AND dm.sequence=${connections.latestSequence})`,
+          } | null>`(SELECT json_build_object('body',CASE WHEN dm.hidden_at IS NOT NULL THEN 'Message removed by moderation.' ELSE left(dm.body,160) END,'mine',dm.sender_id=${actor},'createdAt',dm.created_at) FROM direct_messages dm WHERE ${connections.state}='accepted' AND dm.connection_id=${connections.id} AND dm.generation=${connections.generation} AND dm.sequence=${connections.latestSequence})`,
         })
         .from(connections)
         .innerJoin(profiles, partner)
@@ -524,6 +623,7 @@ export class PeopleService {
         if (f.after === undefined) rows.reverse();
         return {
           generation: pair.generation,
+          revision: pair.chatRevision,
           messages: rows.map((row) => this.messageDto(row, actor)),
           hasEarlier: rows.length > 0 && rows[0]!.sequence > 1,
           latestSequence: pair.latestSequence,
@@ -535,7 +635,7 @@ export class PeopleService {
     return {
       id: row.id,
       sequence: row.sequence,
-      body: row.body,
+      body: row.hiddenAt ? 'Message removed by moderation.' : row.body,
       mine: row.senderId === actor,
       createdAt: row.createdAt.toISOString(),
     };

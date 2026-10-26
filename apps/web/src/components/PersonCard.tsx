@@ -1,5 +1,6 @@
+import { ReportButton } from './Reporting';
 import { MapPin, MessageCircle, UserPlus } from 'lucide-react';
-import type { Person } from '@aaspaas/contracts';
+import { specificInterestLabel, type Person } from '@aaspaas/contracts';
 type Action = 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block';
 export function PersonCard({
   person: p,
@@ -38,6 +39,20 @@ export function PersonCard({
         </p>
       )}
       <p className="person-purpose">{p.purpose || 'Here to connect over shared interests.'}</p>
+      {p.sharedSpecificInterests.length > 0 && (
+        <p className="specific-match">
+          {p.sharedSpecificInterests.map(specificInterestLabel).join(' · ')} in common
+        </p>
+      )}
+      {p.specificInterests.length > 0 && (
+        <div className="person-specifics" aria-label={`${p.displayName}'s specific interests`}>
+          {p.specificInterests.map((id) => (
+            <span key={id} className={p.sharedSpecificInterests.includes(id) ? 'is-shared' : ''}>
+              {specificInterestLabel(id)}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="person-tags">
         {p.sharedInterests.map((i) => (
           <span key={i}>{i === 'Study' ? 'Study & exams' : i}</span>
@@ -102,9 +117,14 @@ export function PersonCard({
         )}
         <details className="person-menu">
           <summary aria-label={`Options for ${p.displayName}`}>•••</summary>
-          <button disabled={busy} onClick={() => onAction('block', p)}>
-            Block person
-          </button>
+          <div>
+            <ReportButton type="person" targetId={p.id} label={p.displayName}>
+              Report person
+            </ReportButton>
+            <button disabled={busy} onClick={() => onAction('block', p)}>
+              Block person
+            </button>
+          </div>
         </details>
       </div>
     </article>

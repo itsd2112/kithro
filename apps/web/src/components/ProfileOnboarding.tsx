@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import {
   interestSchema,
+  specificInterestCatalog,
+  type SpecificInterest,
   ageInYears,
   profileInputSchema,
   type AccountProfile,
@@ -22,6 +24,7 @@ import {
   type ConnectionPreference,
   type SessionResponse,
 } from '@aaspaas/contracts';
+import { SpecificInterestPicker } from './SpecificInterestPicker';
 import { saveProfile } from '../lib/auth';
 import {
   BirthDateField,
@@ -56,6 +59,9 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
   const [interests, setInterests] = useState<Interest[]>(user.interests),
     [discoverable, setDiscoverable] = useState(user.discoverable),
     [connectionPurpose, setConnectionPurpose] = useState(user.connectionPurpose);
+  const [specificInterests, setSpecificInterests] = useState<SpecificInterest[]>(
+    user.specificInterests,
+  );
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [fields, setFields] = useState<FieldErrors>({});
@@ -82,6 +88,7 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
       locality,
       district,
       interests,
+      specificInterests,
       birthDate: birthDate || null,
       gender: gender || null,
       connectionPreference: isAdult ? connectionPreference || null : null,
@@ -99,6 +106,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               locality: 'Enter your town or village (2–100 characters).',
               district: 'Choose or enter your district (2–100 characters).',
               interests: 'Choose at least one interest.',
+              specificInterests:
+                'Choose up to 10 specific interests from your selected categories.',
               birthDate: 'Choose a complete, valid birthday in the past.',
               connectionPurpose: 'Keep your purpose under 160 characters, without < or >.',
             } as FieldErrors
@@ -212,7 +221,16 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                             ? [...previous, item]
                             : previous.filter((v) => v !== item),
                         );
+                        if (!e.target.checked)
+                          setSpecificInterests((previous) =>
+                            previous.filter(
+                              (id) =>
+                                specificInterestCatalog.find((topic) => topic.id === id)!
+                                  .category !== item,
+                            ),
+                          );
                         clear('interests');
+                        clear('specificInterests');
                       }}
                     />
                     <Icon size={20} aria-hidden="true" />
@@ -226,6 +244,15 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               })}
             </div>
             <FieldError id="interests-error" message={fields.interests} />
+            <SpecificInterestPicker
+              categories={interests}
+              selected={specificInterests}
+              onChange={(value) => {
+                setSpecificInterests(value);
+                clear('specificInterests');
+              }}
+              error={fields.specificInterests}
+            />
           </fieldset>
           <details
             className="connection-options"

@@ -1,15 +1,19 @@
+import { ReportButton } from './Reporting';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Users, MapPin, Check, MessageCircle } from 'lucide-react';
 import type { CommunityGroup } from '@aaspaas/contracts';
+import { GroupChat } from './GroupChat';
 import { changeMembership } from '../lib/groups';
 export function LiveGroupDetail({
   group,
+  active = true,
   csrfToken,
   onClose,
   onSignIn,
   onUpdated,
 }: {
   group: CommunityGroup;
+  active?: boolean;
   csrfToken: string | null;
   onClose: () => void;
   onSignIn: () => void;
@@ -17,6 +21,7 @@ export function LiveGroupDetail({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [unavailable, setUnavailable] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -36,6 +41,19 @@ export function LiveGroupDetail({
       setBusy(false);
     }
   }
+  if (unavailable)
+    return (
+      <section className="live-group">
+        <button className="text-button" onClick={onClose}>
+          <ArrowLeft size={17} />
+          Back to groups
+        </button>
+        <h1>This group is unavailable</h1>
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      </section>
+    );
   return (
     <section className="live-group" aria-labelledby="live-group-title">
       <button className="text-button" onClick={onClose}>
@@ -57,6 +75,11 @@ export function LiveGroupDetail({
         </span>
       </div>
       <p className="live-group-description">{group.description}</p>
+      {group.membership !== 'owner' && (
+        <ReportButton type="group" targetId={group.id} label={group.name}>
+          Report group
+        </ReportButton>
+      )}
       <div className="membership-actions">
         {group.membership ? (
           <>
@@ -85,13 +108,27 @@ export function LiveGroupDetail({
           {error}
         </p>
       )}
-      <div className="coming-next">
-        <MessageCircle size={22} aria-hidden="true" />
-        <div>
-          <h2>Good conversations are coming.</h2>
-          <p>Your membership is saved. Group messaging and shared plans are the next step.</p>
+      {group.membership && csrfToken ? (
+        <GroupChat
+          key={group.id}
+          group={group}
+          csrfToken={csrfToken}
+          active={active}
+          onRevoked={(message, closed) => {
+            setError(message);
+            setUnavailable(Boolean(closed));
+            onUpdated({ ...group, membership: null });
+          }}
+        />
+      ) : (
+        <div className="coming-next">
+          <MessageCircle size={22} aria-hidden="true" />
+          <div>
+            <h2>Talk with your group.</h2>
+            <p>Join this group to read and send messages.</p>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

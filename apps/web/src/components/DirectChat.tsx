@@ -1,6 +1,7 @@
+import { ReportButton } from './Reporting';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
-import type { DirectMessage, Person } from '@aaspaas/contracts';
+import { specificInterestLabel, type DirectMessage, type Person } from '@aaspaas/contracts';
 import { getThread, sendMessage, PeopleError } from '../lib/people';
 export function DirectChat({
   person,
@@ -51,7 +52,8 @@ export function DirectChat({
     let reading = false,
       loaded = false,
       last = 0,
-      currentGeneration = 0;
+      currentGeneration = 0,
+      currentRevision = 0;
     async function read() {
       if (reading || document.hidden) return;
       reading = true;
@@ -61,7 +63,13 @@ export function DirectChat({
           query.set('after', String(last));
           query.set('generation', String(currentGeneration));
         }
-        const data = await getThread(person.connectionId!, query, controller.signal);
+        let data = await getThread(person.connectionId!, query, controller.signal);
+        if (loaded && (data.revision ?? 0) !== currentRevision) {
+          data = await getThread(person.connectionId!, new URLSearchParams(), controller.signal);
+          loaded = false;
+          last = 0;
+        }
+        currentRevision = data.revision ?? 0;
         if (controller.signal.aborted) return;
         setGeneration(data.generation);
         currentGeneration = data.generation;
@@ -174,7 +182,9 @@ export function DirectChat({
           </h1>
           <p>
             {person.locality} · Connected over{' '}
-            {person.sharedInterests.join(', ') || 'shared interests'}
+            {(person.sharedSpecificInterests.length
+              ? person.sharedSpecificInterests.map(specificInterestLabel).join(', ')
+              : person.sharedInterests.join(', ')) || 'shared interests'}
           </p>
         </div>
       </div>
@@ -209,6 +219,14 @@ export function DirectChat({
                   minute: '2-digit',
                 })}
               </time>
+              {!m.mine && m.body !== 'Message removed by moderation.' && (
+                <ReportButton
+                  className="message-report-button"
+                  type="direct_message"
+                  targetId={m.id}
+                  label={`message from ${person.displayName}`}
+                />
+              )}
             </article>
           ))
         )}

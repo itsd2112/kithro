@@ -1,6 +1,6 @@
 import { normalizeProfilePreference } from './profile-preferences.js';
 import { Injectable } from '@nestjs/common';
-import { and, eq, gt, lt } from 'drizzle-orm';
+import { and, eq, gt, lt, isNull } from 'drizzle-orm';
 import { accountProfileSchema, ageInYears, type ProfileInput } from '@aaspaas/contracts';
 import { DatabaseService } from '../database/database.service.js';
 import { accounts, profiles, sessions, oauthTransactions } from '../database/schema.js';
@@ -41,7 +41,7 @@ export class AuthRepository {
         .values({ googleSubject: identity.subject, email: identity.email })
         .onConflictDoUpdate({ target: accounts.googleSubject, set: { email: identity.email } })
         .returning();
-      if (!account) throw new Error('Account creation failed.');
+      if (!account || account.suspendedAt) throw new Error('Account unavailable.');
       await tx
         .insert(profiles)
         .values({ accountId: account.id, displayName: identity.displayName })
@@ -66,13 +66,20 @@ export class AuthRepository {
         locality: profiles.locality,
         district: profiles.district,
         interests: profiles.interests,
+        specificInterests: profiles.specificInterests,
         onboardedAt: profiles.onboardedAt,
         csrfToken: sessions.csrfToken,
       })
       .from(sessions)
       .innerJoin(accounts, eq(accounts.id, sessions.accountId))
       .innerJoin(profiles, eq(profiles.accountId, accounts.id))
-      .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, new Date())))
+      .where(
+        and(
+          eq(sessions.tokenHash, tokenHash),
+          gt(sessions.expiresAt, new Date()),
+          isNull(accounts.suspendedAt),
+        ),
+      )
       .limit(1);
     if (!row) return null;
     const { csrfToken, onboardedAt, ...user } = row;
@@ -95,6 +102,7 @@ export class AuthRepository {
       const [current] = await tx
         .select({
           birthDate: profiles.birthDate,
+          specificInterests: profiles.specificInterests,
           connectionPreference: profiles.connectionPreference,
           discoverable: profiles.discoverable,
           connectionPurpose: profiles.connectionPurpose,

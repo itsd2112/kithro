@@ -1,16 +1,35 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Eye, Palette, ShieldCheck, UserRound } from 'lucide-react';
 import type { AccountProfile } from '@aaspaas/contracts';
+import { moderationAccess } from '../lib/moderation';
+const ModerationPanel = lazy(() =>
+  import('./ModerationPanel').then((m) => ({ default: m.ModerationPanel })),
+);
 import { ThemeSelector } from './ThemeSelector';
 export function AccountSettings({
   user,
+  csrfToken,
   onProfile,
   onBack,
 }: {
   user: AccountProfile;
+  csrfToken: string | null;
   onProfile: () => void;
   onBack: () => void;
 }) {
+  const [canModerate, setCanModerate] = useState(false),
+    [moderationOpen, setModerationOpen] = useState(false);
+  useEffect(() => {
+    const c = new AbortController();
+    void moderationAccess(c.signal)
+      .then((value) => {
+        if (!c.signal.aborted) setCanModerate(value);
+      })
+      .catch(() => {
+        /* API authorization is authoritative; fail closed. */
+      });
+    return () => c.abort();
+  }, [user.id]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -76,6 +95,22 @@ export function AccountSettings({
           Your email and full birthday stay private. You sign in with Google.
         </p>
       </section>
+      {canModerate && csrfToken && (
+        <section className="settings-card">
+          <button
+            className="secondary-button"
+            aria-expanded={moderationOpen}
+            onClick={() => setModerationOpen((v) => !v)}
+          >
+            {moderationOpen ? 'Close moderation' : 'Moderation reports'}
+          </button>
+          {moderationOpen && (
+            <Suspense fallback={<p>Opening moderation…</p>}>
+              <ModerationPanel csrfToken={csrfToken} />
+            </Suspense>
+          )}
+        </section>
+      )}
     </section>
   );
 }

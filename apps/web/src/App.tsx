@@ -1,7 +1,15 @@
+import { ReportProvider } from './components/Reporting';
 import { AppNavigation, type AppSection } from './components/AppNavigation';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Dumbbell, MapPin, Search, Users, Compass } from 'lucide-react';
-import { interestSchema, type Interest, type Person, type PeopleList } from '@aaspaas/contracts';
+import {
+  interestSchema,
+  specificInterestCatalog,
+  type SpecificInterest,
+  type Interest,
+  type Person,
+  type PeopleList,
+} from '@aaspaas/contracts';
 import { useAuth } from './hooks/use-auth';
 import { SignInDialog } from './components/SignInDialog';
 import { ProfileOnboarding } from './components/ProfileOnboarding';
@@ -34,6 +42,7 @@ export function App() {
   );
   const [area, setArea] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [topic, setTopic] = useState<SpecificInterest | 'All'>('All');
   const [interest, setInterest] = useState<Interest | 'All'>('All');
   const [attempt, setAttempt] = useState(0);
   const [people, setPeople] = useState<PeopleList>({ people: [], nextCursor: null });
@@ -67,17 +76,20 @@ export function App() {
   useEffect(() => {
     if (!eligible || view !== 'people') return;
     const controller = new AbortController();
+    setLoading(true);
+    setError('');
     const timer = window.setTimeout(() => {
-      setLoading(true);
-      setError('');
       const task = getPeople(
         new URLSearchParams({
           ...(locality ? { locality, district: user?.district ?? '' } : {}),
           ...(search.trim() ? { q: search.trim() } : {}),
           ...(interest !== 'All' ? { interest } : {}),
+          ...(topic !== 'All' ? { topic } : {}),
         }),
         controller.signal,
-      ).then(setPeople);
+      ).then((value) => {
+        if (!controller.signal.aborted) setPeople(value);
+      });
       task
         .catch((e) => {
           if (!controller.signal.aborted)
@@ -91,7 +103,7 @@ export function App() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [adult, eligible, view, locality, user?.district, user?.id, search, interest, attempt]);
+  }, [adult, eligible, view, locality, user?.district, user?.id, search, interest, topic, attempt]);
   function navigate(next: View) {
     if (next === view && !chat) return;
     if (next === 'groups' || next === 'connections')
@@ -191,6 +203,7 @@ export function App() {
           ...(locality ? { locality, district: user?.district ?? '' } : {}),
           ...(search.trim() ? { q: search.trim() } : {}),
           ...(interest !== 'All' ? { interest } : {}),
+          ...(topic !== 'All' ? { topic } : {}),
         }),
       );
       setPeople((current) =>
@@ -224,7 +237,7 @@ export function App() {
     />
   );
   return (
-    <>
+    <ReportProvider key={user?.id ?? 'guest'} csrfToken={auth.session?.csrfToken ?? null}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -331,6 +344,12 @@ export function App() {
               csrfToken={auth.session.csrfToken}
               onSaved={(session) => {
                 auth.setSession(session);
+                setPeople({ people: [], nextCursor: null });
+                setLoading(true);
+                setTopic('All');
+                setInterest('All');
+                setSearch('');
+                setArea(null);
                 setView('people');
                 setAttempt((v) => v + 1);
                 setNotice('Profile saved.');
@@ -339,7 +358,12 @@ export function App() {
               onBack={() => navigate('people')}
             />
           ) : view === 'settings' && user ? (
-            <AccountSettings user={user} onProfile={profile} onBack={() => navigate('people')} />
+            <AccountSettings
+              csrfToken={auth.session?.csrfToken ?? null}
+              user={user}
+              onProfile={profile}
+              onBack={() => navigate('people')}
+            />
           ) : view === 'groups' ? null : chat && auth.session?.csrfToken ? (
             <DirectChat
               key={chat.connectionId}
@@ -464,7 +488,7 @@ export function App() {
                       <h2 id="people-title" tabIndex={-1}>
                         People with something in common
                       </h2>
-                      <p>Shared interests first. Your preferences work both ways.</p>
+                      <p>Specific matches first. Your preferences work both ways.</p>
                     </div>
                     <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
                       Refresh
@@ -485,6 +509,34 @@ export function App() {
                           {user.locality} · {user.district}
                         </option>
                         <option value="">All areas</option>
+                      </select>
+                    </label>
+                    <label className="specific-filter">
+                      <span>Specific interest</span>
+                      <select
+                        aria-label="Specific interest"
+                        value={topic}
+                        onChange={(event) =>
+                          setTopic(event.target.value as SpecificInterest | 'All')
+                        }
+                      >
+                        <option value="All">All specific interests</option>
+                        {interestSchema.options
+                          .filter((category) => interest === 'All' || category === interest)
+                          .map((category) => (
+                            <optgroup
+                              key={category}
+                              label={category === 'Study' ? 'Study & exams' : category}
+                            >
+                              {specificInterestCatalog
+                                .filter((item) => item.category === category)
+                                .map((item) => (
+                                  <option key={item.id} value={item.id}>
+                                    {item.label}
+                                  </option>
+                                ))}
+                            </optgroup>
+                          ))}
                       </select>
                     </label>
                     <label className="people-search">
@@ -513,18 +565,24 @@ export function App() {
                         key={i}
                         aria-pressed={interest === i}
                         className={interest === i ? 'is-active' : ''}
-                        onClick={() => setInterest(i)}
+                        onClick={() => {
+                          if (i !== interest) {
+                            setInterest(i);
+                            setTopic('All');
+                          }
+                        }}
                       >
                         {i === 'All' ? 'Shared interests' : i === 'Study' ? 'Study & exams' : i}
                       </button>
                     ))}
                   </div>
-                  {(search || interest !== 'All') && (
+                  {(search || interest !== 'All' || topic !== 'All') && (
                     <button
                       className="text-button reset-filters"
                       onClick={() => {
                         setSearch('');
                         setInterest('All');
+                        setTopic('All');
                       }}
                     >
                       Clear search & filters
@@ -538,9 +596,7 @@ export function App() {
                       </button>
                     </div>
                   ) : loading ? (
-                    <p className="group-loading" role="status">
-                      Finding people with shared interests…
-                    </p>
+                    <ListPlaceholder label="Finding people with shared interests…" />
                   ) : people.people.length ? (
                     <>
                       <div className="people-grid">{people.people.map((p) => card(p, true))}</div>
@@ -611,6 +667,6 @@ export function App() {
           onClose={() => setSignIn(false)}
         />
       )}
-    </>
+    </ReportProvider>
   );
 }

@@ -1,5 +1,7 @@
 import {
   groupListSchema,
+  groupMessageSchema,
+  groupThreadSchema,
   groupSchema,
   type CreateGroupInput,
   type CommunityGroup,
@@ -14,6 +16,14 @@ export type GroupFilters = {
   q?: string;
   mine?: boolean;
 };
+export class GroupChatError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
 async function send(path: string, options: RequestInit = {}) {
   const timeout = AbortSignal.timeout(10_000);
   const response = await fetch(apiUrl(path), {
@@ -30,7 +40,7 @@ async function send(path: string, options: RequestInit = {}) {
     } catch {
       /* Keep the generic error for non-JSON responses. */
     }
-    throw new Error(message);
+    throw new GroupChatError(message, response.status);
   }
   return response.json() as Promise<unknown>;
 }
@@ -68,6 +78,26 @@ export async function changeMembership(
     await send(`/groups/${encodeURIComponent(id)}/membership`, {
       method: join ? 'PUT' : 'DELETE',
       headers: { 'X-CSRF-Token': csrfToken },
+    }),
+  );
+}
+
+export async function getGroupThread(id: string, query: URLSearchParams, signal?: AbortSignal) {
+  return groupThreadSchema.parse(
+    await send(`/groups/${encodeURIComponent(id)}/messages?${query}`, { signal }),
+  );
+}
+export async function sendGroupMessage(
+  id: string,
+  body: string,
+  clientMessageId: string,
+  csrfToken: string,
+) {
+  return groupMessageSchema.parse(
+    await send(`/groups/${encodeURIComponent(id)}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+      body: JSON.stringify({ body, clientMessageId }),
     }),
   );
 }

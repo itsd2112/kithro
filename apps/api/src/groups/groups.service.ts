@@ -1,16 +1,22 @@
 import {
   Injectable,
+  ForbiddenException,
   BadRequestException,
   ConflictException,
   NotFoundException,
   HttpException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { and, eq, gt, ilike, or, sql, type SQL } from 'drizzle-orm';
+import { and, eq, gt, lt, asc, desc, ilike, or, sql, isNull, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
-import { groupSchema, type CreateGroupInput } from '@aaspaas/contracts';
+import {
+  groupSchema,
+  groupMessageSchema,
+  sendGroupMessageSchema,
+  type CreateGroupInput,
+} from '@aaspaas/contracts';
 import { DatabaseService } from '../database/database.service.js';
-import { accounts, groups, groupMemberships } from '../database/schema.js';
+import { accounts, profiles, groups, groupMemberships, groupMessages } from '../database/schema.js';
 
 const filtersSchema = z.object({
   locality: z.string().trim().max(100).optional(),
@@ -60,7 +66,7 @@ export class GroupsService {
       const parsed = filtersSchema.safeParse(query);
       if (!parsed.success) throw new BadRequestException('Check your group search filters.');
       const f = parsed.data;
-      const where: SQL[] = [];
+      const where: SQL[] = [isNull(groups.closedAt)];
       if (f.locality) where.push(sql`lower(${groups.locality}) = lower(${f.locality})`);
       if (f.district) where.push(sql`lower(${groups.district}) = lower(${f.district})`);
       if (f.interest) where.push(eq(groups.interest, f.interest));
@@ -112,7 +118,7 @@ export class GroupsService {
       const [row] = await this.database.db
         .select(this.fields(viewerId))
         .from(groups)
-        .where(eq(groups.id, id))
+        .where(and(eq(groups.id, id), isNull(groups.closedAt)))
         .limit(1);
       if (!row) throw new NotFoundException('This group could not be found.');
       return this.serialize(row);
@@ -167,11 +173,11 @@ export class GroupsService {
     return this.safe(async () => {
       await this.database.db.transaction(async (tx) => {
         const [group] = await tx
-          .select({ ownerId: groups.ownerId })
+          .select({ ownerId: groups.ownerId, closedAt: groups.closedAt })
           .from(groups)
           .where(eq(groups.id, id))
-          .for('key share');
-        if (!group) throw new NotFoundException('This group could not be found.');
+          .for('update');
+        if (!group || group.closedAt) throw new NotFoundException('This group could not be found.');
         if (join)
           await tx
             .insert(groupMemberships)
@@ -188,6 +194,122 @@ export class GroupsService {
         }
       });
       return this.get(id, accountId);
+    });
+  }
+  private messageDto(
+    row: typeof groupMessages.$inferSelect & { senderName: string },
+    actorId: string,
+  ) {
+    return groupMessageSchema.parse({
+      ...row,
+      body: row.hiddenAt ? 'Message removed by moderation.' : row.body,
+      mine: row.senderId === actorId,
+      createdAt: row.createdAt.toISOString(),
+    });
+  }
+  async messages(id: string, actorId: string, query: unknown) {
+    return this.safe(async () => {
+      const cursor = z.coerce.number().int().min(1).max(2147483647);
+      const parsed = z
+        .object({
+          before: cursor.optional(),
+          after: z.coerce.number().int().min(0).max(2147483647).optional(),
+        })
+        .safeParse(query);
+      if (!parsed.success || (parsed.data.before !== undefined && parsed.data.after !== undefined))
+        throw new BadRequestException('Check your message cursor.');
+      const f = parsed.data;
+      return this.database.db.transaction(async (tx) => {
+        const [group] = await tx.select().from(groups).where(eq(groups.id, id)).for('share');
+        if (!group || group.closedAt) throw new NotFoundException('This group could not be found.');
+        const [member] = await tx
+          .select()
+          .from(groupMemberships)
+          .where(and(eq(groupMemberships.groupId, id), eq(groupMemberships.accountId, actorId)));
+        if (!member) throw new ForbiddenException('Join this group to read and send messages.');
+        const where = [eq(groupMessages.groupId, id)];
+        if (f.before) where.push(lt(groupMessages.sequence, f.before));
+        if (f.after !== undefined) where.push(gt(groupMessages.sequence, f.after));
+        const rows = await tx
+          .select({ message: groupMessages, senderName: profiles.displayName })
+          .from(groupMessages)
+          .innerJoin(profiles, eq(profiles.accountId, groupMessages.senderId))
+          .where(and(...where))
+          .orderBy(
+            f.after !== undefined ? asc(groupMessages.sequence) : desc(groupMessages.sequence),
+          )
+          .limit(51);
+        const page = rows.slice(0, 50);
+        if (f.after === undefined) page.reverse();
+        return {
+          messages: page.map((r) =>
+            this.messageDto({ ...r.message, senderName: r.senderName }, actorId),
+          ),
+          hasEarlier: f.after === undefined && rows.length > 50,
+          latestSequence: group.latestSequence,
+          revision: group.chatRevision,
+        };
+      });
+    });
+  }
+  async sendMessage(id: string, actorId: string, input: unknown) {
+    return this.safe(async () => {
+      const parsed = sendGroupMessageSchema.safeParse(input);
+      if (!parsed.success) throw new BadRequestException('Write a message of 1–2000 characters.');
+      const body = parsed.data;
+      return this.database.db.transaction(async (tx) => {
+        await tx
+          .select({ id: accounts.id })
+          .from(accounts)
+          .where(eq(accounts.id, actorId))
+          .for('update');
+        const [group] = await tx.select().from(groups).where(eq(groups.id, id)).for('update');
+        if (!group || group.closedAt) throw new NotFoundException('This group could not be found.');
+        const [member] = await tx
+          .select()
+          .from(groupMemberships)
+          .where(and(eq(groupMemberships.groupId, id), eq(groupMemberships.accountId, actorId)));
+        if (!member) throw new ForbiddenException('Join this group to read and send messages.');
+        const [profile] = await tx
+          .select({ senderName: profiles.displayName })
+          .from(profiles)
+          .where(eq(profiles.accountId, actorId));
+        if (!profile) throw new ForbiddenException('Complete your profile first.');
+        const [existing] = await tx
+          .select()
+          .from(groupMessages)
+          .where(
+            and(
+              eq(groupMessages.groupId, id),
+              eq(groupMessages.senderId, actorId),
+              eq(groupMessages.clientMessageId, body.clientMessageId),
+            ),
+          );
+        if (existing) {
+          if (existing.body !== body.body)
+            throw new ConflictException('This message was already sent with different text.');
+          return this.messageDto({ ...existing, ...profile }, actorId);
+        }
+        const [recent] = await tx
+          .select({ count: sql<number>`count(*)::int` })
+          .from(groupMessages)
+          .where(
+            and(
+              eq(groupMessages.senderId, actorId),
+              gt(groupMessages.createdAt, new Date(Date.now() - 60_000)),
+            ),
+          );
+        if ((recent?.count ?? 0) >= 60)
+          throw new HttpException('Please wait a moment before sending more messages.', 429);
+        const sequence = group.latestSequence + 1;
+        await tx.update(groups).set({ latestSequence: sequence }).where(eq(groups.id, id));
+        const [saved] = await tx
+          .insert(groupMessages)
+          .values({ ...body, groupId: id, senderId: actorId, sequence })
+          .returning();
+        if (!saved) throw new Error('Message insert failed');
+        return this.messageDto({ ...saved, ...profile }, actorId);
+      });
     });
   }
 }

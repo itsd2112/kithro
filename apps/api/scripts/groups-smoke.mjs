@@ -6,7 +6,12 @@ import { config } from 'dotenv';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { eq, inArray } from 'drizzle-orm';
-import { groupSchema, groupListSchema } from '@aaspaas/contracts';
+import {
+  groupSchema,
+  groupListSchema,
+  groupThreadSchema,
+  groupMessageSchema,
+} from '@aaspaas/contracts';
 import { AppModule } from '../dist/app.module.js';
 import { configureApp } from '../dist/bootstrap.js';
 import { AuthRepository } from '../dist/auth/auth.repository.js';
@@ -123,6 +128,92 @@ try {
     ),
   );
   assert(joins.every((r) => r.body.members === 2 && r.body.membership === 'member'));
+
+  const outsider = await account();
+  const threadPath = `/api/groups/${group.id}/messages`;
+  const readChat = (user, query = {}) =>
+    http().get(threadPath).set('Cookie', user.cookie).query(query);
+  const sendChat = (user, body, clientMessageId = randomUUID()) =>
+    write('post', threadPath, user).send({ body, clientMessageId });
+  await http().get(threadPath).expect(401);
+  await readChat(outsider).expect(403);
+  await readChat(incomplete).expect(403);
+  await sendChat(outsider, 'Not a member').expect(403);
+  await http()
+    .post(threadPath)
+    .set('Origin', origin)
+    .set('Cookie', member.cookie)
+    .send({ body: 'Missing CSRF', clientMessageId: randomUUID() })
+    .expect(403);
+  await http()
+    .post(threadPath)
+    .set('Origin', 'https://evil.example')
+    .set('Cookie', member.cookie)
+    .set('X-CSRF-Token', member.csrf)
+    .send({ body: 'Wrong origin', clientMessageId: randomUUID() })
+    .expect(403);
+  assert.deepEqual(groupThreadSchema.parse((await readChat(member).expect(200)).body), {
+    messages: [],
+    hasEarlier: false,
+    latestSequence: 0,
+    revision: 0,
+  });
+  await readChat(member, { after: 0 }).expect(200);
+  await readChat(member, { before: 1, after: 0 }).expect(400);
+  await readChat(member, { after: -1 }).expect(400);
+  await readChat(member, { before: 'invalid' }).expect(400);
+  for (const body of ['', '  ', 'x'.repeat(2001), 'bad\u0000text'])
+    await sendChat(member, body).expect(400);
+  const messageId = randomUUID();
+  const text = 'नमस्ते दोस्तों!\n<script>alert("plain text")</script>';
+  const attempts = await Promise.all(
+    Array.from({ length: 5 }, () => sendChat(member, text, messageId).expect(201)),
+  );
+  assert.equal(new Set(attempts.map((r) => r.body.id)).size, 1);
+  const firstMessage = groupMessageSchema.parse(attempts[0].body);
+  assert.equal(firstMessage.body, text);
+  assert.equal(firstMessage.sequence, 1);
+  assert.equal(firstMessage.mine, true);
+  assert.equal(firstMessage.senderName, 'Smoke Member');
+  await sendChat(member, 'Changed retry', messageId).expect(409);
+  const asOwner = await readChat(owner).expect(200);
+  assert.equal(asOwner.body.messages[0].mine, false);
+  assert.equal(asOwner.headers['cache-control'], 'no-store');
+  for (const field of ['email', 'birthDate', 'gender', 'clientMessageId', 'groupId'])
+    assert.equal(asOwner.body.messages[0][field], undefined);
+  // Concurrent distinct messages receive a unique, monotonically ordered sequence.
+  await Promise.all(
+    Array.from({ length: 8 }, (_, i) => sendChat(owner, 'Concurrent ' + i).expect(201)),
+  );
+  for (let i = 0; i < 52; i++) await sendChat(owner, 'History ' + i).expect(201);
+  await sendChat(owner, 'Over minute quota').expect(429);
+  const latest = groupThreadSchema.parse((await readChat(member).expect(200)).body);
+  assert.equal(latest.messages.length, 50);
+  assert.equal(latest.hasEarlier, true);
+  assert.equal(latest.latestSequence, 61);
+  const older = groupThreadSchema.parse(
+    (await readChat(member, { before: latest.messages[0].sequence }).expect(200)).body,
+  );
+  assert.equal(older.messages.length, 11);
+  assert.equal(older.hasEarlier, false);
+  const allMessages = [...older.messages, ...latest.messages];
+  assert.deepEqual(
+    allMessages.map((m) => m.sequence),
+    Array.from({ length: 61 }, (_, i) => i + 1),
+  );
+  const catchup1 = groupThreadSchema.parse((await readChat(member, { after: 0 }).expect(200)).body);
+  const catchup2 = groupThreadSchema.parse(
+    (await readChat(member, { after: catchup1.messages.at(-1).sequence }).expect(200)).body,
+  );
+  assert.equal(catchup1.messages.length, 50);
+  assert.equal(catchup2.messages.length, 11);
+  assert.equal((await readChat(member, { after: 61 }).expect(200)).body.messages.length, 0);
+  const otherGroupPath = `/api/groups/${concurrent[0].body.id}/messages`;
+  await http().get(otherGroupPath).set('Cookie', member.cookie).expect(403);
+  assert.equal(
+    (await http().get(otherGroupPath).set('Cookie', owner.cookie).expect(200)).body.messages.length,
+    0,
+  );
   const mine = await http().get('/api/groups/mine').set('Cookie', member.cookie).expect(200);
   assert.equal(mine.body.groups.length, 1);
   assert.equal(mine.body.groups[0].id, group.id);
@@ -136,6 +227,20 @@ try {
       .length,
     0,
   );
+
+  await readChat(member).expect(403);
+  await sendChat(member, 'After leaving').expect(403);
+  await sendChat(member, text, messageId).expect(403);
+  await write('put', `/api/groups/${group.id}/membership`, member).expect(200);
+  assert.equal((await readChat(member).expect(200)).body.messages.length, 50);
+  // Leave and send serialize on the group row; after leave completes, access is denied.
+  const race = await Promise.all([
+    sendChat(member, 'Race with leaving'),
+    write('delete', `/api/groups/${group.id}/membership`, member).expect(200),
+  ]);
+  assert([201, 403].includes(race[0].status));
+  await readChat(member).expect(403);
+  await sendChat(member, 'Still left').expect(403);
   await write('put', `/api/groups/${randomUUID()}/membership`, member).expect(404);
   await http().get('/api/groups/not-a-uuid').expect(400);
   const literal = await http().get('/api/groups').query({ locality, q: '%' }).expect(200);
@@ -190,7 +295,7 @@ try {
     .expect(429);
   await write('post', '/api/groups', owner).send(input).expect(201);
   console.log(
-    'Groups HTTP/PostgreSQL smoke passed: auth/profile/CSRF guards, atomic creator membership, idempotent and concurrent creation/join, privacy, owner leave protection, My groups, filters, literal wildcard search, cursor pagination and daily quota. Fixtures removed afterward.',
+    'Groups HTTP/PostgreSQL smoke passed: auth/profile/CSRF guards, atomic creator membership, idempotent and concurrent creation/join, privacy, owner leave protection, My groups, filters, literal wildcard search, cursor pagination, daily quota, member-only group chat, Origin/CSRF, idempotency, ordered history/catch-up, message quota and leave revocation. Fixtures removed afterward.',
   );
 } finally {
   try {

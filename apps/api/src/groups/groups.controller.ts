@@ -84,4 +84,24 @@ export class GroupsController {
     const user = await this.access.require(req, true);
     return this.groups.membership(id, user.id, false);
   }
+  @Get(':id/messages') async messages(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Query() query: unknown,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.noStore(res);
+    const user = await this.access.require(req);
+    return this.groups.messages(id, user.id, query);
+  }
+  @Post(':id/messages') async sendMessage(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() body: unknown,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.noStore(res);
+    const user = await this.access.require(req, true);
+    return this.groups.sendMessage(id, user.id, body);
+  }
 }

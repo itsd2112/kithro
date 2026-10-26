@@ -1,0 +1,2 @@
+ALTER TABLE "profiles" ADD COLUMN "specific_interests" text[] DEFAULT '{}' NOT NULL;--> statement-breakpoint
+CREATE INDEX "profiles_specific_interests_idx" ON "profiles" USING gin ("specific_interests");

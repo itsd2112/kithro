@@ -1,6 +1,6 @@
 # Google login and profile onboarding
 
-Google authorization-code login, PostgreSQL sessions, profile onboarding and logout are implemented. There is no signup age gate. Adults (18+) can now explicitly opt in to people discovery and accepted private connections; see [people-and-chat.md](people-and-chat.md). Groups remain available with a completed profile; see [groups.md](groups.md). Birthdays are self-declared, not age verified. Group messaging and Plans are future work.
+Google authorization-code login, PostgreSQL sessions, profile onboarding and logout are implemented. There is no signup age gate. Adults (18+) can now explicitly opt in to people discovery and accepted private connections; see [people-and-chat.md](people-and-chat.md). Groups remain available with a completed profile; see [groups.md](groups.md). Birthdays are self-declared, not age verified. Member-only group text chat is available; Plans are future work.
 
 ## Configure local Google login
 
@@ -24,7 +24,7 @@ Google authorization-code login, PostgreSQL sessions, profile onboarding and log
    ```
 
 5. Apply migrations with `npm run db:migrate`, then restart `npm run dev`. Open **http://localhost:5173/**.
-6. Choose Sign in → Continue with Google, complete Google's login and return to Aaspaas. Enter a name, town/village, district and one or more interests. Date of birth and gender are optional and can be removed later. Custom village names and Hindi text are accepted.
+6. Choose Sign in → Continue with Google, complete Google's login and return to Aaspaas. Enter a name, town/village, district and one or more interests. Specific interests are optional within the selected categories, with up to ten choices. See [specific interests](specific-interests.md). Date of birth and gender are optional and can be removed later. Custom village names and Hindi text are accepted.
 7. Refresh to confirm the profile/locality persists. Open My profile to edit or sign out.
 
 Use `localhost` consistently. Starting sign-in at `127.0.0.1` redirects to the configured callback origin before creating the browser-bound login transaction. A mismatched callback URL in Google Cloud will prevent sign-in. Redirects after login always go to configured `WEB_ORIGIN`; user-supplied return URLs are not accepted.

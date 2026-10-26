@@ -19,6 +19,46 @@ export type ReadinessResponse = z.infer<typeof readinessResponseSchema>;
 export const interestSchema = z.enum(['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies']);
 export type Interest = z.infer<typeof interestSchema>;
 
+// Stable IDs are stored; labels can evolve without rewriting saved profiles.
+export const specificInterestCatalog = [
+  { id: 'ssc', label: 'SSC preparation', category: 'Study' },
+  { id: 'banking', label: 'Banking exams', category: 'Study' },
+  { id: 'upsc', label: 'UPSC preparation', category: 'Study' },
+  { id: 'school-college', label: 'School & college', category: 'Study' },
+  { id: 'gym', label: 'Gym', category: 'Fitness' },
+  { id: 'running', label: 'Running', category: 'Fitness' },
+  { id: 'walking', label: 'Walking', category: 'Fitness' },
+  { id: 'yoga', label: 'Yoga', category: 'Fitness' },
+  { id: 'cricket', label: 'Cricket', category: 'Sports' },
+  { id: 'badminton', label: 'Badminton', category: 'Sports' },
+  { id: 'football', label: 'Football', category: 'Sports' },
+  { id: 'spoken-english', label: 'Spoken English', category: 'Learning' },
+  { id: 'coding', label: 'Coding', category: 'Learning' },
+  { id: 'music', label: 'Music', category: 'Learning' },
+  { id: 'reading', label: 'Reading', category: 'Hobbies' },
+  { id: 'art', label: 'Art & drawing', category: 'Hobbies' },
+  { id: 'gardening', label: 'Gardening', category: 'Hobbies' },
+  { id: 'photography', label: 'Photography', category: 'Hobbies' },
+] as const satisfies readonly { id: string; label: string; category: Interest }[];
+export type SpecificInterest = (typeof specificInterestCatalog)[number]['id'];
+export const specificInterestSchema = z.enum(specificInterestCatalog.map((item) => item.id));
+export const maxSpecificInterests = 10;
+const specificInterestsSchema = z.array(specificInterestSchema).check(
+  z.maxLength(maxSpecificInterests),
+  z.refine((items) => new Set(items).size === items.length),
+);
+export function specificInterestLabel(id: SpecificInterest): string {
+  return specificInterestCatalog.find((item) => item.id === id)!.label;
+}
+export function specificInterestsForCategories(
+  selected: readonly string[],
+  categories: readonly Interest[],
+): SpecificInterest[] {
+  return specificInterestCatalog
+    .filter((item) => selected.includes(item.id) && categories.includes(item.category))
+    .map((item) => item.id);
+}
+
 export const genderSchema = z.enum(['female', 'male', 'non_binary', 'prefer_not_to_say']);
 export type Gender = z.infer<typeof genderSchema>;
 export const connectionPreferenceSchema = z.enum(['any', 'female', 'male', 'non_binary']);
@@ -59,29 +99,43 @@ export const birthDateSchema = z.iso
     ),
   );
 
-export const profileInputSchema = z.object({
-  birthDate: z.optional(z.nullable(birthDateSchema)),
-  gender: z.optional(z.nullable(genderSchema)),
-  connectionPreference: z.optional(z.nullable(connectionPreferenceSchema)),
-  discoverable: z.optional(z.boolean()),
-  connectionPurpose: z.optional(
-    z.string().check(z.trim(), z.maxLength(160), z.regex(/^[^\p{Cc}<>]*$/u)),
-  ),
-  displayName: z
-    .string()
-    .check(z.trim(), z.minLength(2), z.maxLength(80), z.regex(/^[^\p{Cc}<>]+$/u)),
-  locality: z
-    .string()
-    .check(z.trim(), z.minLength(2), z.maxLength(100), z.regex(/^[^\p{Cc}<>]+$/u)),
-  district: z
-    .string()
-    .check(z.trim(), z.minLength(2), z.maxLength(100), z.regex(/^[^\p{Cc}<>]+$/u)),
-  interests: z.array(interestSchema).check(
-    z.minLength(1),
-    z.maxLength(5),
-    z.refine((items) => new Set(items).size === items.length),
-  ),
-});
+export const profileInputSchema = z
+  .object({
+    specificInterests: z.optional(specificInterestsSchema),
+    birthDate: z.optional(z.nullable(birthDateSchema)),
+    gender: z.optional(z.nullable(genderSchema)),
+    connectionPreference: z.optional(z.nullable(connectionPreferenceSchema)),
+    discoverable: z.optional(z.boolean()),
+    connectionPurpose: z.optional(
+      z.string().check(z.trim(), z.maxLength(160), z.regex(/^[^\p{Cc}<>]*$/u)),
+    ),
+    displayName: z
+      .string()
+      .check(z.trim(), z.minLength(2), z.maxLength(80), z.regex(/^[^\p{Cc}<>]+$/u)),
+    locality: z
+      .string()
+      .check(z.trim(), z.minLength(2), z.maxLength(100), z.regex(/^[^\p{Cc}<>]+$/u)),
+    district: z
+      .string()
+      .check(z.trim(), z.minLength(2), z.maxLength(100), z.regex(/^[^\p{Cc}<>]+$/u)),
+    interests: z.array(interestSchema).check(
+      z.minLength(1),
+      z.maxLength(5),
+      z.refine((items) => new Set(items).size === items.length),
+    ),
+  })
+  .check(
+    z.refine(
+      (input) =>
+        input.specificInterests === undefined ||
+        specificInterestsForCategories(input.specificInterests, input.interests).length ===
+          input.specificInterests.length,
+      {
+        path: ['specificInterests'],
+        message: 'Choose specific interests from your selected categories.',
+      },
+    ),
+  );
 export type ProfileInput = z.infer<typeof profileInputSchema>;
 
 export const accountProfileSchema = z.object({
@@ -91,6 +145,7 @@ export const accountProfileSchema = z.object({
   locality: z.nullable(z.string()),
   district: z.nullable(z.string()),
   interests: z.array(interestSchema),
+  specificInterests: specificInterestsSchema,
   onboarded: z.boolean(),
   birthDate: z.nullable(z.iso.date()),
   age: z.nullable(z.number().check(z.int(), z.minimum(0), z.maximum(130))),
@@ -151,6 +206,8 @@ export const personSchema = z.object({
   gender: z.nullable(genderSchema),
   interests: z.array(interestSchema),
   sharedInterests: z.array(interestSchema),
+  specificInterests: specificInterestsSchema,
+  sharedSpecificInterests: specificInterestsSchema,
   purpose: z.string(),
   connectionId: z.nullable(z.uuid()),
   status: z.enum(['none', 'incoming', 'outgoing', 'accepted', 'cooldown']),
@@ -202,9 +259,80 @@ export const directMessageSchema = z.object({
 });
 export type DirectMessage = z.infer<typeof directMessageSchema>;
 export const threadSchema = z.object({
+  revision: z.optional(z.number()),
   generation: z.number(),
   messages: z.array(directMessageSchema),
   hasEarlier: z.boolean(),
   latestSequence: z.number(),
 });
 export type DirectThread = z.infer<typeof threadSchema>;
+
+export const sendGroupMessageSchema = z.object({
+  clientMessageId: z.uuid(),
+  body: sendMessageSchema.shape.body,
+});
+export const groupMessageSchema = z.object({
+  ...directMessageSchema.shape,
+  senderId: z.uuid(),
+  senderName: z.string(),
+});
+export type GroupMessage = z.infer<typeof groupMessageSchema>;
+export const groupThreadSchema = z.object({
+  revision: z.optional(z.number()),
+  messages: z.array(groupMessageSchema),
+  hasEarlier: z.boolean(),
+  latestSequence: z.number(),
+});
+
+export const reportTypes = ['person', 'group', 'direct_message', 'group_message'] as const;
+export const reportReasons = [
+  'spam',
+  'harassment',
+  'inappropriate',
+  'fake_profile',
+  'unsafe',
+  'other',
+] as const;
+export const reportInputSchema = z.object({
+  requestId: z.uuid(),
+  type: z.enum(reportTypes),
+  targetId: z.uuid(),
+  reason: z.enum(reportReasons),
+  details: z.string().check(
+    z.trim(),
+    z.maxLength(1000),
+    z.refine((v) => !/[\p{Cc}]/u.test(v.replace(/[\r\n\t]/g, ''))),
+  ),
+});
+export type ReportInput = z.infer<typeof reportInputSchema>;
+export const moderationActions = [
+  'dismiss',
+  'hide_message',
+  'restore_message',
+  'close_group',
+  'reopen_group',
+  'suspend_account',
+  'restore_account',
+] as const;
+export const reviewInputSchema = z.object({
+  action: z.enum(moderationActions),
+  note: z.string().check(z.trim(), z.minLength(5), z.maxLength(1000)),
+});
+export type ModerationAction = (typeof moderationActions)[number];
+export const moderationReportSchema = z.object({
+  id: z.uuid(),
+  type: z.enum(reportTypes),
+  targetId: z.uuid(),
+  reason: z.enum(reportReasons),
+  details: z.string(),
+  status: z.enum(['open', 'resolved', 'dismissed']),
+  createdAt: z.iso.datetime(),
+  evidence: z.object({ label: z.string(), body: z.optional(z.string()) }),
+  actions: z.array(z.enum(moderationActions)),
+  history: z.array(z.object({ action: z.string(), note: z.string(), createdAt: z.iso.datetime() })),
+});
+export type ModerationReport = z.infer<typeof moderationReportSchema>;
+export const moderationPageSchema = z.object({
+  reports: z.array(moderationReportSchema),
+  nextCursor: z.nullable(z.string()),
+});

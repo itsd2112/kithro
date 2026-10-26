@@ -39,27 +39,31 @@ system-design/         Architecture document and editable diagrams
 
 The database includes a locality hierarchy, Google accounts, profiles, browser-bound OAuth transactions and server-side sessions. Google login, profile onboarding/editing and logout are implemented, including optional private birthday/gender details and server-calculated age. Configure your Google web OAuth client using [the setup guide](docs/google-login-setup.md). Credentials are intentionally absent from Git.
 
-The home screen is people-first: adults (18+) explicitly opt in to shared-interest discovery, send connection requests, and chat privately after acceptance. DOB and email stay private; optional preferences work both ways. Blocking/removing revokes chat access. See [the people and chat guide](docs/people-and-chat.md). Signup and groups remain available without this adult-only discovery feature.
+The home screen is people-first: adults (18+) explicitly opt in to shared-interest discovery, send connection requests, and chat privately after acceptance. DOB and email stay private; optional preferences work both ways. Blocking/removing revokes chat access. See [the people and chat guide](docs/people-and-chat.md). Signup and groups remain available without this adult-only discovery feature. Profiles can optionally choose up to ten specific interests, such as SSC preparation, gym or coding. Discovery prioritizes shared specific choices and supports topic filters; [implementation guide](docs/specific-interests.md).
 
-Explore and My groups use real PostgreSQL groups and memberships. Signed-in users with completed profiles can create, join and leave groups. See [the groups guide](docs/groups.md) for permissions and verification. Illustrative communities are available behind a clearly labelled toggle; group messaging, Socket.IO, Plans and moderation remain upcoming milestones. Direct chat currently uses HTTP polling. Connections has Chats, My connections and Requests, compact rows, server-side search and 25-record cursor pagination without the old 200-contact cutoff.
+Explore and My groups use real PostgreSQL groups and memberships. Signed-in users with completed profiles can create, join and leave groups. See [the groups guide](docs/groups.md) for permissions and verification. Illustrative communities are available behind a clearly labelled toggle; group text chat is available to joined members. Socket.IO, Plans remain an upcoming milestone. Group and direct chats currently use HTTP polling. Connections has Chats, My connections and Requests, compact rows, server-side search and 25-record cursor pagination without the old 200-contact cutoff.
+
+Reporting for people, groups and individual messages is available, with a moderator-only review queue, audit notes and reversible message/group/account actions. See [moderation setup](docs/moderation.md) and the [first-release checklist](docs/first-release-checklist.md). Moderator access must be explicitly granted through the operator CLI.
 
 ## Useful commands
 
-| Command                | Purpose                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `npm run dev`          | Build/watch shared contracts and run both apps                                       |
-| `npm run dev:api`      | Run only the API with Nest watch mode                                                |
-| `npm run dev:web`      | Run only the frontend                                                                |
-| `npm run build`        | Compile contracts/API and build frontend assets                                      |
-| `npm run check`        | Build, lint, run unit/API tests and check formatting                                 |
-| `npm run people:smoke` | Verify opt-in discovery, request permissions, private chat, blocking and persistence |
-| `npm run groups:smoke` | Verify real HTTP group APIs and PostgreSQL membership invariants                     |
-| `npm run auth:smoke`   | Exercise real PostgreSQL auth/session transactions with a stubbed Google provider    |
-| `npm run smoke`        | Verify built API against the running local database and restricted role              |
-| `npm run db:generate`  | Generate a SQL migration after editing the Drizzle schema                            |
-| `npm run db:migrate`   | Apply checked-in migrations with the admin connection                                |
-| `npm run db:stop`      | Stop PostgreSQL while retaining its volume                                           |
-| `npm run db:down`      | Remove the PostgreSQL container/network while retaining its volume                   |
+| Command                         | Purpose                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run dev`                   | Build/watch shared contracts and run both apps                                       |
+| `npm run dev:api`               | Run only the API with Nest watch mode                                                |
+| `npm run dev:web`               | Run only the frontend                                                                |
+| `npm run build`                 | Compile contracts/API and build frontend assets                                      |
+| `npm run check`                 | Build, lint, run unit/API tests and check formatting                                 |
+| `npm run moderation:smoke`      | Verify reports, moderator permissions, actions, reversals and privacy                |
+| `npm run admin:grant -- <uuid>` | Grant moderator access to an existing account (operator only)                        |
+| `npm run people:smoke`          | Verify opt-in discovery, request permissions, private chat, blocking and persistence |
+| `npm run groups:smoke`          | Verify real HTTP group APIs and PostgreSQL membership invariants                     |
+| `npm run auth:smoke`            | Exercise real PostgreSQL auth/session transactions with a stubbed Google provider    |
+| `npm run smoke`                 | Verify built API against the running local database and restricted role              |
+| `npm run db:generate`           | Generate a SQL migration after editing the Drizzle schema                            |
+| `npm run db:migrate`            | Apply checked-in migrations with the admin connection                                |
+| `npm run db:stop`               | Stop PostgreSQL while retaining its volume                                           |
+| `npm run db:down`               | Remove the PostgreSQL container/network while retaining its volume                   |
 
 The Vite development proxy forwards `/api` to NestJS, avoiding separate browser origins for local API calls. A production frontend should set `VITE_API_BASE_URL` to its public API base and `WEB_ORIGIN` on the API to the exact frontend origin. Only `VITE_` variables enter the browser bundle; never put database or OAuth secrets in them.
 
@@ -75,6 +79,15 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 
 ## App design images
 
+- [Report dialog](design/screens/aaspaas-report-dialog.png)
+- [Moderation queue](design/screens/aaspaas-moderation-desktop.png)
+- [Moderation dark mode](design/screens/aaspaas-moderation-dark.png)
+
+- [Specific interests profile](design/screens/aaspaas-specific-interests-profile.png)
+- [Specific interests discovery](design/screens/aaspaas-specific-interests-discovery.png)
+- [Specific interests mobile](design/screens/aaspaas-specific-interests-mobile.png)
+- [Specific interests dark mode](design/screens/aaspaas-specific-interests-dark.png)
+
 - [Current desktop](design/screens/aaspaas-desktop.png)
 - [Current mobile](design/screens/aaspaas-mobile.png)
 - [Current dark mode](design/screens/aaspaas-dark.png)
@@ -84,6 +97,9 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - [Paginated connections dark mode](design/screens/aaspaas-connections-dark.png)
 - [Connections with temporary QA profiles](design/screens/aaspaas-connections-example.png)
 - [Private chat with temporary QA profiles](design/screens/aaspaas-private-chat-example.png)
+- [Live group chat](design/screens/aaspaas-group-chat-live.png)
+- [Group chat mobile](design/screens/aaspaas-group-chat-mobile.png)
+- [Group chat dark mode](design/screens/aaspaas-group-chat-dark.png)
 - [Create group example](design/screens/aaspaas-create-group-example.png)
 - [Real group detail with temporary QA data](design/screens/aaspaas-live-group-example.png)
 - [Sign-in state](design/screens/aaspaas-sign-in.png)

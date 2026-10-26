@@ -150,6 +150,8 @@ export function GroupsWorkspace({
       <div className="group-workspace-content">
         {selectedLive ? (
           <LiveGroupDetail
+            key={selectedLive.id}
+            active={active}
             group={selectedLive}
             csrfToken={csrfToken}
             onSignIn={onSignIn}

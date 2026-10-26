@@ -58,6 +58,7 @@ class MemoryRepository {
         locality: null,
         district: null,
         interests: [],
+        specificInterests: [],
         onboarded: false,
         birthDate: null,
         age: null,
@@ -428,6 +429,67 @@ describe('Google login and account HTTP security', () => {
     await update({ discoverable: true }).expect(200);
     assert.equal((await update({ birthDate: null }).expect(200)).body.user.discoverable, false);
     await update({ connectionPurpose: '<script>' }).expect(400);
+  });
+  it('saves optional specific interests, validates their categories and clears orphaned selections', async () => {
+    const m = await member();
+    const update = (extra: object) =>
+      http()
+        .put('/api/auth/profile')
+        .set('Origin', origin)
+        .set('Cookie', m.cookie)
+        .set('X-CSRF-Token', m.csrf)
+        .send({ ...input, ...extra });
+    assert.deepEqual((await update({}).expect(200)).body.user.specificInterests, []);
+    const saved = await update({
+      interests: ['Study', 'Learning'],
+      specificInterests: ['ssc', 'coding'],
+    }).expect(200);
+    assert.deepEqual(saved.body.user.specificInterests, ['ssc', 'coding']);
+    await update({ specificInterests: ['ssc', 'ssc'] }).expect(400);
+    await update({ specificInterests: ['unknown'] }).expect(400);
+    await update({ specificInterests: ['gym'] }).expect(400);
+    const pruned = await update({ interests: ['Learning'] }).expect(200);
+    assert.deepEqual(pruned.body.user.specificInterests, ['coding']);
+    assert.deepEqual(
+      (await update({ interests: ['Learning'], specificInterests: [] }).expect(200)).body.user
+        .specificInterests,
+      [],
+    );
+    // A birthday is still optional when choosing topics; this is not an age gate.
+    assert.equal(pruned.body.user.birthDate, null);
+  });
+  it('limits specific interests to ten unique known choices', async () => {
+    const m = await member();
+    const update = (specificInterests: string[]) =>
+      http()
+        .put('/api/auth/profile')
+        .set('Origin', origin)
+        .set('Cookie', m.cookie)
+        .set('X-CSRF-Token', m.csrf)
+        .send({
+          ...input,
+          interests: ['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies'],
+          specificInterests,
+        });
+    const ten = [
+      'ssc',
+      'banking',
+      'upsc',
+      'school-college',
+      'gym',
+      'running',
+      'walking',
+      'yoga',
+      'cricket',
+      'badminton',
+    ];
+    await update(ten).expect(200);
+    await update([...ten, 'football']).expect(400);
+    assert.equal(
+      (await http().get('/api/auth/session').set('Cookie', m.cookie).expect(200)).body.user
+        .specificInterests.length,
+      10,
+    );
   });
   it('rejects empty, duplicated or unknown interests and unsafe/oversized labels', async () => {
     const m = await member();

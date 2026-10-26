@@ -50,6 +50,27 @@
       "when": 1792938241637,
       "tag": "0006_connection_activity_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792949440361,
+      "tag": "0007_profile_specific_interests",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792950829189,
+      "tag": "0008_group_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792954953388,
+      "tag": "0009_reports_and_moderation",
+      "breakpoints": true
     }
   ]
 }

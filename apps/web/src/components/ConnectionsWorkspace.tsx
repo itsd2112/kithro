@@ -1,6 +1,12 @@
+import { ReportButton } from './Reporting';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, MessageCircle, Search, Users, UserPlus, X } from 'lucide-react';
-import { interestSchema, type ConnectionEntry, type Person } from '@aaspaas/contracts';
+import {
+  interestSchema,
+  specificInterestLabel,
+  type ConnectionEntry,
+  type Person,
+} from '@aaspaas/contracts';
 import { ListPlaceholder } from './ListPlaceholder';
 import { useConnections, type ConnectionFilters } from '../hooks/use-connections';
 import { getBlocked } from '../lib/people';
@@ -114,7 +120,11 @@ export function ConnectionsWorkspace({
           <h3>{p.displayName}</h3>
           <p className="connection-row-location">
             {p.locality} ·{' '}
-            {p.sharedInterests.length ? p.sharedInterests.join(', ') : p.interests.join(', ')}
+            {p.sharedSpecificInterests.length
+              ? p.sharedSpecificInterests.map(specificInterestLabel).join(', ')
+              : p.sharedInterests.length
+                ? p.sharedInterests.join(', ')
+                : p.interests.join(', ')}
           </p>
           <p className="connection-preview">
             {p.lastMessage ? (
@@ -178,6 +188,9 @@ export function ConnectionsWorkspace({
                     Remove connection
                   </button>
                 )}
+                <ReportButton type="person" targetId={p.id} label={p.displayName}>
+                  Report person
+                </ReportButton>
                 <button disabled={busy} onClick={() => void onAction('block', p)}>
                   Block person
                 </button>

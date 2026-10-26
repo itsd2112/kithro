@@ -510,8 +510,138 @@ try {
     .where(eq(connections.id, historyPair.id));
   assert.equal((await fetchPage({ q: 'Page peer 000' })).items[0].lastMessage, null);
   assert.equal((await fetchPage({ section: 'chats' })).items.length, 1);
+  // Specific interests rank exact matches first but preserve broad-category fallback.
+  const topicTown = 'Topic town ' + randomUUID();
+  const topicProfile = {
+    locality: topicTown,
+    connectionPurpose: 'Find a partner for evening practice.',
+  };
+  const topicOwner = await account({
+    ...topicProfile,
+    displayName: 'Topic Viewer',
+    interests: ['Study', 'Learning'],
+    specificInterests: ['ssc', 'coding'],
+  });
+  const both = await account({
+    ...topicProfile,
+    displayName: 'Two matches',
+    interests: ['Study', 'Learning'],
+    specificInterests: ['ssc', 'coding'],
+  });
+  const exact = [];
+  for (let i = 0; i < 21; i++)
+    exact.push(
+      await account({ ...topicProfile, displayName: `Exact ${i}`, specificInterests: ['ssc'] }),
+    );
+  const coder = await account({
+    ...topicProfile,
+    displayName: 'Skill partner',
+    interests: ['Learning'],
+    specificInterests: ['coding'],
+  });
+  const different = await account({
+    ...topicProfile,
+    displayName: 'Other goal',
+    specificInterests: ['upsc'],
+  });
+  const broad = await account({ ...topicProfile, displayName: 'Broad partner' });
+  const english = await account({
+    ...topicProfile,
+    displayName: 'English partner',
+    interests: ['Learning'],
+    specificInterests: ['spoken-english'],
+  });
+  const hiddenTopic = await account({
+    ...topicProfile,
+    displayName: 'Hidden',
+    specificInterests: ['ssc'],
+    discoverable: false,
+  });
+  const youngTopic = await account({
+    ...topicProfile,
+    displayName: 'Younger',
+    specificInterests: ['ssc'],
+    birthDate: '2015-01-01',
+    discoverable: false,
+    connectionPreference: null,
+  });
+  const restrictedTopic = await account({
+    ...topicProfile,
+    displayName: 'Preferences',
+    specificInterests: ['ssc'],
+    gender: 'female',
+    connectionPreference: 'female',
+  });
+  const blockedTopic = await account({
+    ...topicProfile,
+    displayName: 'Blocked',
+    specificInterests: ['ssc'],
+  });
+  await write('put', `/api/people/${blockedTopic.id}/block`, topicOwner).expect(200);
+  const topicPage = (query = {}) => roster(topicOwner, { locality: topicTown, ...query });
+  const ranked = await topicPage();
+  assert.equal(ranked.people[0].id, both.id);
+  assert.deepEqual(ranked.people[0].sharedSpecificInterests, ['ssc', 'coding']);
+  assert(ranked.nextCursor);
+  const rankedNext = await topicPage({ cursor: ranked.nextCursor }),
+    allRanked = [...ranked.people, ...rankedNext.people];
+  assert.equal(allRanked.length, 26);
+  assert.equal(new Set(allRanked.map((p) => p.id)).size, 26);
+  assert(allRanked.some((p) => p.id === different.id));
+  assert(allRanked.some((p) => p.id === broad.id));
+  assert(
+    allRanked.every(
+      (p, i) =>
+        i === 0 ||
+        allRanked[i - 1].sharedSpecificInterests.length >= p.sharedSpecificInterests.length,
+    ),
+  );
+  for (const excluded of [hiddenTopic, youngTopic, restrictedTopic, blockedTopic])
+    assert(!allRanked.some((p) => p.id === excluded.id));
+  const narrowed = await topicPage({ topic: 'ssc' });
+  const narrowedNext = await topicPage({ topic: 'ssc', cursor: narrowed.nextCursor });
+  assert.equal(narrowed.people.length + narrowedNext.people.length, 22);
+  assert(
+    [...narrowed.people, ...narrowedNext.people].every((p) => p.specificInterests.includes('ssc')),
+  );
+  const topicSearch = await topicPage({ q: 'SSC preparation' });
+  assert.equal(topicSearch.people.length, 20);
+  assert(topicSearch.nextCursor);
+  assert.equal((await topicPage({ q: 'Spoken English' })).people[0].id, english.id);
+  await read('/api/people', topicOwner)
+    .query({ locality: topicTown, topic: 'ssc', interest: 'Fitness' })
+    .expect(400);
+  await read('/api/people', topicOwner).query({ topic: 'unknown' }).expect(400);
+  await read('/api/people', topicOwner)
+    .query({ locality: topicTown, topic: 'ssc', cursor: ranked.nextCursor })
+    .expect(400);
+  // Topic-aware searches also cover the full accepted-connection list.
+  await write('post', `/api/people/${coder.id}/request`, topicOwner).expect(201);
+  const topicRequest = (await list(coder)).incoming.find((p) => p.id === topicOwner.id);
+  await write('put', `/api/connections/${topicRequest.connectionId}/accept`, coder).expect(200);
+  const topicConnection = (
+    await read('/api/connections', topicOwner)
+      .query({ section: 'connected', q: 'Coding' })
+      .expect(200)
+  ).body;
+  assert.equal(topicConnection.items.length, 1);
+  assert.deepEqual(topicConnection.items[0].sharedSpecificInterests, ['coding']);
+  // Legacy profile clients can omit the new field; category removal prunes stored children atomically.
+  await repository.saveProfile(topicOwner.id, {
+    displayName: 'Topic Viewer',
+    locality: topicTown,
+    district: 'Bijnor',
+    interests: ['Learning'],
+  });
+  assert.deepEqual(
+    (await read('/api/auth/session', topicOwner).expect(200)).body.user.specificInterests,
+    ['coding'],
+  );
+  await read('/api/people', topicOwner)
+    .query({ locality: topicTown, cursor: ranked.nextCursor })
+    .expect(400);
   console.log(
-    'People HTTP/PostgreSQL smoke passed: adult opt-in, bilateral preferences, shared interests, privacy, CSRF, request/accept authorization and concurrency, private messages and retries, ordered pagination, age-change revocation, block/send race, unblock isolation, reconnect history isolation request quota, 205-connection keyset pagination, global search/filters, counts, previews and cursor isolation. Fixtures removed.',
+    'People HTTP/PostgreSQL smoke passed: adult opt-in, bilateral preferences, shared interests, privacy, CSRF, request/accept authorization and concurrency, private messages and retries, ordered pagination, age-change revocation, block/send race, unblock isolation, reconnect history isolation request quota, 205-connection keyset pagination, global search/filters, counts, previews, specific-interest ranking/search/filtering, legacy fallback and cursor isolation. Fixtures removed.',
   );
 } finally {
   try {

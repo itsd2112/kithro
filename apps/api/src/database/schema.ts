@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
   index,
+  jsonb,
   boolean,
   integer,
   check,
@@ -36,6 +37,7 @@ export const accounts = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     googleSubject: text('google_subject').notNull(),
     email: text('email').notNull(),
+    suspendedAt: timestamp('suspended_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [uniqueIndex('accounts_google_subject_idx').on(table.googleSubject)],
@@ -55,22 +57,27 @@ export const connectionPreference = pgEnum('connection_preference', [
   'non_binary',
 ]);
 
-export const profiles = pgTable('profiles', {
-  accountId: uuid('account_id')
-    .primaryKey()
-    .references(() => accounts.id, { onDelete: 'cascade' }),
-  displayName: text('display_name').notNull(),
-  birthDate: date('birth_date', { mode: 'string' }),
-  gender: profileGender('gender'),
-  connectionPreference: connectionPreference('connection_preference'),
-  discoverable: boolean('discoverable').default(false).notNull(),
-  connectionPurpose: text('connection_purpose').default('').notNull(),
-  locality: text('locality'),
-  district: text('district'),
-  interests: text('interests').array().default([]).notNull(),
-  onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
-});
+export const profiles = pgTable(
+  'profiles',
+  {
+    accountId: uuid('account_id')
+      .primaryKey()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    displayName: text('display_name').notNull(),
+    birthDate: date('birth_date', { mode: 'string' }),
+    gender: profileGender('gender'),
+    connectionPreference: connectionPreference('connection_preference'),
+    discoverable: boolean('discoverable').default(false).notNull(),
+    connectionPurpose: text('connection_purpose').default('').notNull(),
+    locality: text('locality'),
+    district: text('district'),
+    interests: text('interests').array().default([]).notNull(),
+    specificInterests: text('specific_interests').array().default([]).notNull(),
+    onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('profiles_specific_interests_idx').using('gin', table.specificInterests)],
+);
 
 export const sessions = pgTable(
   'sessions',
@@ -116,6 +123,9 @@ export const groups = pgTable(
       .notNull()
       .references(() => accounts.id, { onDelete: 'restrict' }),
     requestId: uuid('request_id').notNull(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    latestSequence: integer('latest_sequence').default(0).notNull(),
+    chatRevision: integer('chat_revision').default(0).notNull(),
     name: text('name').notNull(),
     description: text('description').notNull(),
     interest: groupInterest('interest').notNull(),
@@ -170,6 +180,7 @@ export const connections = pgTable(
     blockedB: boolean('blocked_b').default(false).notNull(),
     generation: integer('generation').default(0).notNull(),
     latestSequence: integer('latest_sequence').default(0).notNull(),
+    chatRevision: integer('chat_revision').default(0).notNull(),
     requestedAt: timestamp('requested_at', { withTimezone: true, precision: 3 }),
     updatedAt: timestamp('updated_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
   },
@@ -200,6 +211,7 @@ export const directMessages = pgTable(
       .references(() => accounts.id, { onDelete: 'cascade' }),
     clientMessageId: uuid('client_message_id').notNull(),
     body: text('body').notNull(),
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
   },
   (table) => [
@@ -212,4 +224,79 @@ export const directMessages = pgTable(
     ),
     index('direct_messages_sender_idx').on(table.senderId, table.createdAt),
   ],
+);
+
+export const groupMessages = pgTable(
+  'group_messages',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    groupId: uuid('group_id')
+      .notNull()
+      .references(() => groups.id, { onDelete: 'cascade' }),
+    sequence: integer('sequence').notNull(),
+    senderId: uuid('sender_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    clientMessageId: uuid('client_message_id').notNull(),
+    body: text('body').notNull(),
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('group_messages_seq_idx').on(table.groupId, table.sequence),
+    uniqueIndex('group_messages_client_idx').on(
+      table.groupId,
+      table.senderId,
+      table.clientMessageId,
+    ),
+    index('group_messages_sender_idx').on(table.senderId, table.createdAt),
+  ],
+);
+
+export const moderatorAccounts = pgTable('moderator_accounts', {
+  accountId: uuid('account_id')
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+export const reports = pgTable(
+  'reports',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    reporterId: uuid('reporter_id').references(() => accounts.id, { onDelete: 'set null' }),
+    requestId: uuid('request_id').notNull(),
+    type: text('type').notNull(),
+    targetId: uuid('target_id').notNull(),
+    targetAccountId: uuid('target_account_id').references(() => accounts.id, {
+      onDelete: 'set null',
+    }),
+    targetGroupId: uuid('target_group_id').references(() => groups.id, { onDelete: 'set null' }),
+    parentConnectionId: uuid('parent_connection_id').references(() => connections.id, {
+      onDelete: 'set null',
+    }),
+    reason: text('reason').notNull(),
+    details: text('details').notNull(),
+    evidence: jsonb('evidence').$type<{ label: string; body?: string }>().notNull(),
+    status: text('status').default('open').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex('reports_request_idx').on(t.reporterId, t.requestId),
+    index('reports_queue_idx').on(t.status, t.createdAt, t.id),
+    index('reports_reporter_idx').on(t.reporterId, t.createdAt),
+  ],
+);
+export const moderationEvents = pgTable(
+  'moderation_events',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    reportId: uuid('report_id')
+      .notNull()
+      .references(() => reports.id, { onDelete: 'cascade' }),
+    actorId: uuid('actor_id').references(() => accounts.id, { onDelete: 'set null' }),
+    action: text('action').notNull(),
+    note: text('note').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).defaultNow().notNull(),
+  },
+  (t) => [index('moderation_events_report_idx').on(t.reportId, t.createdAt)],
 );

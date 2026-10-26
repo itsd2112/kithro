@@ -34,7 +34,9 @@
     "smoke": "node scripts/smoke.mjs",
     "auth:smoke": "npm run auth:smoke --workspace @aaspaas/api",
     "groups:smoke": "npm run groups:smoke --workspace @aaspaas/api",
-    "people:smoke": "npm run people:smoke --workspace @aaspaas/api"
+    "people:smoke": "npm run people:smoke --workspace @aaspaas/api",
+    "moderation:smoke": "npm run moderation:smoke --workspace @aaspaas/api",
+    "admin:grant": "npm run admin:grant --workspace @aaspaas/api --"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

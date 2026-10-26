@@ -11,6 +11,8 @@ Aaspaas starts with a nearby person and a shared purpose: an SSC study partner, 
 - Turning discovery off removes the person from discovery and prevents new requests/acceptance. Existing accepted adult connections remain usable. Changing/removing DOB so age is unknown/under 18 immediately denies private message reads and writes, and clears discovery/preference.
 - This is an eligibility rule based on supplied DOB, not identity or age verification.
 
+Specific interests such as SSC preparation, gym and coding are optional. Discovery ranks more shared specific choices first, with broad-category matches still available. See [specific interests](specific-interests.md) for the catalog, filtering and migration.
+
 ## Requests and chat
 
 1. Send a connection request from a real person's card. A matching interest and mutual preference are rechecked on the server.
@@ -25,19 +27,19 @@ Messages persist in PostgreSQL and render as plain text. The client polls every 
 
 Every route requires a session and completed profile. Writes also require exact `Origin` and session-bound CSRF. Responses use `Cache-Control: no-store`.
 
-| Method       | Path                            | Purpose                                                                                                 |
-| ------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| GET          | `/api/people`                   | Adult opt-in discovery; `locality`, `district`, `interest`, literal `q`, UUID `cursor`; 20 results/page |
-| POST         | `/api/people/:id/request`       | Request an eligible person; identical pending/accepted retries are idempotent                           |
-| GET          | `/api/connections`              | 25 relationships/page; `section=chats                                                                   | connected | incoming | outgoing`, `q`, `interest`, opaque `cursor` |
-| PUT          | `/api/connections/:id/accept`   | Recipient acceptance; accepted retry is idempotent                                                      |
-| POST         | `/api/connections/:id/decline`  | Recipient declines                                                                                      |
-| DELETE       | `/api/connections/:id/request`  | Sender cancels                                                                                          |
-| DELETE       | `/api/connections/:id`          | Remove accepted connection                                                                              |
-| PUT / DELETE | `/api/people/:id/block`         | Block/unblock; each participant's flag is independent                                                   |
-| GET          | `/api/connections/blocked`      | Own blocked names/IDs, bounded to 200                                                                   |
-| GET          | `/api/connections/:id/messages` | Accepted participants only; latest 50, `before` or `after` sequence and optional expected `generation`  |
-| POST         | `/api/connections/:id/messages` | `{ body, clientMessageId, generation }`; 1–2000 characters                                              |
+| Method       | Path                            | Purpose                                                                                                                            |
+| ------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| GET          | `/api/people`                   | Adult opt-in discovery; `locality`, `district`, `interest`, specific `topic`, literal `q`, opaque ranked `cursor`; 20 results/page |
+| POST         | `/api/people/:id/request`       | Request an eligible person; identical pending/accepted retries are idempotent                                                      |
+| GET          | `/api/connections`              | 25 relationships/page; section (chats, connected, incoming, outgoing), `q`, `interest`, opaque `cursor`                            |
+| PUT          | `/api/connections/:id/accept`   | Recipient acceptance; accepted retry is idempotent                                                                                 |
+| POST         | `/api/connections/:id/decline`  | Recipient declines                                                                                                                 |
+| DELETE       | `/api/connections/:id/request`  | Sender cancels                                                                                                                     |
+| DELETE       | `/api/connections/:id`          | Remove accepted connection                                                                                                         |
+| PUT / DELETE | `/api/people/:id/block`         | Block/unblock; each participant's flag is independent                                                                              |
+| GET          | `/api/connections/blocked`      | Own blocked names/IDs, bounded to 200                                                                                              |
+| GET          | `/api/connections/:id/messages` | Accepted participants only; latest 50, `before` or `after` sequence and optional expected `generation`                             |
+| POST         | `/api/connections/:id/messages` | `{ body, clientMessageId, generation }`; 1–2000 characters                                                                         |
 
 Malformed input returns 400, unauthenticated access 401, ineligible/state-restricted operations 403, unavailable/unowned/blocked connections 404, conflicting state/generation 409, quotas 429 and sanitized database failures 503. Blocked state is not exposed to the other person. Connection lists use cursor pagination with no 200-contact cutoff. The separate blocked-name endpoint remains bounded to 200.
 
@@ -66,7 +68,7 @@ Migration `0005_people_connections.sql` adds profile visibility/purpose, `connec
 - Client message IDs are unique per sender, connection and generation. Identical retries return the saved message; reusing a key with different text returns 409. The frontend retains a failed message's key for retry.
 - Reacceptance increments the generation and resets its sequence. Reads always select the active generation, so unblocking/reconnecting cannot expose old history through cursor manipulation. Earlier rows remain in storage; user deletion/retention policy is a follow-up.
 
-No Redis, paid realtime service or extra hosting component is added. Reporting/moderation, deletion/retention controls, blocked-list pagination, and production operational review remain follow-up work before a wider launch.
+No Redis, paid realtime service or extra hosting component is added. Reporting and moderator actions are implemented; see [moderation](moderation.md). Deletion/retention controls, blocked-list pagination and production operational review remain follow-up work before a wider launch.
 
 ## Verification
 

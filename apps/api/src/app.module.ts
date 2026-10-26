@@ -1,3 +1,4 @@
+import { ModerationModule } from './moderation/moderation.module.js';
 import { PeopleModule } from './people/people.module.js';
 import { GroupsModule } from './groups/groups.module.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -19,6 +20,7 @@ import { HealthController } from './health/health.controller.js';
     AuthModule,
     GroupsModule,
     PeopleModule,
+    ModerationModule,
   ],
   controllers: [HealthController],
 })

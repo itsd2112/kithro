@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchGroups, createGroup, changeMembership } from './groups';
+import {
+  fetchGroups,
+  createGroup,
+  changeMembership,
+  getGroupThread,
+  sendGroupMessage,
+  GroupChatError,
+} from './groups';
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -79,5 +86,57 @@ describe('groups API client', () => {
       vi.fn().mockResolvedValue(Response.json({ groups: [{ name: 'incomplete' }] })),
     );
     await expect(fetchGroups({})).rejects.toThrow();
+  });
+  it('preserves member access failures so an open chat can be cleared', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ message: 'Join this group to read and send messages.' }, { status: 403 }),
+        ),
+    );
+    await expect(
+      getGroupThread(group.id, new URLSearchParams({ after: '0' })),
+    ).rejects.toBeInstanceOf(GroupChatError);
+    await expect(getGroupThread(group.id, new URLSearchParams())).rejects.toMatchObject({
+      status: 403,
+    });
+  });
+  it('uses the group message protocol and parses sender information without direct-chat generations', async () => {
+    const message = {
+      id: group.id,
+      sequence: 1,
+      senderId: group.id,
+      senderName: 'Study partner',
+      mine: true,
+      body: 'नमस्ते',
+      createdAt: group.createdAt,
+    };
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ messages: [message], hasEarlier: false, latestSequence: 1 }),
+      )
+      .mockResolvedValueOnce(Response.json(message));
+    vi.stubGlobal('fetch', fetch);
+    expect(
+      (await getGroupThread(group.id, new URLSearchParams({ after: '0' }))).messages[0]?.senderName,
+    ).toBe('Study partner');
+    expect(await sendGroupMessage(group.id, message.body, group.id, 'csrf')).toEqual(message);
+    expect(fetch).toHaveBeenNthCalledWith(
+      1,
+      `/api/groups/${group.id}/messages?after=0`,
+      expect.objectContaining({ credentials: 'include', cache: 'no-store' }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      2,
+      `/api/groups/${group.id}/messages`,
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'csrf' },
+        body: JSON.stringify({ body: message.body, clientMessageId: group.id }),
+      }),
+    );
   });
 });
