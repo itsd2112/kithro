@@ -18,7 +18,7 @@ import {
   specificInterestCatalog,
   type SpecificInterest,
   ageInYears,
-  profileInputSchema,
+  pilotProfileInputSchema,
   type AccountProfile,
   type Interest,
   type Gender,
@@ -86,7 +86,7 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
     event.preventDefault();
     const form = event.currentTarget;
     setError('');
-    const result = profileInputSchema.safeParse({
+    const result = pilotProfileInputSchema.safeParse({
       displayName,
       locality,
       district,
@@ -111,7 +111,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               interests: 'Choose at least one interest.',
               specificInterests:
                 'Choose up to 10 specific interests from your selected categories.',
-              birthDate: 'Choose a complete, valid birthday in the past.',
+              birthDate:
+                'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
               connectionPurpose: 'Keep your purpose under 160 characters, without < or >.',
             } as FieldErrors
           )[key] ?? 'Please check this field.';
@@ -148,7 +149,7 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
         {user.onboarded ? t('A little about you.') : t('Let’s set up your profile.')}
       </h1>
       <p className="onboarding-intro">
-        {t('Your name, your area and what you enjoy. That’s enough to get started.')}
+        {t('Aaspaas is currently for people aged 18 or older. Enter your date of birth.')}
       </p>
       <form onSubmit={submit} noValidate aria-busy={busy}>
         <fieldset disabled={busy}>
@@ -197,6 +198,21 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
             <p className="field-hint">
               <ShieldCheck size={14} />
               {t('Town or village only. No home address or live location.')}
+            </p>
+            <BirthDateField
+              required
+              value={birthDate}
+              error={fields.birthDate}
+              onChange={(value) => {
+                setBirthDate(value);
+                if ((ageInYears(value) ?? -1) < 18) setDiscoverable(false);
+                clear('birthDate');
+              }}
+            />
+            <p className="field-hint" id="birth-date-hint">
+              {age === null
+                ? t('Your full birthday stays private.')
+                : t('{age} years old · Full birthday stays private.', { age: age! })}
             </p>
           </section>
           <fieldset
@@ -260,10 +276,7 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               error={fields.specificInterests}
             />
           </fieldset>
-          <details
-            className="connection-options"
-            open={user.discoverable || Boolean(user.birthDate) || undefined}
-          >
+          <details className="connection-options" open={user.discoverable || undefined}>
             <summary>
               <span>
                 <strong>{t('3 · Connect with people nearby')}</strong>
@@ -274,22 +287,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
             <div className="connection-options-body">
               <p className="field-hint">
                 {t(
-                  'Want to send connection requests and chat? Add your birthday, then choose to appear in People nearby. You can skip this and use groups.',
+                  'Choose to appear in People nearby to send requests and chat. You can keep this off and use groups.',
                 )}
-              </p>
-              <BirthDateField
-                value={birthDate}
-                error={fields.birthDate}
-                onChange={(value) => {
-                  setBirthDate(value);
-                  if ((ageInYears(value) ?? -1) < 18) setDiscoverable(false);
-                  clear('birthDate');
-                }}
-              />
-              <p className="field-hint" id="birth-date-hint">
-                {age === null
-                  ? t('Your full birthday stays private.')
-                  : t('{age} years old · Full birthday stays private.', { age: age! })}
               </p>
               <label className="form-label" htmlFor="gender">
                 {t('Gender ')}
@@ -380,7 +379,9 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               ) : (
                 <p className="eligibility-hint">
                   {birthDate && age !== null
-                    ? t('People discovery and private chat start at 18. You can still join groups.')
+                    ? t(
+                        'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
+                      )
                     : t('Add a complete birthday showing you are 18+ to turn on people discovery.')}
                 </p>
               )}

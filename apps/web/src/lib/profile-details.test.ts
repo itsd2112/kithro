@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ageInYears, indiaCalendarDate, profileInputSchema } from '@aaspaas/contracts';
+import {
+  ageInYears,
+  indiaCalendarDate,
+  profileInputSchema,
+  pilotProfileInputSchema,
+} from '@aaspaas/contracts';
 
 describe('profile age and gender', () => {
   it('calculates birthday boundaries using the India calendar rather than the machine timezone', () => {
@@ -16,6 +21,22 @@ describe('profile age and gender', () => {
     expect(ageInYears('2023-02-29')).toBe(null);
     expect(ageInYears('9999-01-01')).toBe(null);
     expect(ageInYears('not-a-date')).toBe(null);
+  });
+  it('requires a real adult birthday for pilot participation, without requiring gender', () => {
+    const profile = {
+      displayName: 'Neha',
+      locality: 'Dhampur',
+      district: 'Bijnor',
+      interests: ['Study'],
+    };
+    for (const birthDate of [undefined, null, '2015-01-01', '2023-02-29', '9999-01-01']) {
+      expect(pilotProfileInputSchema.safeParse({ ...profile, birthDate, age: 25 }).success).toBe(
+        false,
+      );
+    }
+    expect(pilotProfileInputSchema.safeParse({ ...profile, birthDate: '2000-05-15' }).success).toBe(
+      true,
+    );
   });
   it('keeps details optional and rejects caller-supplied age as an authoritative profile field', () => {
     const profile = {

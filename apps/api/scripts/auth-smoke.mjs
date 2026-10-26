@@ -82,6 +82,7 @@ try {
   );
   assert.equal((await service.session(token)).user.birthDate, null);
   assert.equal((await service.session(token)).user.age, null);
+  assert.equal((await service.session(token)).user.onboarded, false);
   assert.equal((await service.session(token)).user.gender, null);
   assert.equal(snapshot.user.onboarded, true);
   const baseProfile = {
@@ -123,6 +124,7 @@ try {
   ]);
   const afterConcurrentEdit = (await service.session(token)).user;
   assert.equal(afterConcurrentEdit.birthDate, '2020-01-01');
+  assert.equal(afterConcurrentEdit.onboarded, false);
   assert.equal(afterConcurrentEdit.connectionPreference, null);
   await repository.saveProfile(
     snapshot.user.id,

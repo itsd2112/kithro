@@ -37,7 +37,7 @@ design/                Design previews and handoff notes
 system-design/         Architecture document and editable diagrams
 ```
 
-The database includes a locality hierarchy, Google accounts, profiles, browser-bound OAuth transactions and server-side sessions. Google login, profile onboarding/editing and logout are implemented, including optional private birthday/gender details and server-calculated age. Configure your Google web OAuth client using [the setup guide](docs/google-login-setup.md). Credentials are intentionally absent from Git.
+The database includes a locality hierarchy, Google accounts, profiles, browser-bound OAuth transactions and server-side sessions. Google login, profile onboarding/editing and logout are implemented, including a required private birthday for the 18+ pilot, optional gender and server-calculated age. Configure your Google web OAuth client using [the setup guide](docs/google-login-setup.md). Credentials are intentionally absent from Git.
 
 The home screen is people-first: adults (18+) explicitly opt in to shared-interest discovery, send connection requests, and chat privately after acceptance. DOB and email stay private; optional preferences work both ways. Blocking/removing revokes chat access. See [the people and chat guide](docs/people-and-chat.md). Signup and groups remain available without this adult-only discovery feature. Profiles can optionally choose up to ten specific interests, such as SSC preparation, gym or coding. Discovery prioritizes shared specific choices and supports topic filters; [implementation guide](docs/specific-interests.md).
 
@@ -135,6 +135,10 @@ Aaspaas (आस-पास): local people connected through shared interests.
 - [Asset notes](brand/README.md)
 
 The project directory is `aaspaas`. Active configuration uses the `aaspaas` database, `aaspaas_admin` and `aaspaas_app` roles, the `aaspaas_postgres_data` Docker volume and `@aaspaas` packages. The previous database volume is retained as a rollback copy after the local name migration.
+
+## Pilot policies
+
+An 18+ pilot has been selected. [Draft policy documents and implementation gaps](docs/policies/README.md) record the decision, pending operator/contact details and retention review. These are working drafts, not published terms. The app now presents an 18+ statement before Google sign-in and requires a private adult birthday before authenticated participation. This is self-declared age, not verified identity.
 
 ## System design
 

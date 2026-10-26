@@ -17,7 +17,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { parse } from 'cookie';
 import { timingSafeEqual } from 'node:crypto';
-import { profileInputSchema, type SessionResponse } from '@aaspaas/contracts';
+import { pilotProfileInputSchema, type SessionResponse } from '@aaspaas/contracts';
 import type { Environment } from '../config/environment.js';
 import { AuthService, validToken } from './auth.service.js';
 import { AccountDeletionService } from './account-deletion.service.js';
@@ -120,10 +120,14 @@ export class AuthController {
   ): Promise<SessionResponse> {
     this.noStore(res);
     const session = await this.requireWrite(req);
-    const parsed = profileInputSchema.safeParse(body);
+    const candidate =
+      body && typeof body === 'object' && !Array.isArray(body)
+        ? { ...body, birthDate: 'birthDate' in body ? body.birthDate : session.user.birthDate }
+        : body;
+    const parsed = pilotProfileInputSchema.safeParse(candidate);
     if (!parsed.success)
       throw new BadRequestException(
-        'Enter your name, town/village, district and at least one distinct interest. Check any date of birth or gender you entered.',
+        'Enter your name, town/village, district and at least one distinct interest. A valid date of birth showing you are 18 or older is required.',
       );
     try {
       await this.repository.saveProfile(session.user.id, parsed.data);

@@ -28,6 +28,10 @@ export class AccountAccess {
       throw new ForbiddenException('Request origin is not allowed.');
     const session = await this.optional(req);
     if (!session) throw new UnauthorizedException('Please sign in again.');
+    if (session.user.age === null || session.user.age < 18)
+      throw new ForbiddenException(
+        'Aaspaas is currently for people aged 18 or older. Complete your date of birth in your profile.',
+      );
     if (!session.user.onboarded) throw new ForbiddenException('Complete your profile first.');
     if (write) {
       const token = req.get('x-csrf-token');

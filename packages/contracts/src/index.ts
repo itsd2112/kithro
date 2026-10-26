@@ -136,6 +136,12 @@ export const profileInputSchema = z
       },
     ),
   );
+export const pilotProfileInputSchema = profileInputSchema.check(
+  z.refine((input) => (ageInYears(input.birthDate) ?? -1) >= 18, {
+    path: ['birthDate'],
+    message: 'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
+  }),
+);
 export type ProfileInput = z.infer<typeof profileInputSchema>;
 
 export const accountProfileSchema = z.object({

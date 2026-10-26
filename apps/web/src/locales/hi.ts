@@ -1,4 +1,17 @@
 export const hindi: Record<string, string> = {
+  'Aaspaas is currently for people aged 18 or older. Complete your date of birth in your profile.':
+    'आसपास अभी 18 साल या उससे अधिक उम्र के लोगों के लिए है। प्रोफ़ाइल में अपनी जन्म तिथि भरें।',
+  'Enter your name, town/village, district and at least one distinct interest. A valid date of birth showing you are 18 or older is required.':
+    'अपना नाम, शहर/गाँव, ज़िला और कम से कम एक रुचि भरें। जन्म तिथि के अनुसार आपकी उम्र 18 साल या उससे अधिक होनी चाहिए।',
+
+  'Required · 18+': 'ज़रूरी · 18+',
+  'I am 18 or older. Aaspaas is currently an 18+ pilot.':
+    'मेरी उम्र 18 साल या उससे अधिक है। आसपास अभी 18+ लोगों के लिए है।',
+  'Aaspaas is currently for people aged 18 or older. Enter your date of birth.':
+    'आसपास अभी 18 साल या उससे अधिक उम्र के लोगों के लिए है। अपनी जन्म तिथि भरें।',
+  'Choose to appear in People nearby to send requests and chat. You can keep this off and use groups.':
+    'अनुरोध भेजने और चैट करने के लिए आसपास के लोगों में दिखना चुनें। इसे बंद रखकर भी समूह इस्तेमाल कर सकते हैं।',
+
   Person: 'व्यक्ति',
   Group: 'ग्रुप',
   'Direct message': 'निजी मैसेज',

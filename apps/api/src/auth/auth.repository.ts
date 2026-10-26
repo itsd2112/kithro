@@ -90,7 +90,7 @@ export class AuthRepository {
         age,
         discoverable: age !== null && age >= 18 && user.discoverable,
         connectionPreference: age !== null && age >= 18 ? user.connectionPreference : null,
-        onboarded: Boolean(onboardedAt),
+        onboarded: Boolean(onboardedAt) && age !== null && age >= 18,
       }),
       csrfToken,
     };

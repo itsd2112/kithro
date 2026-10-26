@@ -121,7 +121,7 @@ try {
     details: 'x'.repeat(1001),
   }).expect(400);
   await write('/api/reports', reporter, input('person', reporter.id)).expect(404);
-  await write('/api/reports', minor, input('person', target.id)).expect(404);
+  await write('/api/reports', minor, input('person', target.id)).expect(403);
   await write('/api/reports', reporter, input('person', randomUUID())).expect(404);
   const personInput = input('person', target.id),
     personId = await report(reporter, { ...personInput, canModerate: true, reporterId: admin.id });
@@ -152,7 +152,7 @@ try {
     }).expect(201),
     group = created.body;
   await member(group.id, reporter).expect(200);
-  await member(group.id, minor).expect(200);
+  await member(group.id, minor).expect(403);
   const gm = (
     await write(`/api/groups/${group.id}/messages`, target, {
       clientMessageId: randomUUID(),
@@ -161,7 +161,8 @@ try {
   ).body;
   await write('/api/reports', outsider, input('group_message', gm.id)).expect(404);
   await write('/api/reports', target, input('group_message', gm.id)).expect(400);
-  const gmId = await report(minor, input('group_message', gm.id));
+  await write('/api/reports', minor, input('group_message', gm.id)).expect(403);
+  const gmId = await report(reporter, input('group_message', gm.id));
   const groupId = await report(reporter, input('group', group.id));
   const review = (id, action) =>
     write(`/api/moderation/reports/${id}/review`, admin, {

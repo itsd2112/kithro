@@ -30,7 +30,7 @@ const ids = [];
 const tag = randomUUID();
 const locality = 'Smoke town ' + tag;
 const http = () => request(app.getHttpServer());
-async function account(onboarded = true) {
+async function account(onboarded = true, birthDate = '2000-01-01') {
   const token = randomToken(),
     csrf = randomToken();
   const id = await repository.establishSession(
@@ -50,6 +50,7 @@ async function account(onboarded = true) {
       locality,
       district: 'Bijnor',
       interests: ['Study'],
+      birthDate,
     });
   return {
     id,
@@ -67,7 +68,9 @@ function write(method, path, user) {
 try {
   const owner = await account(),
     member = await account(),
-    incomplete = await account(false);
+    incomplete = await account(false),
+    missingAge = await account(true, null),
+    minor = await account(true, '2015-01-01');
   const input = {
     requestId: randomUUID(),
     name: 'Study % Practice',
@@ -101,6 +104,27 @@ try {
   const group = groupSchema.parse(created.body);
   assert.equal(group.members, 1);
   assert.equal(group.membership, 'owner');
+  for (const ineligible of [missingAge, minor]) {
+    const session = await http()
+      .get('/api/auth/session')
+      .set('Cookie', ineligible.cookie)
+      .expect(200);
+    assert.equal(session.body.user.onboarded, false);
+    await write('post', '/api/groups', ineligible)
+      .send({ ...input, requestId: randomUUID() })
+      .expect(403);
+    await write('put', `/api/groups/${group.id}/membership`, ineligible).send({}).expect(403);
+    await http().get('/api/groups/mine').set('Cookie', ineligible.cookie).expect(403);
+    await http()
+      .get(`/api/groups/${group.id}/messages`)
+      .set('Cookie', ineligible.cookie)
+      .expect(403);
+    await write('post', `/api/groups/${group.id}/messages`, ineligible)
+      .send({ clientMessageId: randomUUID(), body: 'Denied' })
+      .expect(403);
+    await http().get('/api/auth/account/deletion').set('Cookie', ineligible.cookie).expect(200);
+  }
+
   const retry = await write('post', '/api/groups', owner).send(input).expect(201);
   assert.equal(retry.body.id, group.id);
   await write('post', '/api/groups', owner)

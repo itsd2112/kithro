@@ -149,10 +149,12 @@ export function LocationFields({
   );
 }
 export function BirthDateField({
+  required = false,
   value,
   onChange,
   error,
 }: {
+  required?: boolean;
   value: string;
   onChange: (value: string) => void;
   error?: string;
@@ -173,7 +175,9 @@ export function BirthDateField({
     <fieldset className="birthday-field">
       <legend className="form-label">
         {t('Date of birth ')}
-        <span className="optional-label">{t('Optional · जन्म तिथि')}</span>
+        <span className="optional-label">
+          {required ? t('Required · 18+') : t('Optional · जन्म तिथि')}
+        </span>
       </legend>
       <div className="birthday-selects">
         {[
@@ -221,6 +225,7 @@ export function BirthDateField({
             </label>
             <select
               id={`birth-${item.label.toLowerCase()}`}
+              aria-required={required}
               value={item.value}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'birth-date-hint birth-date-error' : 'birth-date-hint'}
@@ -237,7 +242,7 @@ export function BirthDateField({
         ))}
       </div>
       <FieldError id="birth-date-error" message={error} />
-      {value && (
+      {value && !required && (
         <button className="text-button clear-birthday" type="button" onClick={() => onChange('')}>
           {t('Clear birthday')}
         </button>

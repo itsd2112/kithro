@@ -476,7 +476,7 @@ export function App() {
                   <h2>{t('There’s a place for you here.')}</h2>
                   <p>
                     {t(
-                      'People discovery and private connections start at 18. Groups are open to you; add a date of birth in your profile if you’re 18+.',
+                      'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
                     )}
                   </p>
                   <div className="inline-actions">

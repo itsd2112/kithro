@@ -87,7 +87,10 @@ describe('English and Hindi interface', () => {
       ),
     ).toContain('सभी लोगों के मैसेज');
     expect(
-      translate('hi', 'People discovery and private chat start at 18. You can still join groups.'),
-    ).toContain('18+');
+      translate(
+        'hi',
+        'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
+      ),
+    ).toContain('18');
   });
 });

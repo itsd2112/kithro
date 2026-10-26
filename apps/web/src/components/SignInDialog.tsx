@@ -1,6 +1,6 @@
 import { useTranslation } from '../i18n';
 import { useDialog } from '../hooks/use-dialog';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { apiUrl } from '../lib/api';
 
@@ -14,6 +14,7 @@ type Props = {
 export function SignInDialog({ configured, loading, error, onRetry, onClose }: Props) {
   const { t } = useTranslation();
 
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useDialog(dialog);
   return (
@@ -56,10 +57,18 @@ export function SignInDialog({ configured, loading, error, onRetry, onClose }: P
         </div>
       ) : (
         <>
+          <label className="adult-confirmation">
+            <input
+              type="checkbox"
+              data-initial-focus
+              checked={adultConfirmed}
+              onChange={(event) => setAdultConfirmed(event.target.checked)}
+            />
+            <span>{t('I am 18 or older. Aaspaas is currently an 18+ pilot.')}</span>
+          </label>
           <button
             className="google-button"
-            data-initial-focus
-            disabled={!configured}
+            disabled={!configured || !adultConfirmed}
             onClick={() => window.location.assign(apiUrl('/auth/google'))}
           >
             {t('Continue with Google ')}

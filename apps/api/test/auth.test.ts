@@ -11,6 +11,8 @@ import { ageInYears, type AccountProfile, type ProfileInput } from '@aaspaas/con
 import { configureApp } from '../src/bootstrap.js';
 import { AuthModule } from '../src/auth/auth.module.js';
 import { normalizeProfilePreference } from '../src/auth/profile-preferences.js';
+import { AccountAccess } from '../src/auth/account-access.service.js';
+import type { Request } from 'express';
 import { AuthRepository } from '../src/auth/auth.repository.js';
 import {
   GoogleService,
@@ -181,6 +183,7 @@ describe('Google login and account HTTP security', () => {
     return { cookie, csrf: response.body.csrfToken as string };
   }
   const input = {
+    birthDate: '2000-05-15',
     displayName: 'Neha Singh',
     locality: 'मेरा गाँव',
     district: 'Bijnor',
@@ -301,7 +304,52 @@ describe('Google login and account HTTP security', () => {
       .send(input)
       .expect(403);
   });
-  it('saves a Unicode village profile with interests, without age or privileged fields', async () => {
+  it('requires an adult birthday for first onboarding even when age is forged', async () => {
+    const m = await member();
+    const withoutBirthday = Object.fromEntries(
+      Object.entries(input).filter(([key]) => key !== 'birthDate'),
+    );
+    for (const body of [
+      withoutBirthday,
+      { ...withoutBirthday, age: 25 },
+      { ...input, birthDate: null },
+      { ...input, birthDate: '2015-01-01' },
+    ]) {
+      await http()
+        .put('/api/auth/profile')
+        .set('Origin', origin)
+        .set('Cookie', m.cookie)
+        .set('X-CSRF-Token', m.csrf)
+        .send(body)
+        .expect(400);
+    }
+    assert.equal([...repository.users.values()][0]!.onboarded, false);
+  });
+  it('denies legacy missing-age and minor profiles at the shared access gate, while allowing logout', async () => {
+    const m = await member();
+    const user = [...repository.users.values()][0]!;
+    const access = app.get(AccountAccess);
+    const req = {
+      headers: { cookie: m.cookie },
+      get: (name: string) => (name === 'origin' ? origin : m.csrf),
+    } as Request;
+    user.onboarded = true;
+    for (const birthDate of [null, '2015-01-01']) {
+      user.birthDate = birthDate;
+      await assert.rejects(access.require(req), /18 or older/);
+      await assert.rejects(access.require(req, true), /18 or older/);
+    }
+    user.birthDate = '2000-05-15';
+    assert.equal((await access.require(req, true)).id, user.id);
+    user.birthDate = null;
+    await http()
+      .post('/api/auth/logout')
+      .set('Origin', origin)
+      .set('Cookie', m.cookie)
+      .set('X-CSRF-Token', m.csrf)
+      .expect(204);
+  });
+  it('saves a Unicode village profile with interests, with required birthday and without privileged fields', async () => {
     const m = await member();
     const r = await http()
       .put('/api/auth/profile')
@@ -314,12 +362,12 @@ describe('Google login and account HTTP security', () => {
     assert.equal(r.body.user.onboarded, true);
     assert.equal(r.body.user.email, 'member@example.com');
     assert.equal(r.body.user.role, undefined);
-    assert.equal(r.body.user.age, null);
-    assert.equal(r.body.user.birthDate, null);
+    assert.equal(r.body.user.age, ageInYears(input.birthDate));
+    assert.equal(r.body.user.birthDate, input.birthDate);
     assert.equal(r.body.user.gender, null);
     assert.deepEqual(r.body.user.interests, ['Study', 'Sports']);
   });
-  it('saves private date of birth and optional gender, derives age and allows clearing both', async () => {
+  it('saves private date of birth and optional gender, derives age and allows clearing gender', async () => {
     const m = await member();
     const update = (body: object) =>
       http()
@@ -339,15 +387,16 @@ describe('Google login and account HTTP security', () => {
     assert.equal(result.body.user.age, ageInYears('2000-05-15'));
     const read = await http().get('/api/auth/session').set('Cookie', m.cookie).expect(200);
     assert.equal(read.body.user.birthDate, '2000-05-15');
-    const cleared = await update({ ...input, birthDate: null, gender: null }).expect(200);
-    assert.equal(cleared.body.user.birthDate, null);
-    assert.equal(cleared.body.user.age, null);
+    await update({ ...input, birthDate: null, gender: null }).expect(400);
+    const cleared = await update({ ...input, gender: null }).expect(200);
+    assert.equal(cleared.body.user.birthDate, input.birthDate);
+    assert.equal(cleared.body.user.age, ageInYears(input.birthDate));
     assert.equal(cleared.body.user.gender, null);
     const anonymous = await http().get('/api/auth/session').expect(200);
     assert.equal(anonymous.body.user, null);
     assert(!JSON.stringify(anonymous.body).includes('2000-05-15'));
   });
-  it('rejects impossible/future birthdays and unknown gender values without adding a signup age gate', async () => {
+  it('rejects impossible/future birthdays and unknown gender values and under-18 birthdays', async () => {
     const m = await member();
     const update = (extra: object) =>
       http()
@@ -364,9 +413,10 @@ describe('Google login and account HTTP security', () => {
       { gender: 'invalid' },
     ])
       await update(extra).expect(400);
-    await update({ birthDate: '2020-01-01', gender: 'prefer_not_to_say' }).expect(200);
+    await update({ birthDate: '2020-01-01', gender: 'prefer_not_to_say' }).expect(400);
+    await update({ birthDate: null }).expect(400);
   });
-  it('allows adult preferences, including using a previously saved birthday, and clears them when birthday is removed', async () => {
+  it('allows adult preferences, including using a previously saved birthday, and rejects removing a required birthday', async () => {
     const m = await member();
     const update = (extra: object) =>
       http()
@@ -379,8 +429,18 @@ describe('Google login and account HTTP security', () => {
     const result = await update({ connectionPreference: 'male' }).expect(200);
     assert.equal(result.body.user.connectionPreference, 'male');
     assert.equal(result.body.user.birthDate, '2000-05-15');
-    const cleared = await update({ birthDate: null }).expect(200);
-    assert.equal(cleared.body.user.connectionPreference, null);
+    await update({ birthDate: null }).expect(400);
+    const withoutBirthday = Object.fromEntries(
+      Object.entries(input).filter(([key]) => key !== 'birthDate'),
+    );
+    const preserved = await http()
+      .put('/api/auth/profile')
+      .set('Origin', origin)
+      .set('Cookie', m.cookie)
+      .set('X-CSRF-Token', m.csrf)
+      .send(withoutBirthday)
+      .expect(200);
+    assert.equal(preserved.body.user.birthDate, '2000-05-15');
   });
   it('rejects direct preference writes for missing/under-18 birthdays and ignores caller-supplied age', async () => {
     const m = await member();
@@ -391,14 +451,13 @@ describe('Google login and account HTTP security', () => {
         .set('Cookie', m.cookie)
         .set('X-CSRF-Token', m.csrf)
         .send({ ...input, ...extra });
-    await update({ connectionPreference: 'female', age: 25 }).expect(400);
+    await update({ birthDate: null, connectionPreference: 'female', age: 25 }).expect(400);
     await update({ birthDate: '2020-01-01', connectionPreference: 'male', age: 25 }).expect(400);
     await update({ birthDate: '2020-01-01', connectionPreference: 'any' }).expect(400);
     await update({ birthDate: '2000-05-15', connectionPreference: 'invalid' }).expect(400);
-    const allowed = await update({ birthDate: '2020-01-01' }).expect(200);
-    assert.equal(allowed.body.user.connectionPreference, null);
+    await update({ birthDate: '2020-01-01' }).expect(400);
   });
-  it('requires explicit adult opt-in and a purpose, and clears visibility after a younger or missing birthday', async () => {
+  it('requires explicit adult opt-in and a purpose, and rejects changing to a younger or missing birthday', async () => {
     const m = await member();
     const update = (extra: object) =>
       http()
@@ -408,9 +467,11 @@ describe('Google login and account HTTP security', () => {
         .set('X-CSRF-Token', m.csrf)
         .send({ ...input, ...extra });
     assert.equal((await update({}).expect(200)).body.user.discoverable, false);
-    await update({ discoverable: true, connectionPurpose: 'Looking for study partners.' }).expect(
-      400,
-    );
+    await update({
+      birthDate: null,
+      discoverable: true,
+      connectionPurpose: 'Looking for study partners.',
+    }).expect(400);
     await update({ birthDate: '2000-01-01', discoverable: true }).expect(400);
     const enabled = await update({
       birthDate: '2000-01-01',
@@ -418,16 +479,12 @@ describe('Google login and account HTTP security', () => {
       connectionPurpose: 'Looking for study partners.',
     }).expect(200);
     assert.equal(enabled.body.user.discoverable, true);
+    await update({ birthDate: '2015-01-01' }).expect(400);
+    await update({ birthDate: null }).expect(400);
     assert.equal(
-      (await update({ birthDate: '2015-01-01' }).expect(200)).body.user.discoverable,
-      false,
+      (await http().get('/api/auth/session').set('Cookie', m.cookie)).body.user.discoverable,
+      true,
     );
-    assert.equal(
-      (await update({ birthDate: '2000-01-01' }).expect(200)).body.user.discoverable,
-      false,
-    );
-    await update({ discoverable: true }).expect(200);
-    assert.equal((await update({ birthDate: null }).expect(200)).body.user.discoverable, false);
     await update({ connectionPurpose: '<script>' }).expect(400);
   });
   it('saves optional specific interests, validates their categories and clears orphaned selections', async () => {
@@ -455,8 +512,8 @@ describe('Google login and account HTTP security', () => {
         .specificInterests,
       [],
     );
-    // A birthday is still optional when choosing topics; this is not an age gate.
-    assert.equal(pruned.body.user.birthDate, null);
+    // The required birthday remains private on the owner session.
+    assert.equal(pruned.body.user.birthDate, input.birthDate);
   });
   it('limits specific interests to ten unique known choices', async () => {
     const m = await member();

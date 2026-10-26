@@ -10,20 +10,27 @@ The current local implementation supports Google login, profile onboarding, opti
 - Duplicate-free report retries, persistent report quotas and moderation integration checks in CI.
 - Account deletion with typed confirmation, affected-group counts, atomic cleanup and a 90-day report-retention workflow; see [account deletion](account-deletion.md).
 - English/Hindi interface and Hindi interest search, with saved preference and preserved user content; see [language support](language-and-usability.md).
+- Self-declared 18+ pilot: sign-in confirmation, required private birthday, and server checks for existing accounts, groups, chat and reporting. Logout and account deletion remain accessible.
 - Explicit operator-only moderator provisioning; see [moderation](moderation.md).
 
 ## Still required before a public release
 
-| Work                                        | Completion criteria                                                                                                                                                                  |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Younger-user policy                         | Define the intended signup/groups audience, privacy defaults and moderation/support process; implement resulting product requirements. Personal discovery/chat remains adult opt-in. |
-| Privacy Policy, Terms, community guidelines | Publish text matching actual data collection, moderation, retention, audience and an operator contact.                                                                               |
-| Production deployment                       | Choose hosting/domain; configure HTTPS, production Google OAuth, secure environment variables, database migration/recovery and backups.                                              |
-| Operational checks                          | Verify restore from backup, error monitoring, proxy-aware rate limits, production session/cookie behavior and a way to handle abuse reports.                                         |
-| Real-device pilot                           | Test actual Android/iPhone browsers and slow/interrupted connections with a small Dhampur audience; record and fix failed flows.                                                     |
+| Work                                        | Completion criteria                                                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Age assurance review                        | Self-declared 18+ participation is implemented. Assess the appropriate assurance method before public launch; no identity/age verification is claimed. |
+| Privacy Policy, Terms, community guidelines | Publish text matching actual data collection, moderation, retention, audience and an operator contact.                                                 |
+| Production deployment                       | Choose hosting/domain; configure HTTPS, production Google OAuth, secure environment variables, database migration/recovery and backups.                |
+| Operational checks                          | Verify restore from backup, error monitoring, proxy-aware rate limits, production session/cookie behavior and a way to handle abuse reports.           |
+| Real-device pilot                           | Test actual Android/iPhone browsers and slow/interrupted connections with a small Dhampur audience; record and fix failed flows.                       |
+
+## Policy drafting status
+
+The owner selected an **18+ pilot first; younger users later**. Operator identity and public contact remain unconfirmed. [Policy drafts and launch gaps](policies/README.md) are saved for review and are not published or linked as effective policies.
+
+A legal-retention mapping is now an explicit launch task: the current hard-delete and 90-day moderation cleanup are implementation defaults, not a verified Indian statutory retention policy. Review relevant IT Rules, phased DPDP duties, legal holds and backups before publishing deletion/retention promises.
 
 ## Pilot improvements
 
 Review the implemented Hindi wording with local users, provide a feedback contact and measure signup → completed profile → first request/join → first conversation. Those measurements should follow the published privacy choices.
 
-Account deletion and retention are implemented locally. English/Hindi and local browser usability checks are implemented. The next milestone is audience/policy and deployment decisions, followed by native-device and resident testing. Deployment, legal/operator details and the pilot audience need concrete owner decisions before they can be marked complete. New large social features are not needed to validate the initial product.
+Account deletion and retention are implemented locally. English/Hindi and local browser usability checks are implemented. The next milestone is audience/policy and deployment decisions, followed by native-device and resident testing. Deployment and legal/operator details need concrete owner decisions before they can be marked complete. New large social features are not needed to validate the initial product.
