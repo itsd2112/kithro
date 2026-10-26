@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { createContext, useContext, useRef, useState, type ReactNode, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { reportReasons, type ReportInput } from '@aaspaas/contracts';
@@ -37,16 +38,17 @@ export function ReportButton({
   children = 'Report',
   className = 'text-button',
 }: Target & { children?: ReactNode; className?: string }) {
+  const { t } = useTranslation();
   const open = useContext(ReportContext);
   if (!open) return null;
   return (
     <button
       type="button"
       className={className}
-      aria-label={`Report ${label}`}
+      aria-label={t('Report {name}', { name: label })}
       onClick={() => open({ type, targetId, label })}
     >
-      {children}
+      {typeof children === 'string' ? t(children) : children}
     </button>
   );
 }
@@ -59,6 +61,8 @@ function ReportDialog({
   csrfToken: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+
   const dialog = useRef<HTMLDialogElement>(null);
   useDialog(dialog);
   const [requestId] = useState(() => crypto.randomUUID()),
@@ -103,31 +107,33 @@ function ReportDialog({
       <button
         type="button"
         className="icon-button dialog-close"
-        aria-label="Close report"
+        aria-label={t('Close report')}
         disabled={busy}
         onClick={onClose}
       >
         <X size={20} />
       </button>
-      <h2 id="report-title">{sent ? 'Report received' : 'Report a concern'}</h2>
+      <h2 id="report-title">{sent ? t('Report received') : t('Report a concern')}</h2>
       {sent ? (
         <>
           <p role="status">
-            Thanks for letting us know. A moderator can review the reported content. Your report is
-            not shown to the person you reported.
+            {t(
+              'Thanks for letting us know. A moderator can review the reported content. Your report is not shown to the person you reported.',
+            )}
           </p>
           <button className="primary-button" onClick={onClose}>
-            Done
+            {t('Done')}
           </button>
         </>
       ) : (
         <form onSubmit={submit}>
           <p>{target.label}</p>
           <p className="field-hint">
-            A moderator will see your reason and the reported content. Reporting does not
-            automatically block someone.
+            {t(
+              'A moderator will see your reason and the reported content. Reporting does not automatically block someone.',
+            )}
           </p>
-          <label htmlFor="report-reason">What’s wrong?</label>
+          <label htmlFor="report-reason">{t('What’s wrong?')}</label>
           <select
             id="report-reason"
             data-initial-focus
@@ -137,12 +143,13 @@ function ReportDialog({
           >
             {reportReasons.map((r) => (
               <option key={r} value={r}>
-                {reasonLabels[r]}
+                {t(reasonLabels[r])}
               </option>
             ))}
           </select>
           <label htmlFor="report-details">
-            Anything else? <span className="optional-label">Optional</span>
+            {t('Anything else? ')}
+            <span className="optional-label">{t('Optional')}</span>
           </label>
           <textarea
             id="report-details"
@@ -151,19 +158,19 @@ function ReportDialog({
             disabled={busy}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
-            placeholder="Explain what happened. Avoid sharing phone numbers or passwords."
+            placeholder={t('Explain what happened. Avoid sharing phone numbers or passwords.')}
           />
           {error && (
             <p className="form-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
           <div className="confirm-actions">
             <button type="button" className="secondary-button" disabled={busy} onClick={onClose}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button className="primary-button" disabled={busy}>
-              {busy ? 'Sending…' : 'Send report'}
+              {busy ? t('Sending…') : t('Send report')}
             </button>
           </div>
         </form>

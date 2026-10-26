@@ -21,25 +21,25 @@ export type Interest = z.infer<typeof interestSchema>;
 
 // Stable IDs are stored; labels can evolve without rewriting saved profiles.
 export const specificInterestCatalog = [
-  { id: 'ssc', label: 'SSC preparation', category: 'Study' },
-  { id: 'banking', label: 'Banking exams', category: 'Study' },
-  { id: 'upsc', label: 'UPSC preparation', category: 'Study' },
-  { id: 'school-college', label: 'School & college', category: 'Study' },
-  { id: 'gym', label: 'Gym', category: 'Fitness' },
-  { id: 'running', label: 'Running', category: 'Fitness' },
-  { id: 'walking', label: 'Walking', category: 'Fitness' },
-  { id: 'yoga', label: 'Yoga', category: 'Fitness' },
-  { id: 'cricket', label: 'Cricket', category: 'Sports' },
-  { id: 'badminton', label: 'Badminton', category: 'Sports' },
-  { id: 'football', label: 'Football', category: 'Sports' },
-  { id: 'spoken-english', label: 'Spoken English', category: 'Learning' },
-  { id: 'coding', label: 'Coding', category: 'Learning' },
-  { id: 'music', label: 'Music', category: 'Learning' },
-  { id: 'reading', label: 'Reading', category: 'Hobbies' },
-  { id: 'art', label: 'Art & drawing', category: 'Hobbies' },
-  { id: 'gardening', label: 'Gardening', category: 'Hobbies' },
-  { id: 'photography', label: 'Photography', category: 'Hobbies' },
-] as const satisfies readonly { id: string; label: string; category: Interest }[];
+  { id: 'ssc', label: 'SSC preparation', labelHi: 'SSC की तैयारी', category: 'Study' },
+  { id: 'banking', label: 'Banking exams', labelHi: 'बैंकिंग की परीक्षाएँ', category: 'Study' },
+  { id: 'upsc', label: 'UPSC preparation', labelHi: 'UPSC की तैयारी', category: 'Study' },
+  { id: 'school-college', label: 'School & college', labelHi: 'स्कूल और कॉलेज', category: 'Study' },
+  { id: 'gym', label: 'Gym', labelHi: 'जिम', category: 'Fitness' },
+  { id: 'running', label: 'Running', labelHi: 'दौड़ना', category: 'Fitness' },
+  { id: 'walking', label: 'Walking', labelHi: 'टहलना', category: 'Fitness' },
+  { id: 'yoga', label: 'Yoga', labelHi: 'योग', category: 'Fitness' },
+  { id: 'cricket', label: 'Cricket', labelHi: 'क्रिकेट', category: 'Sports' },
+  { id: 'badminton', label: 'Badminton', labelHi: 'बैडमिंटन', category: 'Sports' },
+  { id: 'football', label: 'Football', labelHi: 'फ़ुटबॉल', category: 'Sports' },
+  { id: 'spoken-english', label: 'Spoken English', labelHi: 'English बोलना', category: 'Learning' },
+  { id: 'coding', label: 'Coding', labelHi: 'कोडिंग', category: 'Learning' },
+  { id: 'music', label: 'Music', labelHi: 'संगीत', category: 'Learning' },
+  { id: 'reading', label: 'Reading', labelHi: 'पढ़ना', category: 'Hobbies' },
+  { id: 'art', label: 'Art & drawing', labelHi: 'कला और चित्रकारी', category: 'Hobbies' },
+  { id: 'gardening', label: 'Gardening', labelHi: 'बागवानी', category: 'Hobbies' },
+  { id: 'photography', label: 'Photography', labelHi: 'फ़ोटोग्राफ़ी', category: 'Hobbies' },
+] as const satisfies readonly { id: string; label: string; labelHi: string; category: Interest }[];
 export type SpecificInterest = (typeof specificInterestCatalog)[number]['id'];
 export const specificInterestSchema = z.enum(specificInterestCatalog.map((item) => item.id));
 export const maxSpecificInterests = 10;
@@ -223,7 +223,12 @@ export type ConnectionSection = z.infer<typeof connectionSectionSchema>;
 export const connectionEntrySchema = z.extend(personSchema, {
   updatedAt: z.iso.datetime(),
   lastMessage: z.nullable(
-    z.object({ body: z.string(), mine: z.boolean(), createdAt: z.iso.datetime() }),
+    z.object({
+      body: z.string(),
+      mine: z.boolean(),
+      removed: z.optional(z.boolean()),
+      createdAt: z.iso.datetime(),
+    }),
   ),
 });
 export type ConnectionEntry = z.infer<typeof connectionEntrySchema>;
@@ -255,6 +260,7 @@ export const directMessageSchema = z.object({
   sequence: z.number().check(z.int(), z.minimum(1)),
   body: z.string(),
   mine: z.boolean(),
+  removed: z.optional(z.boolean()),
   createdAt: z.iso.datetime(),
 });
 export type DirectMessage = z.infer<typeof directMessageSchema>;

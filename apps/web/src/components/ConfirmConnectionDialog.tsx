@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { useDialog } from '../hooks/use-dialog';
@@ -12,6 +13,8 @@ export function ConfirmConnectionDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
+
   const dialog = useRef<HTMLDialogElement>(null);
   useDialog(dialog);
   return (
@@ -24,25 +27,29 @@ export function ConfirmConnectionDialog({
     >
       <button
         className="icon-button dialog-close"
-        aria-label="Close confirmation"
+        aria-label={t('Close confirmation')}
         onClick={onCancel}
       >
         <X size={20} />
       </button>
       <h2 id="confirm-title">
-        {action === 'block' ? 'Block' : 'Remove'} {name}?
+        {t(action === 'block' ? 'Block {name}?' : 'Remove {name}?', { name })}
       </h2>
       <p id="confirm-description">
         {action === 'block'
-          ? 'You’ll stop appearing to each other and chat access will end. Unblocking later won’t restore the connection.'
-          : 'Your connection and chat access will end. You can send a new request after seven days.'}
+          ? t(
+              'You’ll stop appearing to each other and chat access will end. Unblocking later won’t restore the connection.',
+            )
+          : t(
+              'Your connection and chat access will end. You can send a new request after seven days.',
+            )}
       </p>
       <div className="confirm-actions">
         <button className="secondary-button" data-initial-focus onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button className="primary-button" onClick={onConfirm}>
-          {action === 'block' ? 'Block person' : 'Remove connection'}
+          {action === 'block' ? t('Block person') : t('Remove connection')}
         </button>
       </div>
     </dialog>

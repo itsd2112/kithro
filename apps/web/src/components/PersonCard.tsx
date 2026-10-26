@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { ReportButton } from './Reporting';
 import { MapPin, MessageCircle, UserPlus } from 'lucide-react';
 import { specificInterestLabel, type Person } from '@aaspaas/contracts';
@@ -17,6 +18,8 @@ export function PersonCard({
   onChat: (person: Person) => void;
   onConnections?: () => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <article className="person-card">
       <div className="person-heading">
@@ -35,51 +38,55 @@ export function PersonCard({
       </div>
       {p.gender && (
         <p className="person-gender">
-          {p.gender === 'female' ? 'Woman' : p.gender === 'male' ? 'Man' : 'Non-binary'}
+          {p.gender === 'female' ? t('Woman') : p.gender === 'male' ? t('Man') : t('Non-binary')}
         </p>
       )}
-      <p className="person-purpose">{p.purpose || 'Here to connect over shared interests.'}</p>
+      <p className="person-purpose">{p.purpose || t('Here to connect over shared interests.')}</p>
       {p.sharedSpecificInterests.length > 0 && (
         <p className="specific-match">
-          {p.sharedSpecificInterests.map(specificInterestLabel).join(' · ')} in common
+          {p.sharedSpecificInterests.map((id) => t(specificInterestLabel(id))).join(' · ')}
+          {t(' in common')}
         </p>
       )}
       {p.specificInterests.length > 0 && (
-        <div className="person-specifics" aria-label={`${p.displayName}'s specific interests`}>
+        <div
+          className="person-specifics"
+          aria-label={t("{name}'s specific interests", { name: p.displayName })}
+        >
           {p.specificInterests.map((id) => (
             <span key={id} className={p.sharedSpecificInterests.includes(id) ? 'is-shared' : ''}>
-              {specificInterestLabel(id)}
+              {t(specificInterestLabel(id))}
             </span>
           ))}
         </div>
       )}
       <div className="person-tags">
         {p.sharedInterests.map((i) => (
-          <span key={i}>{i === 'Study' ? 'Study & exams' : i}</span>
+          <span key={i}>{i === 'Study' ? t('Study & exams') : t(i)}</span>
         ))}
       </div>
       {p.status === 'none' && (
-        <p className="card-connection-hint">Send a request. Chat opens after they accept.</p>
+        <p className="card-connection-hint">{t('Send a request. Chat opens after they accept.')}</p>
       )}
       <div className="person-actions">
         {p.status === 'none' && (
           <button className="primary-button" disabled={busy} onClick={() => onAction('request', p)}>
             <UserPlus size={15} />
-            {pending ? 'Sending…' : 'Connect'}
+            {pending ? t('Sending…') : t('Connect')}
           </button>
         )}
         {p.status === 'outgoing' && (
           <>
-            <span className="request-status">Request sent</span>
+            <span className="request-status">{t('Request sent')}</span>
             <button className="text-button" disabled={busy} onClick={() => onAction('cancel', p)}>
-              Cancel request
+              {t('Cancel request')}
             </button>
           </>
         )}
         {p.status === 'incoming' &&
           (onConnections ? (
             <button className="primary-button" onClick={onConnections}>
-              Review request
+              {t('Review request')}
             </button>
           ) : (
             <>
@@ -88,14 +95,14 @@ export function PersonCard({
                 disabled={busy}
                 onClick={() => onAction('accept', p)}
               >
-                {pending ? 'Accepting…' : 'Accept request'}
+                {pending ? t('Accepting…') : t('Accept request')}
               </button>
               <button
                 className="text-button"
                 disabled={busy}
                 onClick={() => onAction('decline', p)}
               >
-                Decline
+                {t('Decline')}
               </button>
             </>
           ))}
@@ -103,26 +110,26 @@ export function PersonCard({
           <>
             <button className="primary-button" onClick={() => onChat(p)}>
               <MessageCircle size={15} />
-              Chat
+              {t('Chat')}
             </button>
             {!onConnections && (
               <button className="text-button" disabled={busy} onClick={() => onAction('remove', p)}>
-                Remove
+                {t('Remove')}
               </button>
             )}
           </>
         )}
         {p.status === 'cooldown' && (
-          <span className="request-status">You can reconnect after seven days</span>
+          <span className="request-status">{t('You can reconnect after seven days')}</span>
         )}
         <details className="person-menu">
-          <summary aria-label={`Options for ${p.displayName}`}>•••</summary>
+          <summary aria-label={t('Options for {name}', { name: p.displayName })}>•••</summary>
           <div>
             <ReportButton type="person" targetId={p.id} label={p.displayName}>
-              Report person
+              {t('Report person')}
             </ReportButton>
             <button disabled={busy} onClick={() => onAction('block', p)}>
-              Block person
+              {t('Block person')}
             </button>
           </div>
         </details>

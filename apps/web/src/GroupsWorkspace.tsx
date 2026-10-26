@@ -1,3 +1,4 @@
+import { useTranslation } from './i18n';
 import { ListPlaceholder } from './components/ListPlaceholder';
 import { CreateGroupDialog } from './components/CreateGroupDialog';
 import { LiveGroupDetail } from './components/LiveGroupDetail';
@@ -27,6 +28,8 @@ export function GroupsWorkspace({
   onProfile: () => void;
   active?: boolean;
 }) {
+  const { t } = useTranslation();
+
   const [area, setArea] = useState(user?.locality ?? 'Dhampur');
   const [interest, setInterest] = useState<Interest | 'All'>(user?.interests[0] ?? 'All');
   const [search, setSearch] = useState('');
@@ -76,7 +79,7 @@ export function GroupsWorkspace({
     (group) =>
       (!area || group.areas.includes(area)) &&
       (interest === 'All' || group.interest === interest) &&
-      `${group.name} ${group.description} ${group.interest}`
+      `${group.name} ${group.description} ${t(group.interest)}`
         .toLocaleLowerCase()
         .includes(search.toLocaleLowerCase().trim()),
   );
@@ -133,18 +136,18 @@ export function GroupsWorkspace({
   }
   return (
     <>
-      <nav className="group-navigation" aria-label="Group navigation">
+      <nav className="group-navigation" aria-label={t('Group navigation')}>
         <button
           onClick={explore}
           aria-current={view === 'nearby' && !selectedLive && !selectedGroup ? 'page' : undefined}
         >
-          Explore groups
+          {t('Explore groups')}
         </button>
         <button
           onClick={openMine}
           aria-current={view === 'mine' && !selectedLive && !selectedGroup ? 'page' : undefined}
         >
-          My groups
+          {t('My groups')}
         </button>
       </nav>
       <div className="group-workspace-content">
@@ -172,9 +175,9 @@ export function GroupsWorkspace({
               {view === 'nearby' ? (
                 <label className="area-picker">
                   <MapPin size={17} aria-hidden="true" />
-                  <span className="sr-only">Choose your area</span>
+                  <span className="sr-only">{t('Choose your area')}</span>
                   <select value={area} onChange={(event) => setArea(event.target.value)}>
-                    <option value="">All areas</option>
+                    <option value="">{t('All areas')}</option>
                     {Array.from(
                       new Set([
                         ...(area ? [area] : []),
@@ -191,38 +194,42 @@ export function GroupsWorkspace({
                   </select>
                 </label>
               ) : (
-                <span className="area-context">Your groups across all areas</span>
+                <span className="area-context">{t('Your groups across all areas')}</span>
               )}
             </div>
             <section className="discovery-heading" aria-labelledby="discovery-title">
               <div>
-                <span className="eyebrow">Good company starts nearby</span>
+                <span className="eyebrow">{t('Good company starts nearby')}</span>
                 <h1 id="discovery-title" tabIndex={-1}>
-                  {view === 'mine' ? 'Your groups.' : 'Find a group near you.'}
+                  {view === 'mine' ? t('Your groups.') : t('Find a group near you.')}
                 </h1>
-                <p>Study, play and grow together.</p>
+                <p>{t('Study, play and grow together.')}</p>
               </div>
               <label className="search-field">
                 <Search size={19} aria-hidden="true" />
-                <span className="sr-only">Search groups or interests</span>
+                <span className="sr-only">{t('Search groups or interests')}</span>
                 <input
                   type="search"
                   maxLength={100}
                   enterKeyHint="search"
-                  placeholder="Search groups or interests"
+                  placeholder={t('Search groups or interests')}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </label>
             </section>
-            <div className="interest-filters" aria-label="Filter by interest">
+            <div className="interest-filters" aria-label={t('Filter by interest')}>
               {(['All', ...interestSchema.options] as const).map((item) => (
                 <button
                   key={item}
                   aria-pressed={interest === item}
                   onClick={() => setInterest(item)}
                 >
-                  {item === 'All' ? 'All groups' : item === 'Study' ? 'Study & exams' : item}
+                  {item === 'All'
+                    ? t('All groups')
+                    : item === 'Study'
+                      ? t('Study & exams')
+                      : t(item)}
                 </button>
               ))}
             </div>
@@ -230,24 +237,24 @@ export function GroupsWorkspace({
               <div className="section-heading">
                 <div>
                   <h2 id="groups-title" tabIndex={-1}>
-                    {view === 'mine' ? 'My groups' : 'Groups near you'}
+                    {view === 'mine' ? t('My groups') : t('Groups near you')}
                   </h2>
                   <p>
                     {view === 'mine'
-                      ? 'Your communities, all in one place.'
-                      : 'A shared interest. A familiar place. A fresh start.'}
+                      ? t('Your communities, all in one place.')
+                      : t('A shared interest. A familiar place. A fresh start.')}
                   </p>
                 </div>
                 <button className="secondary-button" onClick={openCreate}>
                   <Plus size={15} aria-hidden="true" />
-                  New group
+                  {t('New group')}
                 </button>
               </div>
               {live.error && (
                 <div className="auth-notice" role="alert">
-                  <span>{live.error}</span>
+                  <span>{t(live.error)}</span>
                   <button className="text-button" onClick={live.reload}>
-                    Retry groups
+                    {t('Retry groups')}
                   </button>
                 </div>
               )}
@@ -275,7 +282,7 @@ export function GroupsWorkspace({
                           onClick={() => void live.loadMore()}
                           disabled={live.moreLoading}
                         >
-                          {live.moreLoading ? 'Loading…' : 'Load more groups'}
+                          {live.moreLoading ? t('Loading…') : t('Load more groups')}
                         </button>
                       </div>
                     )}
@@ -286,21 +293,21 @@ export function GroupsWorkspace({
                       <Users size={28} aria-hidden="true" />
                       <h3>
                         {search || interest !== 'All'
-                          ? 'No matching groups'
+                          ? t('No matching groups')
                           : view === 'mine'
-                            ? 'No groups joined yet'
-                            : 'No groups here yet'}
+                            ? t('No groups joined yet')
+                            : t('No groups here yet')}
                       </h3>
                       <p>
                         {view === 'mine'
-                          ? 'Find a community in Explore, or start one of your own.'
-                          : 'Start a little community for people who share your interests.'}
+                          ? t('Find a community in Explore, or start one of your own.')
+                          : t('Start a little community for people who share your interests.')}
                       </p>
                       <button
                         className="secondary-button"
                         onClick={view === 'mine' ? explore : openCreate}
                       >
-                        {view === 'mine' ? 'Explore groups' : 'Start the first group'}
+                        {view === 'mine' ? t('Explore groups') : t('Start the first group')}
                       </button>
                     </div>
                   )
@@ -314,13 +321,13 @@ export function GroupsWorkspace({
                   aria-expanded={showExamples}
                   onClick={() => setShowExamples((value) => !value)}
                 >
-                  {showExamples ? 'Hide example communities' : 'See example communities'}
+                  {showExamples ? t('Hide example communities') : t('See example communities')}
                 </button>
                 {showExamples && (
                   <>
-                    <h2>Illustrative examples</h2>
+                    <h2>{t('Illustrative examples')}</h2>
                     <p className="feature-note">
-                      These are sample communities, not real groups or members.
+                      {t('These are sample communities, not real groups or members.')}
                     </p>
                     <div className="group-grid">
                       {groups.map((group) => (
@@ -334,7 +341,7 @@ export function GroupsWorkspace({
                     </div>
                     {!groups.length && (
                       <p className="feature-note">
-                        Try Dhampur or Sherkot to see example communities.
+                        {t('Try Dhampur or Sherkot to see example communities.')}
                       </p>
                     )}
                   </>
@@ -346,11 +353,12 @@ export function GroupsWorkspace({
                 <Users size={23} aria-hidden="true" />
               </span>
               <div>
-                <h2>Something missing? Start a little community.</h2>
-                <p>Your idea could be someone else’s reason to join in.</p>
+                <h2>{t('Something missing? Start a little community.')}</h2>
+                <p>{t('Your idea could be someone else’s reason to join in.')}</p>
               </div>
               <button className="secondary-button" onClick={openCreate}>
-                Create a group <Plus size={16} aria-hidden="true" />
+                {t('Create a group ')}
+                <Plus size={16} aria-hidden="true" />
               </button>
             </section>
           </>

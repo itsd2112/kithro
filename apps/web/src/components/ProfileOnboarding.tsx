@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { useRef, useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
@@ -48,6 +49,8 @@ const interestDetails = {
   Hobbies: { label: 'Hobbies', hint: 'Reading, art, gardening', icon: Sprout },
 };
 export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack }: Props) {
+  const { t } = useTranslation();
+
   const [displayName, setDisplayName] = useState(user.displayName),
     [locality, setLocality] = useState(user.locality ?? ''),
     [district, setDistrict] = useState(user.district ?? '');
@@ -135,29 +138,32 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
       {user.onboarded && (
         <button className="text-button" onClick={onBack}>
           <ArrowLeft size={16} />
-          Back to people
+          {t('Back to people')}
         </button>
       )}
-      <span className="eyebrow">{user.onboarded ? 'Your profile' : 'Welcome to Aaspaas'}</span>
+      <span className="eyebrow">
+        {user.onboarded ? t('Your profile') : t('Welcome to Aaspaas')}
+      </span>
       <h1 id="onboarding-title" ref={heading} tabIndex={-1}>
-        {user.onboarded ? 'A little about you.' : 'Let’s set up your profile.'}
+        {user.onboarded ? t('A little about you.') : t('Let’s set up your profile.')}
       </h1>
       <p className="onboarding-intro">
-        Your name, your area and what you enjoy. That’s enough to get started.
+        {t('Your name, your area and what you enjoy. That’s enough to get started.')}
       </p>
       <form onSubmit={submit} noValidate aria-busy={busy}>
         <fieldset disabled={busy}>
-          <legend className="sr-only">Your profile</legend>
+          <legend className="sr-only">{t('Your profile')}</legend>
           <section className="form-section" aria-labelledby="basics-title">
             <div className="form-section-heading">
               <span className="section-number">1</span>
               <div>
-                <h2 id="basics-title">Your details</h2>
-                <p>These details are needed to get started.</p>
+                <h2 id="basics-title">{t('Your details')}</h2>
+                <p>{t('These details are needed to get started.')}</p>
               </div>
             </div>
             <label className="form-label" htmlFor="display-name">
-              Your name <span className="label-translation">आपका नाम</span>
+              {t('Your name ')}
+              <span className="label-translation">आपका नाम</span>
             </label>
             <input
               id="display-name"
@@ -190,15 +196,15 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
             />
             <p className="field-hint">
               <ShieldCheck size={14} />
-              Town or village only. No home address or live location.
+              {t('Town or village only. No home address or live location.')}
             </p>
           </section>
           <fieldset
             className="interest-picker form-section"
             aria-describedby="interests-hint interests-error"
           >
-            <legend>2 · What are you interested in?</legend>
-            <p id="interests-hint">Choose one or more. Selected interests show a tick.</p>
+            <legend>{t('2 · What are you interested in?')}</legend>
+            <p id="interests-hint">{t('Choose one or more. Selected interests show a tick.')}</p>
             <div className="interest-tiles">
               {interestSchema.options.map((item) => {
                 const info = interestDetails[item],
@@ -235,8 +241,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                     />
                     <Icon size={20} aria-hidden="true" />
                     <span>
-                      <strong>{info.label}</strong>
-                      <small>{info.hint}</small>
+                      <strong>{t(info.label)}</strong>
+                      <small>{t(info.hint)}</small>
                     </span>
                     <Check className="interest-tick" size={17} aria-hidden="true" />
                   </label>
@@ -260,15 +266,16 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
           >
             <summary>
               <span>
-                <strong>3 · Connect with people nearby</strong>
-                <small>Optional · 18+ · You choose whether to appear</small>
+                <strong>{t('3 · Connect with people nearby')}</strong>
+                <small>{t('Optional · 18+ · You choose whether to appear')}</small>
               </span>
               <ChevronDown size={18} />
             </summary>
             <div className="connection-options-body">
               <p className="field-hint">
-                Want to send connection requests and chat? Add your birthday, then choose to appear
-                in People nearby. You can skip this and use groups.
+                {t(
+                  'Want to send connection requests and chat? Add your birthday, then choose to appear in People nearby. You can skip this and use groups.',
+                )}
               </p>
               <BirthDateField
                 value={birthDate}
@@ -281,11 +288,12 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               />
               <p className="field-hint" id="birth-date-hint">
                 {age === null
-                  ? 'Your full birthday stays private.'
-                  : `${age} years old · Full birthday stays private.`}
+                  ? t('Your full birthday stays private.')
+                  : t('{age} years old · Full birthday stays private.', { age: age! })}
               </p>
               <label className="form-label" htmlFor="gender">
-                Gender <span className="optional-label">Optional</span>
+                {t('Gender ')}
+                <span className="optional-label">{t('Optional')}</span>
               </label>
               <select
                 id="gender"
@@ -293,42 +301,42 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender | '')}
               >
-                <option value="">Choose or skip</option>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-                <option value="non_binary">Non-binary</option>
-                <option value="prefer_not_to_say">Prefer not to say</option>
+                <option value="">{t('Choose or skip')}</option>
+                <option value="female">{t('Female')}</option>
+                <option value="male">{t('Male')}</option>
+                <option value="non_binary">{t('Non-binary')}</option>
+                <option value="prefer_not_to_say">{t('Prefer not to say')}</option>
               </select>
               {isAdult ? (
                 <>
                   <label className="visibility-choice">
                     <input
                       type="checkbox"
-                      aria-label="Let people with shared interests find me"
+                      aria-label={t('Let people with shared interests find me')}
                       checked={discoverable}
                       onChange={(e) => setDiscoverable(e.target.checked)}
                     />
                     <span>
-                      <strong>Let people with shared interests find me</strong>
-                      <small>You can turn this off anytime.</small>
+                      <strong>{t('Let people with shared interests find me')}</strong>
+                      <small>{t('You can turn this off anytime.')}</small>
                     </span>
                   </label>
                   <p className="field-hint">
-                    Other opted-in adults can see your name, age, optional gender, area, interests
-                    and purpose. Email and birthday stay private. Existing accepted connections stay
-                    when you turn this off.
+                    {t(
+                      'Other opted-in adults can see your name, age, optional gender, area, interests and purpose. Email and birthday stay private. Existing accepted connections stay when you turn this off.',
+                    )}
                   </p>
                   {discoverable && (
                     <div className="discovery-extra">
                       <label className="form-label" htmlFor="connection-purpose">
-                        What would you like to do together?
+                        {t('What would you like to do together?')}
                       </label>
                       <textarea
                         id="connection-purpose"
                         rows={3}
                         maxLength={160}
                         value={connectionPurpose}
-                        placeholder="e.g. Practise SSC questions together in the evening."
+                        placeholder={t('e.g. Practise SSC questions together in the evening.')}
                         aria-required="true"
                         aria-invalid={Boolean(fields.connectionPurpose)}
                         aria-describedby="purpose-hint purpose-error"
@@ -338,13 +346,15 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                         }}
                       />
                       <div className="purpose-helper">
-                        <span id="purpose-hint">A short, clear purpose helps people connect.</span>
+                        <span id="purpose-hint">
+                          {t('A short, clear purpose helps people connect.')}
+                        </span>
                         <span>{connectionPurpose.length}/160</span>
                       </div>
                       <FieldError id="purpose-error" message={fields.connectionPurpose} />
                       <label className="form-label" htmlFor="connection-preference">
-                        Who would you like to connect with?{' '}
-                        <span className="optional-label">Optional</span>
+                        {t('Who would you like to connect with?')}{' '}
+                        <span className="optional-label">{t('Optional')}</span>
                       </label>
                       <select
                         id="connection-preference"
@@ -353,15 +363,16 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                           setConnectionPreference(e.target.value as ConnectionPreference | '')
                         }
                       >
-                        <option value="">No preference</option>
-                        <option value="any">Any gender</option>
-                        <option value="female">Women</option>
-                        <option value="male">Men</option>
-                        <option value="non_binary">Non-binary people</option>
+                        <option value="">{t('No preference')}</option>
+                        <option value="any">{t('Any gender')}</option>
+                        <option value="female">{t('Women')}</option>
+                        <option value="male">{t('Men')}</option>
+                        <option value="non_binary">{t('Non-binary people')}</option>
                       </select>
                       <p className="field-hint">
-                        Your preference stays private. Both people’s preferences apply. Chat opens
-                        only after the request is accepted.
+                        {t(
+                          'Your preference stays private. Both people’s preferences apply. Chat opens only after the request is accepted.',
+                        )}
                       </p>
                     </div>
                   )}
@@ -369,8 +380,8 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               ) : (
                 <p className="eligibility-hint">
                   {birthDate && age !== null
-                    ? 'People discovery and private chat start at 18. You can still join groups.'
-                    : 'Add a complete birthday showing you are 18+ to turn on people discovery.'}
+                    ? t('People discovery and private chat start at 18. You can still join groups.')
+                    : t('Add a complete birthday showing you are 18+ to turn on people discovery.')}
                 </p>
               )}
             </div>
@@ -378,28 +389,31 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
         </fieldset>
         {error && (
           <p className="form-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
         {Object.keys(fields).length > 0 && (
           <p className="sr-only" role="alert">
-            Please check the highlighted fields.
+            {t('Please check the highlighted fields.')}
           </p>
         )}
         <div className="form-save-bar">
           <p>
             {isAdult && discoverable
-              ? 'Your profile will appear in People nearby.'
-              : 'People discovery is off. You can enable it later.'}
+              ? t('Your profile will appear in People nearby.')
+              : t('People discovery is off. You can enable it later.')}
           </p>
           <button className="primary-button onboarding-submit" type="submit" disabled={busy}>
-            {busy ? 'Saving…' : user.onboarded ? 'Save changes' : 'Save & continue'}
+            {busy ? t('Saving…') : user.onboarded ? t('Save changes') : t('Save & continue')}
             <ArrowRight size={17} />
           </button>
         </div>
       </form>
       <div className="account-note">
-        <span>Signed in as {user.email}</span>
+        <span>
+          {t('Signed in as ')}
+          {user.email}
+        </span>
         <button
           className="text-button"
           disabled={busy}
@@ -416,7 +430,7 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
           }}
         >
           <LogOut size={14} />
-          Sign out
+          {t('Sign out')}
         </button>
       </div>
     </section>

@@ -4,7 +4,7 @@ The interface keeps the soft purple identity while making the next action explic
 
 ## Forms
 
-- Profile essentials come first: name → district → town/village → interests. Key location/name labels include Hindi hints. This is not a complete Hindi translation.
+- Profile essentials come first: name → district → town/village → interests. English and Hindi are available through a device-persisted selector. Hindi mode translates the form labels and validation text; canonical saved values and typed drafts stay unchanged. See [language support](language-and-usability.md).
 - District and town use native selects with consistent styling. The starter list covers the initial launch areas; “Other district” and “My town / village isn’t listed” allow any English or Hindi place name. A missing village is never a dead end. Both profile and group forms reuse the same controls.
 - Optional 18+ connection settings are in a clearly labelled disclosure. Existing birthday/discovery settings open it initially. Everyone can save the required profile details without completing this section.
 - Birthday uses separate day/month/year selectors plus a clear action. Incomplete, future and impossible dates show an inline error. DOB remains optional and server eligibility rules are unchanged.
@@ -53,3 +53,7 @@ Connection and group workspaces remain mounted after their first visit and are h
 Uncached queries show static, height-reserved placeholders; active lists are not cleared during background refresh. Counts retain their last known values instead of resetting to zero. A stable scrollbar gutter and non-changing tab font weights avoid horizontal shifts. The Groups area row keeps its height between Explore and My groups.
 
 Controlled browser testing used 350ms API delays: cached Chats, My connections and Groups return transitions had zero empty-content frames and no page animation. Real PostgreSQL browser checks also covered 205 contacts, retained expanded pages, group creation/membership, query isolation and logout cleanup.
+
+## English / हिंदी
+
+Before login, the header exposes the native language control. After login, it is available in Settings. A saved choice synchronizes across tabs and works for the current visit if storage is blocked. Core navigation, forms, discovery, requests, chat controls and safety flows are translated; user-authored names, messages and evidence are preserved. Hindi headings and narrow-screen header controls have dedicated spacing checks. Local native-device and resident testing remains part of the pilot.

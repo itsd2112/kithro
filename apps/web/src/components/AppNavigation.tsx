@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { Compass, MessageCircle, Users, UserRound } from 'lucide-react';
 export type AppSection = 'people' | 'connections' | 'groups' | 'profile';
 const sections = [
@@ -15,10 +16,12 @@ export function AppNavigation({
   onNavigate: (section: AppSection) => void;
   mobile?: boolean;
 }) {
+  const { t } = useTranslation();
+
   return (
     <nav
       className={mobile ? 'mobile-nav' : 'main-nav'}
-      aria-label={mobile ? 'Mobile navigation' : 'Main navigation'}
+      aria-label={mobile ? t('Mobile navigation') : t('Main navigation')}
     >
       {sections
         .filter((section) => mobile || section.id !== 'profile')
@@ -31,7 +34,7 @@ export function AppNavigation({
               onClick={() => onNavigate(section.id)}
             >
               {mobile && <Icon size={21} aria-hidden="true" />}
-              {mobile ? section.mobileLabel : section.label}
+              {t(mobile ? section.mobileLabel : section.label)}
             </button>
           );
         })}

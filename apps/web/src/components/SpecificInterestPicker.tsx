@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import {
   specificInterestCatalog,
   maxSpecificInterests,
@@ -16,16 +17,19 @@ export function SpecificInterestPicker({
   onChange: (value: SpecificInterest[]) => void;
   error?: string;
 }) {
+  const { t } = useTranslation();
+
   if (!categories.length) return null;
   return (
     <fieldset className="specific-picker" aria-describedby="specific-hint specific-error">
       <legend>
-        Any specific interests? <span className="optional-label">Optional</span>
+        {t('Any specific interests? ')}
+        <span className="optional-label">{t('Optional')}</span>
       </legend>
-      <p id="specific-hint">Choose a few to find more relevant people. You can skip this.</p>
+      <p id="specific-hint">{t('Choose a few to find more relevant people. You can skip this.')}</p>
       {categories.map((category) => (
         <fieldset className="specific-category" key={category}>
-          <legend>{category === 'Study' ? 'Study & exams' : category}</legend>
+          <legend>{category === 'Study' ? t('Study & exams') : t(category)}</legend>
           <div>
             {specificInterestCatalog
               .filter((item) => item.category === category)
@@ -52,7 +56,7 @@ export function SpecificInterestPicker({
                         )
                       }
                     />
-                    <span>{item.label}</span>
+                    <span>{t(item.label)}</span>
                   </label>
                 );
               })}
@@ -60,8 +64,9 @@ export function SpecificInterestPicker({
         </fieldset>
       ))}
       <p className="specific-count" role="status">
-        {selected.length}/{maxSpecificInterests} selected
-        {selected.length >= maxSpecificInterests ? ' · Unselect one to add another.' : ''}
+        {selected.length}/{maxSpecificInterests}
+        {t(' selected')}
+        {selected.length >= maxSpecificInterests ? t(' · Unselect one to add another.') : ''}
       </p>
       <FieldError id="specific-error" message={error} />
     </fieldset>

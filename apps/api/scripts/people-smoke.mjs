@@ -615,6 +615,8 @@ try {
   await read('/api/people', topicOwner)
     .query({ locality: topicTown, topic: 'ssc', cursor: ranked.nextCursor })
     .expect(400);
+  const hindiTopicSearch = await roster(topicOwner, { q: 'SSC की तैयारी', locality: topicTown });
+  assert.equal(hindiTopicSearch.people.length, 20);
   // Topic-aware searches also cover the full accepted-connection list.
   await write('post', `/api/people/${coder.id}/request`, topicOwner).expect(201);
   const topicRequest = (await list(coder)).incoming.find((p) => p.id === topicOwner.id);
@@ -625,6 +627,12 @@ try {
       .expect(200)
   ).body;
   assert.equal(topicConnection.items.length, 1);
+  const hindiConnection = (
+    await read('/api/connections', topicOwner)
+      .query({ section: 'connected', q: 'कोडिंग' })
+      .expect(200)
+  ).body;
+  assert.equal(hindiConnection.items[0].id, coder.id);
   assert.deepEqual(topicConnection.items[0].sharedSpecificInterests, ['coding']);
   // Legacy profile clients can omit the new field; category removal prunes stored children atomically.
   await repository.saveProfile(topicOwner.id, {

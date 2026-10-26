@@ -1,3 +1,5 @@
+import { LanguageSelector } from './components/LanguageSelector';
+import { useTranslation } from './i18n';
 import { ReportProvider } from './components/Reporting';
 import { AppNavigation, type AppSection } from './components/AppNavigation';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -29,6 +31,8 @@ const GroupsWorkspace = lazy(() =>
 );
 type View = AppSection | 'settings';
 export function App() {
+  const { t } = useTranslation();
+
   useAppearance();
   const auth = useAuth();
   const user = auth.session?.user;
@@ -249,11 +253,11 @@ export function App() {
   return (
     <ReportProvider key={user?.id ?? 'guest'} csrfToken={auth.session?.csrfToken ?? null}>
       <a href="#main-content" className="skip-link">
-        Skip to content
+        {t('Skip to content')}
       </a>
       <div className="preview-note">
-        <span className="preview-badge">Development preview</span>
-        <span>Local people. Shared purpose.</span>
+        <span className="preview-badge">{t('Development preview')}</span>
+        <span>{t('Local people. Shared purpose.')}</span>
       </div>
       <div className="app-shell people-shell">
         <header className="app-header">
@@ -264,7 +268,7 @@ export function App() {
               e.preventDefault();
               navigate('people');
             }}
-            aria-label="Aaspaas home"
+            aria-label={t('Aaspaas home')}
           >
             <AppLogo />
           </a>
@@ -272,6 +276,7 @@ export function App() {
             active={showProfile || view === 'settings' ? 'profile' : view}
             onNavigate={openSection}
           />
+          {!user && <LanguageSelector compact />}
           {user ? (
             <AccountMenu
               user={user}
@@ -284,26 +289,26 @@ export function App() {
             <button
               className="secondary-button sign-in"
               onClick={() => setSignIn(true)}
-              aria-label="Sign in"
+              aria-label={t('Sign in')}
             >
-              Sign in
+              {t('Sign in')}
             </button>
           )}
         </header>
         <main tabIndex={-1} ref={main} id="main-content" className="view-content">
           {notice && (
             <div className="auth-notice" role="status">
-              <span>{notice}</span>
+              <span>{t(notice)}</span>
               <button className="text-button" onClick={() => setNotice('')}>
-                Dismiss
+                {t('Dismiss')}
               </button>
             </div>
           )}
           {auth.error && (
             <div className="form-error" role="alert">
-              {auth.error}{' '}
+              {t(auth.error)}{' '}
               <button className="text-button" onClick={() => void auth.reload()}>
-                Retry sign in
+                {t('Retry sign in')}
               </button>
             </div>
           )}
@@ -331,7 +336,7 @@ export function App() {
             <div hidden={showProfile || view !== 'connections' || Boolean(chat)}>
               {error && (
                 <p className="form-error" role="alert">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               <ConnectionsWorkspace
@@ -395,17 +400,18 @@ export function App() {
               {view === 'people' && (
                 <section className={`people-hero ${user ? 'is-compact' : ''}`}>
                   <span className="eyebrow">
-                    <MapPin size={14} />A little closer to your people
+                    <MapPin size={14} />
+                    {t('A little closer to your people')}
                   </span>
                   <h1 tabIndex={-1}>
-                    Find your kind of people.
+                    {t('Find your kind of people.')}
                     <br />
-                    <em>Right here, nearby.</em>
+                    <em>{t('Right here, nearby.')}</em>
                   </h1>
                   <p>
-                    A study partner. A gym buddy. Someone to learn with.
-                    <br className="desktop-break" /> Find people around you who want to do the same
-                    things.
+                    {t('A study partner. A gym buddy. Someone to learn with.')}
+                    <br className="desktop-break" />
+                    {t(' Find people around you who want to do the same things.')}
                   </p>
                   {!user && (
                     <button
@@ -413,83 +419,89 @@ export function App() {
                       disabled={auth.loading}
                       onClick={() => setSignIn(true)}
                     >
-                      Find your people <ArrowRight size={16} />
+                      {t('Find your people ')}
+                      <ArrowRight size={16} />
                     </button>
                   )}
-                  <div className="purpose-notes" aria-label="Ways to connect">
+                  <div className="purpose-notes" aria-label={t('Ways to connect')}>
                     <span>
                       <BookOpen size={16} />
-                      Study together
+                      {t('Study together')}
                     </span>
                     <span>
                       <Dumbbell size={16} />
-                      Gym & fitness
+                      {t('Gym & fitness')}
                     </span>
                     <span>
                       <Users size={16} />
-                      Sports & hobbies
+                      {t('Sports & hobbies')}
                     </span>
                   </div>
                 </section>
               )}
               {auth.loading ? (
                 <p className="group-loading" role="status">
-                  Loading your account…
+                  {t('Loading your account…')}
                 </p>
               ) : !user ? (
                 <section className="people-intro">
-                  <h2>Start with something in common.</h2>
+                  <h2>{t('Start with something in common.')}</h2>
                   <div>
                     <article>
                       <span>01</span>
-                      <h3>Say what brings you here</h3>
-                      <p>Your town or village and a few interests are a good start.</p>
+                      <h3>{t('Say what brings you here')}</h3>
+                      <p>{t('Your town or village and a few interests are a good start.')}</p>
                     </article>
                     <article>
                       <span>02</span>
-                      <h3>Find a familiar interest</h3>
-                      <p>Adults can opt in to discover people with shared interests nearby.</p>
+                      <h3>{t('Find a familiar interest')}</h3>
+                      <p>
+                        {t('Adults can opt in to discover people with shared interests nearby.')}
+                      </p>
                     </article>
                     <article>
                       <span>03</span>
-                      <h3>Connect, then say hello</h3>
-                      <p>Send a request. Once accepted, your private conversation opens.</p>
+                      <h3>{t('Connect, then say hello')}</h3>
+                      <p>{t('Send a request. Once accepted, your private conversation opens.')}</p>
                     </article>
                   </div>
                   <button className="text-button" onClick={() => navigate('groups')}>
-                    Explore local groups <ArrowRight size={15} />
+                    {t('Explore local groups ')}
+                    <ArrowRight size={15} />
                   </button>
                 </section>
               ) : !adult ? (
                 <section className="empty-state">
                   <Users size={28} />
-                  <h2>There’s a place for you here.</h2>
+                  <h2>{t('There’s a place for you here.')}</h2>
                   <p>
-                    People discovery and private connections start at 18. Groups are open to you;
-                    add a date of birth in your profile if you’re 18+.
+                    {t(
+                      'People discovery and private connections start at 18. Groups are open to you; add a date of birth in your profile if you’re 18+.',
+                    )}
                   </p>
                   <div className="inline-actions">
                     <button className="primary-button" onClick={() => navigate('groups')}>
-                      Explore groups
+                      {t('Explore groups')}
                     </button>
                     <button className="secondary-button" onClick={profile}>
-                      Edit profile
+                      {t('Edit profile')}
                     </button>
                   </div>
                 </section>
               ) : view === 'connections' ? null : !eligible ? (
                 <section className="empty-state">
                   <Compass size={28} />
-                  <h2>Ready to meet your kind of people?</h2>
+                  <h2>{t('Ready to meet your kind of people?')}</h2>
                   <p>
-                    People discovery is off. Choose a purpose and turn it on in your profile to find
-                    other adults with shared interests.
+                    {t(
+                      'People discovery is off. Choose a purpose and turn it on in your profile to find other adults with shared interests.',
+                    )}
                   </p>
                   <button className="primary-button" onClick={profile}>
-                    Set up people discovery
+                    {t('Set up people discovery')}
                   </button>
                   <button className="text-button" onClick={() => navigate('groups')}>
-                    Explore groups
+                    {t('Explore groups')}
                   </button>
                 </section>
               ) : (
@@ -497,53 +509,53 @@ export function App() {
                   <div className="section-heading">
                     <div>
                       <h2 id="people-title" tabIndex={-1}>
-                        People with something in common
+                        {t('People with something in common')}
                       </h2>
-                      <p>Specific matches first. Your preferences work both ways.</p>
+                      <p>{t('Specific matches first. Your preferences work both ways.')}</p>
                     </div>
                     <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
-                      Refresh
+                      {t('Refresh')}
                     </button>
                   </div>
                   <div className="people-filters">
                     <label>
                       <span>
                         <MapPin size={14} />
-                        Area
+                        {t('Area')}
                       </span>
                       <select
-                        aria-label="People area"
+                        aria-label={t('People area')}
                         value={locality}
                         onChange={(e) => setArea(e.target.value)}
                       >
                         <option value={user.locality ?? ''}>
                           {user.locality} · {user.district}
                         </option>
-                        <option value="">All areas</option>
+                        <option value="">{t('All areas')}</option>
                       </select>
                     </label>
                     <label className="specific-filter">
-                      <span>Specific interest</span>
+                      <span>{t('Specific interest')}</span>
                       <select
-                        aria-label="Specific interest"
+                        aria-label={t('Specific interest')}
                         value={topic}
                         onChange={(event) =>
                           setTopic(event.target.value as SpecificInterest | 'All')
                         }
                       >
-                        <option value="All">All specific interests</option>
+                        <option value="All">{t('All specific interests')}</option>
                         {interestSchema.options
                           .filter((category) => interest === 'All' || category === interest)
                           .map((category) => (
                             <optgroup
                               key={category}
-                              label={category === 'Study' ? 'Study & exams' : category}
+                              label={category === 'Study' ? 'Study & exams' : t(category)}
                             >
                               {specificInterestCatalog
                                 .filter((item) => item.category === category)
                                 .map((item) => (
                                   <option key={item.id} value={item.id}>
-                                    {item.label}
+                                    {t(item.label)}
                                   </option>
                                 ))}
                             </optgroup>
@@ -553,7 +565,7 @@ export function App() {
                     <label className="people-search">
                       <span>
                         <Search size={14} />
-                        Search people or purpose
+                        {t('Search people or purpose')}
                       </span>
                       <input
                         type="search"
@@ -561,7 +573,7 @@ export function App() {
                         autoComplete="off"
                         maxLength={100}
                         value={search}
-                        placeholder="e.g. SSC practice, running…"
+                        placeholder={t('e.g. SSC practice, running…')}
                         onChange={(e) => setSearch(e.target.value)}
                       />
                     </label>
@@ -569,7 +581,7 @@ export function App() {
                   <div
                     className="interest-filters"
                     role="group"
-                    aria-label="Filter people by interest"
+                    aria-label={t('Filter people by interest')}
                   >
                     {(['All', ...interestSchema.options] as const).map((i) => (
                       <button
@@ -583,7 +595,11 @@ export function App() {
                           }
                         }}
                       >
-                        {i === 'All' ? 'Shared interests' : i === 'Study' ? 'Study & exams' : i}
+                        {i === 'All'
+                          ? t('Shared interests')
+                          : i === 'Study'
+                            ? t('Study & exams')
+                            : t(i)}
                       </button>
                     ))}
                   </div>
@@ -596,14 +612,14 @@ export function App() {
                         setTopic('All');
                       }}
                     >
-                      Clear search & filters
+                      {t('Clear search & filters')}
                     </button>
                   )}
                   {error ? (
                     <div className="form-error" role="alert">
-                      {error}{' '}
+                      {t(error)}{' '}
                       <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
-                        Retry
+                        {t('Retry')}
                       </button>
                     </div>
                   ) : loading ? (
@@ -618,7 +634,7 @@ export function App() {
                             disabled={moreLoading}
                             onClick={() => void loadMore()}
                           >
-                            {moreLoading ? 'Loading…' : 'Load more people'}
+                            {moreLoading ? t('Loading…') : t('Load more people')}
                           </button>
                         </div>
                       )}
@@ -626,19 +642,21 @@ export function App() {
                   ) : (
                     <div className="empty-state">
                       <Users size={28} />
-                      <h3>No matching people yet</h3>
+                      <h3>{t('No matching people yet')}</h3>
                       <p>
-                        As more people nearby opt in, you’ll find them here. Try all areas or
-                        explore a local group meanwhile.
+                        {t(
+                          'As more people nearby opt in, you’ll find them here. Try all areas or explore a local group meanwhile.',
+                        )}
                       </p>
                       <button className="secondary-button" onClick={() => navigate('groups')}>
-                        Explore groups
+                        {t('Explore groups')}
                       </button>
                     </div>
                   )}
                   <p className="feature-note people-privacy">
-                    You’re visible to other opted-in adults. Manage visibility and preferences in
-                    your profile.
+                    {t(
+                      'You’re visible to other opted-in adults. Manage visibility and preferences in your profile.',
+                    )}
                   </p>
                 </section>
               )}
@@ -646,9 +664,9 @@ export function App() {
           )}
         </main>
         <footer className="app-footer">
-          <span>Aaspaas · Local people. Shared purpose.</span>
+          <span>{t('Aaspaas · Local people. Shared purpose.')}</span>
           <button className="text-button" onClick={() => navigate('groups')}>
-            Explore groups
+            {t('Explore groups')}
           </button>
         </footer>
         <AppNavigation
@@ -673,7 +691,7 @@ export function App() {
         <SignInDialog
           configured={auth.session?.googleConfigured ?? false}
           loading={auth.loading}
-          error={auth.error}
+          error={t(auth.error)}
           onRetry={() => void auth.reload()}
           onClose={() => setSignIn(false)}
         />

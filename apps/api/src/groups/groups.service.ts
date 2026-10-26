@@ -209,6 +209,7 @@ export class GroupsService {
       ...row,
       body: row.hiddenAt ? 'Message removed by moderation.' : row.body,
       mine: row.senderId === actorId,
+      removed: Boolean(row.hiddenAt),
       createdAt: row.createdAt.toISOString(),
     });
   }

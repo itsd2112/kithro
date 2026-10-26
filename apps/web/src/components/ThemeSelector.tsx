@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, Monitor, Moon, Sun } from 'lucide-react';
 type Preference = 'system' | 'light' | 'dark';
@@ -38,6 +39,8 @@ export function useAppearance() {
 }
 
 export function ThemeSelector() {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -88,7 +91,9 @@ export function ThemeSelector() {
         ref={trigger}
         className="theme-trigger"
         type="button"
-        aria-label={`Appearance: ${mode.charAt(0).toUpperCase() + mode.slice(1)}`}
+        aria-label={t('Appearance: {mode}', {
+          mode: t(mode.charAt(0).toUpperCase() + mode.slice(1)),
+        })}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -101,7 +106,7 @@ export function ThemeSelector() {
         }}
       >
         <Icon size={16} aria-hidden="true" />
-        <span>{mode.charAt(0).toUpperCase() + mode.slice(1)}</span>
+        <span>{t(mode.charAt(0).toUpperCase() + mode.slice(1))}</span>
         <ChevronDown className="theme-chevron" size={14} aria-hidden="true" />
       </button>
       {open && (
@@ -110,7 +115,7 @@ export function ThemeSelector() {
           id={menuId}
           className="theme-menu"
           role="menu"
-          aria-label="Appearance"
+          aria-label={t('Appearance')}
           onKeyDown={(event) => {
             const items = [
               ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'),
@@ -162,7 +167,7 @@ export function ThemeSelector() {
             }
           }}
         >
-          <p className="theme-menu-title">Appearance</p>
+          <p className="theme-menu-title">{t('Appearance')}</p>
           {choices.map((choice) => {
             const OptionIcon = choice.icon;
             return (
@@ -179,8 +184,8 @@ export function ThemeSelector() {
                   <OptionIcon size={18} aria-hidden="true" />
                 </span>
                 <span className="theme-option-copy">
-                  <strong>{choice.label}</strong>
-                  <small>{choice.detail}</small>
+                  <strong>{t(choice.label)}</strong>
+                  <small>{t(choice.detail)}</small>
                 </span>
                 <Check className="theme-option-check" size={16} aria-hidden="true" />
               </button>

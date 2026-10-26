@@ -1,6 +1,9 @@
+import { useTranslation } from '../i18n';
 import wordmark from '../assets/aaspaas-wordmark.webp';
 
 export function AppLogo() {
+  const { t } = useTranslation();
+
   return (
     <>
       <svg
@@ -40,7 +43,7 @@ export function AppLogo() {
           </filter>
         </defs>
       </svg>
-      <img className="app-wordmark" src={wordmark} width="160" height="54" alt="Aaspaas" />
+      <img className="app-wordmark" src={wordmark} width="160" height="54" alt={t('Aaspaas')} />
     </>
   );
 }

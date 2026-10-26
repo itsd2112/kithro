@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, LogOut, Settings, UserRound } from 'lucide-react';
 import type { AccountProfile } from '@aaspaas/contracts';
@@ -14,6 +15,8 @@ export function AccountMenu({
   onSettings: () => void;
   onLogOut: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
@@ -51,7 +54,7 @@ export function AccountMenu({
         ref={trigger}
         className="profile-button account-trigger"
         type="button"
-        aria-label={`Account menu for ${user.displayName}`}
+        aria-label={t('Account menu for {name}', { name: user.displayName })}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -75,7 +78,7 @@ export function AccountMenu({
           className="account-popover"
           id={id}
           role="menu"
-          aria-label="Your account"
+          aria-label={t('Your account')}
           onKeyDown={(event) => {
             const items = [
               ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
@@ -124,7 +127,7 @@ export function AccountMenu({
         >
           <div className="account-summary" role="presentation">
             <strong>{user.displayName}</strong>
-            <span>{user.locality ?? 'Your Aaspaas account'}</span>
+            <span>{user.locality ?? t('Your Aaspaas account')}</span>
           </div>
           <button
             type="button"
@@ -135,7 +138,7 @@ export function AccountMenu({
             onClick={() => visit(onProfile)}
           >
             <UserRound size={17} aria-hidden="true" />
-            <span>My profile</span>
+            <span>{t('My profile')}</span>
           </button>
           <button
             type="button"
@@ -146,7 +149,7 @@ export function AccountMenu({
             onClick={() => visit(onSettings)}
           >
             <Settings size={17} aria-hidden="true" />
-            <span>Settings</span>
+            <span>{t('Settings')}</span>
           </button>
           <div className="account-menu-divider" role="separator" />
           <button
@@ -169,11 +172,11 @@ export function AccountMenu({
             }}
           >
             <LogOut size={17} aria-hidden="true" />
-            <span>{busy ? 'Logging out…' : 'Log out'}</span>
+            <span>{busy ? t('Logging out…') : t('Log out')}</span>
           </button>
           {error && (
             <p className="account-menu-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { ReportButton } from './Reporting';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
@@ -14,6 +15,8 @@ export function DirectChat({
   onBack: () => void;
   onRevoked: (message: string) => void;
 }) {
+  const { t, locale } = useTranslation();
+
   const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [generation, setGeneration] = useState<number | null>(null);
   const [earlier, setEarlier] = useState(false);
@@ -170,7 +173,7 @@ export function DirectChat({
     <section ref={chatHeading} className="direct-chat" aria-labelledby="chat-title">
       <button className="text-button" onClick={onBack}>
         <ArrowLeft size={16} />
-        Connections
+        {t('Connections')}
       </button>
       <div className="chat-heading">
         <span className="person-avatar" aria-hidden="true">
@@ -181,17 +184,18 @@ export function DirectChat({
             {person.displayName}
           </h1>
           <p>
-            {person.locality} · Connected over{' '}
+            {person.locality}
+            {t(' · Connected over')}{' '}
             {(person.sharedSpecificInterests.length
-              ? person.sharedSpecificInterests.map(specificInterestLabel).join(', ')
-              : person.sharedInterests.join(', ')) || 'shared interests'}
+              ? person.sharedSpecificInterests.map((id) => t(specificInterestLabel(id))).join(', ')
+              : person.sharedInterests.map((i) => t(i)).join(', ')) || t('shared interests')}
           </p>
         </div>
       </div>
-      <p className="chat-note">Private conversation · Messages refresh every few seconds.</p>
+      <p className="chat-note">{t('Private conversation · Messages refresh every few seconds.')}</p>
       {earlier && (
         <button className="text-button" disabled={moreBusy} onClick={() => void loadEarlier()}>
-          {moreBusy ? 'Loading…' : 'Load earlier messages'}
+          {moreBusy ? t('Loading…') : t('Load earlier messages')}
         </button>
       )}
       <div
@@ -202,29 +206,31 @@ export function DirectChat({
         }}
         className="direct-messages"
         role="log"
-        aria-label={`Messages with ${person.displayName}`}
+        aria-label={t('Messages with {name}', { name: person.displayName })}
         aria-live="polite"
       >
         {generation === null ? (
-          <p>Opening conversation…</p>
+          <p>{t('Opening conversation…')}</p>
         ) : !messages.length ? (
-          <p className="chat-empty">Say hello. A shared interest is a good place to start.</p>
+          <p className="chat-empty">
+            {t('Say hello. A shared interest is a good place to start.')}
+          </p>
         ) : (
           messages.map((m) => (
             <article key={m.id} className={`message-bubble ${m.mine ? 'is-mine' : ''}`}>
-              <p>{m.body}</p>
+              <p>{m.removed ? t('Message removed by moderation.') : m.body}</p>
               <time dateTime={m.createdAt}>
-                {new Date(m.createdAt).toLocaleTimeString('en-IN', {
+                {new Date(m.createdAt).toLocaleTimeString(locale, {
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
               </time>
-              {!m.mine && m.body !== 'Message removed by moderation.' && (
+              {!m.mine && !m.removed && (
                 <ReportButton
                   className="message-report-button"
                   type="direct_message"
                   targetId={m.id}
-                  label={`message from ${person.displayName}`}
+                  label={t('message from {name}', { name: person.displayName })}
                 />
               )}
             </article>
@@ -233,15 +239,15 @@ export function DirectChat({
       </div>
       {error && (
         <div className="form-error" role="alert">
-          {error}{' '}
+          {t(error)}{' '}
           <button className="text-button" onClick={() => setReadAttempt((v) => v + 1)}>
-            Retry
+            {t('Retry')}
           </button>
         </div>
       )}
       <form className="message-compose" onSubmit={submit}>
         <label className="sr-only" htmlFor="direct-message">
-          Message
+          {t('Message')}
         </label>
         <textarea
           id="direct-message"
@@ -255,7 +261,7 @@ export function DirectChat({
           rows={2}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Write a message…"
+          placeholder={t('Write a message…')}
           disabled={busy || generation === null}
         />
         <button
@@ -264,7 +270,7 @@ export function DirectChat({
           type="submit"
         >
           <Send size={16} />
-          {busy ? 'Sending…' : 'Send'}
+          {busy ? t('Sending…') : t('Send')}
         </button>
       </form>
     </section>

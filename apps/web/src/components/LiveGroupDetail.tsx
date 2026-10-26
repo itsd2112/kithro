@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { ReportButton } from './Reporting';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Users, MapPin, Check, MessageCircle } from 'lucide-react';
@@ -19,6 +20,8 @@ export function LiveGroupDetail({
   onSignIn: () => void;
   onUpdated: (group: CommunityGroup) => void;
 }) {
+  const { t } = useTranslation();
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [unavailable, setUnavailable] = useState(false);
@@ -46,11 +49,11 @@ export function LiveGroupDetail({
       <section className="live-group">
         <button className="text-button" onClick={onClose}>
           <ArrowLeft size={17} />
-          Back to groups
+          {t('Back to groups')}
         </button>
-        <h1>This group is unavailable</h1>
+        <h1>{t('This group is unavailable')}</h1>
         <p className="form-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       </section>
     );
@@ -58,9 +61,12 @@ export function LiveGroupDetail({
     <section className="live-group" aria-labelledby="live-group-title">
       <button className="text-button" onClick={onClose}>
         <ArrowLeft size={17} aria-hidden="true" />
-        Back to groups
+        {t('Back to groups')}
       </button>
-      <span className="eyebrow">{group.interest} community</span>
+      <span className="eyebrow">
+        {t(group.interest)}
+        {t(' community')}
+      </span>
       <h1 id="live-group-title" ref={heading} tabIndex={-1}>
         {group.name}
       </h1>
@@ -71,13 +77,13 @@ export function LiveGroupDetail({
         </span>
         <span>
           <Users size={15} aria-hidden="true" />
-          {group.members} {group.members === 1 ? 'member' : 'members'}
+          {group.members} {group.members === 1 ? t('member') : t('members')}
         </span>
       </div>
       <p className="live-group-description">{group.description}</p>
       {group.membership !== 'owner' && (
         <ReportButton type="group" targetId={group.id} label={group.name}>
-          Report group
+          {t('Report group')}
         </ReportButton>
       )}
       <div className="membership-actions">
@@ -85,7 +91,7 @@ export function LiveGroupDetail({
           <>
             <span className="membership-badge">
               <Check size={15} aria-hidden="true" />
-              {group.membership === 'owner' ? 'You created this group' : 'You’re a member'}
+              {group.membership === 'owner' ? t('You created this group') : t('You’re a member')}
             </span>
             {group.membership === 'member' && (
               <button
@@ -93,19 +99,19 @@ export function LiveGroupDetail({
                 disabled={busy}
                 onClick={() => void membership(false)}
               >
-                {busy ? 'Updating…' : 'Leave group'}
+                {busy ? t('Updating…') : t('Leave group')}
               </button>
             )}
           </>
         ) : (
           <button className="primary-button" disabled={busy} onClick={() => void membership(true)}>
-            {busy ? 'Joining…' : csrfToken ? 'Join group' : 'Sign in to join'}
+            {busy ? t('Joining…') : csrfToken ? t('Join group') : t('Sign in to join')}
           </button>
         )}
       </div>
       {error && (
         <p className="form-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
       {group.membership && csrfToken ? (
@@ -124,8 +130,8 @@ export function LiveGroupDetail({
         <div className="coming-next">
           <MessageCircle size={22} aria-hidden="true" />
           <div>
-            <h2>Talk with your group.</h2>
-            <p>Join this group to read and send messages.</p>
+            <h2>{t('Talk with your group.')}</h2>
+            <p>{t('Join this group to read and send messages.')}</p>
           </div>
         </div>
       )}

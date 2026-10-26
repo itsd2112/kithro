@@ -3540,3 +3540,89 @@ summary:focus-visible {
     align-items: stretch;
   }
 }
+
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.language-selector select {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  padding: 9px 24px 9px 10px;
+  min-height: 44px;
+  font-size: 13px;
+  max-width: 120px;
+}
+.app-header > .language-selector {
+  margin-left: auto;
+}
+.app-header .language-selector select {
+  background: transparent;
+}
+html[lang='hi'] {
+  font-family: 'Nirmala UI', 'Kohinoor Devanagari', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+html[lang='hi'] h1,
+html[lang='hi'] h2,
+html[lang='hi'] h3 {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+html[lang='hi'] .label-translation {
+  display: none;
+}
+html[lang='hi'] .main-nav {
+  gap: 18px;
+  margin-right: 0;
+}
+html[lang='hi'] .main-nav button {
+  white-space: nowrap;
+}
+html[lang='hi'] .mobile-nav button {
+  line-height: 1.6;
+}
+@media (max-width: 640px) {
+  .app-header {
+    gap: 10px;
+  }
+  .app-header .brand-link {
+    width: 116px;
+  }
+  .app-header .language-selector {
+    gap: 0;
+  }
+  .app-header .language-selector > svg {
+    display: none;
+  }
+  .app-header .language-selector select {
+    max-width: 93px;
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+  html[lang='hi'] .people-hero h1 {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+  html[lang='hi'] .main-nav button,
+  html[lang='hi'] .secondary-button,
+  html[lang='hi'] .primary-button {
+    line-height: 1.5;
+  }
+}
+@media (max-width: 380px) {
+  .app-header {
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .app-header .brand-link {
+    width: 100px;
+  }
+  .app-header .sign-in {
+    padding-inline: 8px;
+    margin-left: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { ModerationReport, ModerationAction } from '@aaspaas/contracts';
 import { fetchReports, reviewReport } from '../lib/moderation';
@@ -23,6 +24,8 @@ const explanations: Record<ModerationAction, string> = {
   restore_account: 'Allow this account to sign in again. Previous sessions remain revoked.',
 };
 export function ModerationPanel({ csrfToken }: { csrfToken: string }) {
+  const { t, locale } = useTranslation();
+
   const [status, setStatus] = useState('open'),
     [rows, setRows] = useState<ModerationReport[]>([]),
     [cursor, setCursor] = useState<string | null>(null),
@@ -73,67 +76,81 @@ export function ModerationPanel({ csrfToken }: { csrfToken: string }) {
   return (
     <section className="moderation-panel" aria-labelledby="moderation-title">
       <div className="section-heading">
-        <h2 id="moderation-title">Moderation reports</h2>
+        <h2 id="moderation-title">{t('Moderation reports')}</h2>
         <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
-          Refresh reports
+          {t('Refresh reports')}
         </button>
       </div>
       <p className="field-hint">
-        Reported content only. Review the evidence before taking action. Every action is recorded.
+        {t(
+          'Reported content only. Review the evidence before taking action. Every action is recorded.',
+        )}
       </p>
       <div className="moderation-filter">
-        <label htmlFor="moderation-status">Report status</label>
+        <label htmlFor="moderation-status">{t('Report status')}</label>
         <select
           id="moderation-status"
           value={status}
           disabled={busy}
           onChange={(e) => setStatus(e.target.value)}
         >
-          <option value="open">Needs review</option>
-          <option value="resolved">Action taken</option>
-          <option value="dismissed">Dismissed</option>
+          <option value="open">{t('Needs review')}</option>
+          <option value="resolved">{t('Action taken')}</option>
+          <option value="dismissed">{t('Dismissed')}</option>
         </select>
       </div>
       {error && (
         <p className="form-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
       {loading ? (
-        <p role="status">Loading reports…</p>
+        <p role="status">{t('Loading reports…')}</p>
       ) : !rows.length && !error ? (
-        <p className="empty-state">No reports in this section.</p>
+        <p className="empty-state">{t('No reports in this section.')}</p>
       ) : (
         rows.map((r) => (
           <article className="moderation-report" key={r.id}>
             <div>
-              <span className="eyebrow">{r.type.replaceAll('_', ' ')}</span>
+              <span className="eyebrow">
+                {t(
+                  {
+                    person: 'Person',
+                    group: 'Group',
+                    direct_message: 'Direct message',
+                    group_message: 'Group message',
+                  }[r.type],
+                )}
+              </span>
               <h3>{r.evidence.label}</h3>
               <p>
-                {reasonLabels[r.reason]} · {new Date(r.createdAt).toLocaleString('en-IN')}
+                {t(reasonLabels[r.reason])} · {new Date(r.createdAt).toLocaleString(locale)}
               </p>
             </div>
             {r.evidence.body && <blockquote>{r.evidence.body}</blockquote>}
             {r.details && (
               <p>
-                <strong>Reporter’s note: </strong>
+                <strong>{t('Reporter’s note: ')}</strong>
                 {r.details}
               </p>
             )}
             {r.history.length > 0 && (
               <details>
-                <summary>Review history ({r.history.length})</summary>
+                <summary>
+                  {t('Review history (')}
+                  {r.history.length})
+                </summary>
                 {r.history.map((h, i) => (
                   <p key={i}>
-                    {labels[h.action as ModerationAction] ?? h.action} · {h.note} ·{' '}
-                    {new Date(h.createdAt).toLocaleString('en-IN')}
+                    {t(labels[h.action as ModerationAction] ?? h.action)} · {h.note} ·{' '}
+                    {new Date(h.createdAt).toLocaleString(locale)}
                   </p>
                 ))}
               </details>
             )}
             {r.actions.length > 0 && (
               <button className="secondary-button" onClick={() => setReview(r)}>
-                Review report
+                {t('Review report')}
               </button>
             )}
           </article>
@@ -141,7 +158,7 @@ export function ModerationPanel({ csrfToken }: { csrfToken: string }) {
       )}
       {cursor && (
         <button className="secondary-button" disabled={busy} onClick={() => void more()}>
-          {busy ? 'Loading…' : 'Load more reports'}
+          {busy ? t('Loading…') : t('Load more reports')}
         </button>
       )}
       {review && (
@@ -169,6 +186,8 @@ function ReviewDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
+
   const dialog = useRef<HTMLDialogElement>(null);
   useDialog(dialog);
   const [action, setAction] = useState<ModerationAction>(report.actions[0]!),
@@ -185,7 +204,7 @@ function ReviewDialog({
         else onClose();
       }}
     >
-      <h2 id="review-title">Review report</h2>
+      <h2 id="review-title">{t('Review report')}</h2>
       <p>{report.evidence.label}</p>
       <form
         onSubmit={async (e) => {
@@ -203,7 +222,7 @@ function ReviewDialog({
           }
         }}
       >
-        <label htmlFor="review-action">Action</label>
+        <label htmlFor="review-action">{t('Action')}</label>
         <select
           id="review-action"
           data-initial-focus
@@ -213,12 +232,12 @@ function ReviewDialog({
         >
           {report.actions.map((a) => (
             <option key={a} value={a}>
-              {labels[a]}
+              {t(labels[a])}
             </option>
           ))}
         </select>
-        <p className="field-hint">{explanations[action]}</p>
-        <label htmlFor="review-note">Review note</label>
+        <p className="field-hint">{t(explanations[action])}</p>
+        <label htmlFor="review-note">{t('Review note')}</label>
         <textarea
           id="review-note"
           rows={3}
@@ -229,18 +248,18 @@ function ReviewDialog({
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-        <p className="field-hint">This note stays in the moderator review history.</p>
+        <p className="field-hint">{t('This note stays in the moderator review history.')}</p>
         {error && (
           <p className="form-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
         <div className="confirm-actions">
           <button type="button" className="secondary-button" disabled={busy} onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button className="primary-button" disabled={busy || note.trim().length < 5}>
-            {busy ? 'Saving…' : 'Confirm action'}
+            {busy ? t('Saving…') : t('Confirm action')}
           </button>
         </div>
       </form>

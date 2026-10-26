@@ -60,7 +60,11 @@ const messageQuery = z
   .refine((v) => v.after === undefined || v.before === undefined);
 const specificSearch = (query: string): SQL | undefined => {
   const ids = specificInterestCatalog
-    .filter((item) => item.label.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+    .filter((item) =>
+      [item.label, item.labelHi].some((label) =>
+        label.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
+      ),
+    )
     .map((item) => item.id);
   return ids.length
     ? sql`${profiles.specificInterests} && ARRAY[${sql.join(
@@ -469,8 +473,9 @@ export class PeopleService {
           lastMessage: sql<{
             body: string;
             mine: boolean;
+            removed: boolean;
             createdAt: string;
-          } | null>`(SELECT json_build_object('body',CASE WHEN dm.hidden_at IS NOT NULL THEN 'Message removed by moderation.' ELSE left(dm.body,160) END,'mine',dm.sender_id=${actor},'createdAt',dm.created_at) FROM direct_messages dm WHERE ${connections.state}='accepted' AND dm.connection_id=${connections.id} AND dm.generation=${connections.generation} AND dm.sequence=${connections.latestSequence})`,
+          } | null>`(SELECT json_build_object('body',CASE WHEN dm.hidden_at IS NOT NULL THEN 'Message removed by moderation.' ELSE left(dm.body,160) END,'mine',dm.sender_id=${actor},'removed',dm.hidden_at IS NOT NULL,'createdAt',dm.created_at) FROM direct_messages dm WHERE ${connections.state}='accepted' AND dm.connection_id=${connections.id} AND dm.generation=${connections.generation} AND dm.sequence=${connections.latestSequence})`,
         })
         .from(connections)
         .innerJoin(profiles, partner)
@@ -637,6 +642,7 @@ export class PeopleService {
       sequence: row.sequence,
       body: row.hiddenAt ? 'Message removed by moderation.' : row.body,
       mine: row.senderId === actor,
+      removed: Boolean(row.hiddenAt),
       createdAt: row.createdAt.toISOString(),
     };
   }

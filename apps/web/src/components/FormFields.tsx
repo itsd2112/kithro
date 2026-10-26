@@ -1,10 +1,13 @@
+import { useTranslation } from '../i18n';
 import { useState } from 'react';
 import { indiaCalendarDate } from '@aaspaas/contracts';
 export type FieldErrors = Record<string, string>;
 export function FieldError({ id, message }: { id: string; message?: string }) {
+  const { t } = useTranslation();
+
   return message ? (
     <p className="field-error" id={id}>
-      {message}
+      {t(message)}
     </p>
   ) : null;
 }
@@ -37,6 +40,8 @@ export function LocationFields({
   onDistrict: (value: string) => void;
   errors?: FieldErrors;
 }) {
+  const { t } = useTranslation();
+
   const id = (name: string) => (prefix ? `${prefix}-${name}` : name);
   const knownDistrict = Object.hasOwn(towns, district);
   const options = towns[district] ?? [];
@@ -46,7 +51,8 @@ export function LocationFields({
     <div className="form-row location-fields">
       <div>
         <label className="form-label" htmlFor={id('district-select')}>
-          District <span className="label-translation">ज़िला</span>
+          {t('District ')}
+          <span className="label-translation">ज़िला</span>
         </label>
         <select
           id={id('district-select')}
@@ -62,18 +68,18 @@ export function LocationFields({
             if (!customTown) onLocality('');
           }}
         >
-          <option value="">Choose district</option>
+          <option value="">{t('Choose district')}</option>
           {Object.keys(towns).map((v) => (
             <option key={v} value={v}>
-              {v}
+              {t(v)}
             </option>
           ))}
-          <option value="other">Other district — type its name</option>
+          <option value="other">{t('Other district — type its name')}</option>
         </select>
         {customDistrict && (
           <>
             <label className="form-label custom-location-label" htmlFor={id('district')}>
-              Your district name
+              {t('Your district name')}
             </label>
             <input
               id={id('district')}
@@ -81,7 +87,7 @@ export function LocationFields({
               autoComplete="address-level2"
               value={district}
               maxLength={100}
-              placeholder="Type your district"
+              placeholder={t('Type your district')}
               aria-invalid={Boolean(errors.district)}
               aria-describedby={errors.district ? id('district-error') : undefined}
               onChange={(e) => onDistrict(e.target.value)}
@@ -92,7 +98,8 @@ export function LocationFields({
       </div>
       <div>
         <label className="form-label" htmlFor={id('locality-select')}>
-          Town or village <span className="label-translation">शहर / गाँव</span>
+          {t('Town or village ')}
+          <span className="label-translation">शहर / गाँव</span>
         </label>
         <select
           id={id('locality-select')}
@@ -107,18 +114,18 @@ export function LocationFields({
             onLocality(value === 'other' ? '' : value);
           }}
         >
-          <option value="">Choose town or village</option>
+          <option value="">{t('Choose town or village')}</option>
           {options.map((v) => (
             <option key={v} value={v}>
-              {v}
+              {t(v)}
             </option>
           ))}
-          <option value="other">My town / village isn’t listed</option>
+          <option value="other">{t('My town / village isn’t listed')}</option>
         </select>
         {customTown && (
           <>
             <label className="form-label custom-location-label" htmlFor={id('locality')}>
-              Your town or village name
+              {t('Your town or village name')}
             </label>
             <input
               id={id('locality')}
@@ -126,7 +133,7 @@ export function LocationFields({
               autoComplete="address-level3"
               value={locality}
               maxLength={100}
-              placeholder="Type in English or Hindi"
+              placeholder={t('Type in English or Hindi')}
               aria-invalid={Boolean(errors.locality)}
               aria-describedby={`${id('locality-hint')}${errors.locality ? ' ' + id('locality-error') : ''}`}
               onChange={(e) => onLocality(e.target.value)}
@@ -134,7 +141,7 @@ export function LocationFields({
           </>
         )}
         <p className="field-hint" id={id('locality-hint')}>
-          Not listed? Choose the last option and type its name.
+          {t('Not listed? Choose the last option and type its name.')}
         </p>
         <FieldError id={id('locality-error')} message={errors.locality} />
       </div>
@@ -150,6 +157,8 @@ export function BirthDateField({
   onChange: (value: string) => void;
   error?: string;
 }) {
+  const { t } = useTranslation();
+
   const parts = value.split('-');
   const year = parts[0] ?? '',
     month = parts[1] ?? '',
@@ -163,7 +172,8 @@ export function BirthDateField({
   return (
     <fieldset className="birthday-field">
       <legend className="form-label">
-        Date of birth <span className="optional-label">Optional · जन्म तिथि</span>
+        {t('Date of birth ')}
+        <span className="optional-label">{t('Optional · जन्म तिथि')}</span>
       </legend>
       <div className="birthday-selects">
         {[
@@ -207,7 +217,7 @@ export function BirthDateField({
         ].map((item) => (
           <div key={item.label}>
             <label className="sr-only" htmlFor={`birth-${item.label.toLowerCase()}`}>
-              Birth {item.label.toLowerCase()}
+              {t('Birth ' + item.label.toLowerCase())}
             </label>
             <select
               id={`birth-${item.label.toLowerCase()}`}
@@ -216,10 +226,10 @@ export function BirthDateField({
               aria-describedby={error ? 'birth-date-hint birth-date-error' : 'birth-date-hint'}
               onChange={(e) => change(item.index, e.target.value)}
             >
-              <option value="">{item.label}</option>
+              <option value="">{t(item.label)}</option>
               {item.values.map((v) => (
                 <option key={v.value} value={v.value}>
-                  {v.label}
+                  {t(v.label)}
                 </option>
               ))}
             </select>
@@ -229,7 +239,7 @@ export function BirthDateField({
       <FieldError id="birth-date-error" message={error} />
       {value && (
         <button className="text-button clear-birthday" type="button" onClick={() => onChange('')}>
-          Clear birthday
+          {t('Clear birthday')}
         </button>
       )}
     </fieldset>

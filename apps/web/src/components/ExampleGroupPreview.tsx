@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Pin, CalendarDays, Users, Plus, Send } from 'lucide-react';
 import type { ExampleGroup } from '../data/example-groups';
@@ -9,13 +10,15 @@ export function ExampleGroupPreview({
   group: ExampleGroup;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+
   const [tab, setTab] = useState<'Chat' | 'About' | 'Plans'>('Chat');
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus();
   }, []);
   const isStudy = group.interest === 'Study';
-  const plan = isStudy ? 'Reasoning practice' : `${group.interest} catch-up`;
+  const plan = isStudy ? 'Reasoning practice' : `${t(group.interest)} catch-up`;
   const messages: [string, string, string, string][] = isStudy
     ? [
         ['Rahul', 'R', '9:10 AM', 'Anyone practising reasoning today?'],
@@ -31,7 +34,7 @@ export function ExampleGroupPreview({
   return (
     <section className="conversation" aria-labelledby="conversation-title">
       <header className="conversation-header">
-        <button className="icon-button" onClick={onClose} aria-label="Back to groups">
+        <button className="icon-button" onClick={onClose} aria-label={t('Back to groups')}>
           <ArrowLeft size={21} />
         </button>
         <GroupImage group={group} />
@@ -40,15 +43,17 @@ export function ExampleGroupPreview({
             {group.name}
           </h1>
           <p>
-            {group.members} example members · {group.areas[0]}
+            {group.members}
+            {t(' example members · ')}
+            {group.areas[0]}
           </p>
         </div>
       </header>
       <div className="preview-banner">
-        <span className="preview-badge">Sample group</span> This conversation and plan are examples.
-        Joining and messaging are coming next.
+        <span className="preview-badge">{t('Sample group')}</span>
+        {t(' This conversation and plan are examples. Joining and messaging are coming next.')}
       </div>
-      <div className="group-tabs" role="tablist" aria-label="Group sections">
+      <div className="group-tabs" role="tablist" aria-label={t('Group sections')}>
         {(['Chat', 'About', 'Plans'] as const).map((item) => (
           <button
             key={item}
@@ -72,7 +77,7 @@ export function ExampleGroupPreview({
               document.getElementById(`tab-${items[index]}`)?.focus();
             }}
           >
-            {item}
+            {t(item)}
           </button>
         ))}
       </div>
@@ -83,12 +88,12 @@ export function ExampleGroupPreview({
               <Pin size={16} aria-hidden="true" />
               <span>
                 {isStudy
-                  ? 'Today’s topic: Reasoning practice'
-                  : 'A little introduction goes a long way.'}
+                  ? t('Today’s topic: Reasoning practice')
+                  : t('A little introduction goes a long way.')}
               </span>
             </div>
             <div className="date-divider">
-              <span>Example conversation</span>
+              <span>{t('Example conversation')}</span>
             </div>
             <div className="messages">
               {messages.map(([name, initial, time, text], index) => (
@@ -112,62 +117,67 @@ export function ExampleGroupPreview({
               <CalendarDays size={24} aria-hidden="true" />
               <div>
                 <h3>{plan}</h3>
-                <p>Example plan · 7:00 PM</p>
+                <p>{t('Example plan · 7:00 PM')}</p>
                 <span>
-                  <Users size={13} aria-hidden="true" /> 8 example attendees
+                  <Users size={13} aria-hidden="true" />
+                  {t(' 8 example attendees')}
                 </span>
               </div>
               <button className="secondary-button" onClick={() => setTab('Plans')}>
-                View plan
+                {t('View plan')}
               </button>
             </div>
           </>
         )}
         {tab === 'About' && (
           <div className="about-group">
-            <span className="eyebrow">Something in common</span>
+            <span className="eyebrow">{t('Something in common')}</span>
             <h2>{group.note}</h2>
             <p>{group.description}</p>
             <dl>
               <div>
-                <dt>Area</dt>
+                <dt>{t('Area')}</dt>
                 <dd>{group.areas.join(' & ')}</dd>
               </div>
               <div>
-                <dt>Interest</dt>
-                <dd>{group.interest}</dd>
+                <dt>{t('Interest')}</dt>
+                <dd>{t(group.interest)}</dd>
               </div>
               <div>
-                <dt>Members</dt>
-                <dd>{group.members} (examples)</dd>
+                <dt>{t('Members')}</dt>
+                <dd>
+                  {group.members}
+                  {t(' (examples)')}
+                </dd>
               </div>
             </dl>
             <p className="feature-note">
-              Google sign-in and group membership are part of the next milestone.
+              {t('Google sign-in and group membership are part of the next milestone.')}
             </p>
             <button className="primary-button" disabled>
-              Join group · Coming soon
+              {t('Join group · Coming soon')}
             </button>
           </div>
         )}
         {tab === 'Plans' && (
           <div className="about-group">
-            <span className="eyebrow">A reason to get together</span>
+            <span className="eyebrow">{t('A reason to get together')}</span>
             <h2>{plan}</h2>
             <p>
-              This sample shows how a group can organise a shared activity. A real date, location
-              and RSVP will appear here when Plans is available.
+              {t(
+                'This sample shows how a group can organise a shared activity. A real date, location and RSVP will appear here when Plans is available.',
+              )}
             </p>
             <div className="plan-detail">
               <CalendarDays size={22} aria-hidden="true" />
               <span>
-                Example time: 7:00 PM
+                {t('Example time: 7:00 PM')}
                 <br />
-                <small>8 example attendees · Location to be decided</small>
+                <small>{t('8 example attendees · Location to be decided')}</small>
               </span>
             </div>
             <button className="primary-button" disabled>
-              RSVP · Coming soon
+              {t('RSVP · Coming soon')}
             </button>
           </div>
         )}
@@ -175,8 +185,12 @@ export function ExampleGroupPreview({
       {tab === 'Chat' && (
         <div className="composer">
           <Plus size={21} aria-hidden="true" />
-          <input aria-label="Group message" placeholder="Messaging is coming soon" disabled />
-          <button className="send-button" aria-label="Send message (coming soon)" disabled>
+          <input
+            aria-label={t('Group message')}
+            placeholder={t('Messaging is coming soon')}
+            disabled
+          />
+          <button className="send-button" aria-label={t('Send message (coming soon)')} disabled>
             <Send size={19} />
           </button>
         </div>

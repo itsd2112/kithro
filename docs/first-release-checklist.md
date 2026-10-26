@@ -9,6 +9,7 @@ The current local implementation supports Google login, profile onboarding, opti
 - Message hiding, group closure and account suspension enforced by the API.
 - Duplicate-free report retries, persistent report quotas and moderation integration checks in CI.
 - Account deletion with typed confirmation, affected-group counts, atomic cleanup and a 90-day report-retention workflow; see [account deletion](account-deletion.md).
+- English/Hindi interface and Hindi interest search, with saved preference and preserved user content; see [language support](language-and-usability.md).
 - Explicit operator-only moderator provisioning; see [moderation](moderation.md).
 
 ## Still required before a public release
@@ -23,6 +24,6 @@ The current local implementation supports Google login, profile onboarding, opti
 
 ## Pilot improvements
 
-Evaluate Hindi/Hinglish labels with local users, provide a feedback contact and measure signup → completed profile → first request/join → first conversation. Those measurements should follow the published privacy choices.
+Review the implemented Hindi wording with local users, provide a feedback contact and measure signup → completed profile → first request/join → first conversation. Those measurements should follow the published privacy choices.
 
-Account deletion and retention are implemented locally. The next milestone is Hindi/usability review, then audience/policy and deployment decisions. Deployment, legal/operator details and the pilot audience need concrete owner decisions before they can be marked complete. New large social features are not needed to validate the initial product.
+Account deletion and retention are implemented locally. English/Hindi and local browser usability checks are implemented. The next milestone is audience/policy and deployment decisions, followed by native-device and resident testing. Deployment, legal/operator details and the pilot audience need concrete owner decisions before they can be marked complete. New large social features are not needed to validate the initial product.

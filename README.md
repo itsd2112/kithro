@@ -47,6 +47,8 @@ Reporting for people, groups and individual messages is available, with a modera
 
 Account deletion is available from Settings with a typed confirmation, owned-group impact preview, session/message cleanup and a 90-day moderation-case retention workflow. See [account deletion](docs/account-deletion.md).
 
+The interface supports English / हिंदी from the header before login and Settings after login, with a saved device preference and Hindi interest search. Profile names, group content and chat text stay as written. See [language and usability](docs/language-and-usability.md).
+
 ## Useful commands
 
 | Command                         | Purpose                                                                              |
@@ -82,6 +84,11 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 - CI is configured to run the same checks and a real PostgreSQL smoke check after the repository is pushed to GitHub. The GitHub remote is configured; no public deployment is configured.
 
 ## App design images
+
+- [Hindi desktop](design/screens/aaspaas-hindi-desktop.png)
+- [Hindi mobile](design/screens/aaspaas-hindi-mobile.png)
+- [Hindi dark mode](design/screens/aaspaas-hindi-dark.png)
+- [Hindi profile](design/screens/aaspaas-hindi-profile.png)
 
 - [Account deletion desktop](design/screens/aaspaas-account-deletion-desktop.png)
 - [Account deletion mobile](design/screens/aaspaas-account-deletion-mobile.png)

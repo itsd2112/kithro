@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { ReportButton } from './Reporting';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Send } from 'lucide-react';
@@ -14,6 +15,8 @@ export function GroupChat({
   active: boolean;
   onRevoked: (message: string, unavailable?: boolean) => void;
 }) {
+  const { t, locale } = useTranslation();
+
   const [messages, setMessages] = useState<GroupMessage[]>([]);
   const [ready, setReady] = useState(false);
   const [earlier, setEarlier] = useState(false);
@@ -170,14 +173,14 @@ export function GroupChat({
   return (
     <section ref={chatHeading} className="direct-chat" aria-labelledby="group-chat-title">
       <h2 id="group-chat-title" tabIndex={-1}>
-        Group chat
+        {t('Group chat')}
       </h2>
       <p className="chat-note">
-        Members can read earlier messages too · Updates every few seconds.
+        {t('Members can read earlier messages too · Updates every few seconds.')}
       </p>
       {earlier && (
         <button className="text-button" disabled={moreBusy} onClick={() => void loadEarlier()}>
-          {moreBusy ? 'Loading…' : 'Load earlier messages'}
+          {moreBusy ? t('Loading…') : t('Load earlier messages')}
         </button>
       )}
       <div
@@ -188,32 +191,34 @@ export function GroupChat({
         }}
         className="direct-messages"
         role="log"
-        aria-label={`Messages in ${group.name}`}
+        aria-label={t('Messages in {name}', { name: group.name })}
         aria-live="polite"
       >
         {!ready ? (
-          <p>Opening conversation…</p>
+          <p>{t('Opening conversation…')}</p>
         ) : !messages.length ? (
-          <p className="chat-empty">Say hello. A shared interest is a good place to start.</p>
+          <p className="chat-empty">
+            {t('Say hello. A shared interest is a good place to start.')}
+          </p>
         ) : (
           messages.map((m) => (
             <article key={m.id} className={`message-bubble ${m.mine ? 'is-mine' : ''}`}>
-              <strong className="group-message-sender">{m.mine ? 'You' : m.senderName}</strong>
-              <p>{m.body}</p>
+              <strong className="group-message-sender">{m.mine ? t('You') : m.senderName}</strong>
+              <p>{m.removed ? t('Message removed by moderation.') : m.body}</p>
               <time dateTime={m.createdAt}>
-                {new Date(m.createdAt).toLocaleString('en-IN', {
+                {new Date(m.createdAt).toLocaleString(locale, {
                   day: 'numeric',
                   month: 'short',
                   hour: '2-digit',
                   minute: '2-digit',
                 })}
               </time>
-              {!m.mine && m.body !== 'Message removed by moderation.' && (
+              {!m.mine && !m.removed && (
                 <ReportButton
                   className="message-report-button"
                   type="group_message"
                   targetId={m.id}
-                  label={`message from ${m.senderName}`}
+                  label={t('message from {name}', { name: m.senderName })}
                 />
               )}
             </article>
@@ -222,15 +227,15 @@ export function GroupChat({
       </div>
       {error && (
         <div className="form-error" role="alert">
-          {error}{' '}
+          {t(error)}{' '}
           <button className="text-button" onClick={() => setReadAttempt((v) => v + 1)}>
-            Retry
+            {t('Retry')}
           </button>
         </div>
       )}
       <form className="message-compose" onSubmit={submit}>
         <label className="sr-only" htmlFor="group-message">
-          Message
+          {t('Message')}
         </label>
         <textarea
           id="group-message"
@@ -244,12 +249,12 @@ export function GroupChat({
           rows={2}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Write a message…"
+          placeholder={t('Write a message…')}
           disabled={busy || !ready}
         />
         <button className="primary-button" disabled={busy || !ready || !body.trim()} type="submit">
           <Send size={16} />
-          {busy ? 'Sending…' : 'Send'}
+          {busy ? t('Sending…') : t('Send')}
         </button>
       </form>
     </section>

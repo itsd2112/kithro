@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { useDialog } from '../hooks/use-dialog';
 import { useRef, useState, type FormEvent } from 'react';
 import { X, Plus } from 'lucide-react';
@@ -21,6 +22,8 @@ export function CreateGroupDialog({
   onClose: () => void;
   onCreated: (group: CommunityGroup) => void;
 }) {
+  const { t } = useTranslation();
+
   const dialog = useRef<HTMLDialogElement>(null);
   const [requestId] = useState(() => crypto.randomUUID());
   const [name, setName] = useState('');
@@ -92,20 +95,24 @@ export function CreateGroupDialog({
     >
       <button
         className="icon-button dialog-close"
-        aria-label="Close create group"
+        aria-label={t('Close create group')}
         disabled={busy}
         onClick={onClose}
       >
         <X size={20} />
       </button>
-      <span className="eyebrow">A shared interest. A fresh start.</span>
-      <h2 id="create-title">Create a group.</h2>
-      <p>You’ll be its first member. Groups are public, so people nearby can find and join them.</p>
+      <span className="eyebrow">{t('A shared interest. A fresh start.')}</span>
+      <h2 id="create-title">{t('Create a group.')}</h2>
+      <p>
+        {t(
+          'You’ll be its first member. Groups are public, so people nearby can find and join them.',
+        )}
+      </p>
       <form onSubmit={submit} noValidate aria-busy={busy}>
         <fieldset disabled={busy}>
-          <legend className="sr-only">Group details</legend>
+          <legend className="sr-only">{t('Group details')}</legend>
           <label className="form-label" htmlFor="group-name">
-            Group name
+            {t('Group name')}
           </label>
           <input
             id="group-name"
@@ -121,11 +128,11 @@ export function CreateGroupDialog({
             required
             minLength={3}
             maxLength={80}
-            placeholder="e.g. Dhampur Morning Walkers"
+            placeholder={t('e.g. Dhampur Morning Walkers')}
           />
           <FieldError id="group-name-error" message={fields.name} />
           <label className="form-label" htmlFor="group-purpose">
-            What will you do together?
+            {t('What will you do together?')}
           </label>
           <textarea
             id="group-purpose"
@@ -141,15 +148,15 @@ export function CreateGroupDialog({
             required
             minLength={10}
             maxLength={300}
-            placeholder="A short purpose helps the right people join."
+            placeholder={t('A short purpose helps the right people join.')}
           />
           <div className="purpose-helper" id="group-purpose-hint">
-            <span>Be clear about what members will do.</span>
+            <span>{t('Be clear about what members will do.')}</span>
             <span>{description.length}/300</span>
           </div>
           <FieldError id="group-purpose-error" message={fields.description} />
           <label className="form-label" htmlFor="group-interest">
-            Interest
+            {t('Interest')}
           </label>
           <select
             id="group-interest"
@@ -158,7 +165,7 @@ export function CreateGroupDialog({
           >
             {interestSchema.options.map((value) => (
               <option key={value} value={value}>
-                {value === 'Study' ? 'Study & exams' : value}
+                {value === 'Study' ? t('Study & exams') : t(value)}
               </option>
             ))}
           </select>
@@ -179,11 +186,11 @@ export function CreateGroupDialog({
         </fieldset>
         {error && (
           <p className="form-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
         <button type="submit" className="primary-button onboarding-submit" disabled={busy}>
-          {busy ? 'Creating…' : 'Create group'}
+          {busy ? t('Creating…') : t('Create group')}
           <Plus size={16} aria-hidden="true" />
         </button>
       </form>

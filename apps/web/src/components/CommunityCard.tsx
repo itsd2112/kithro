@@ -1,3 +1,4 @@
+import { useTranslation } from '../i18n';
 import { MapPin, Users, ChevronRight } from 'lucide-react';
 import type { Interest } from '@aaspaas/contracts';
 import { GroupImage } from './GroupImage';
@@ -19,19 +20,21 @@ export function CommunityCard({
   sample?: boolean;
   onOpen: (button: HTMLButtonElement) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <article className="group-card">
       <GroupImage group={group} />
       <div className="group-content">
         <span className="group-interest">
-          {group.interest === 'Study' ? 'Study & exams' : group.interest}
+          {group.interest === 'Study' ? t('Study & exams') : t(group.interest)}
         </span>
         <h3>{group.name}</h3>
         <p>{group.description}</p>
         <div className="group-meta">
           <span>
             <Users size={13} aria-hidden="true" />
-            {group.members} {group.members === 1 ? 'member' : 'members'}
+            {group.members} {group.members === 1 ? t('member') : t('members')}
           </span>
           <span>
             <MapPin size={13} aria-hidden="true" />
@@ -41,20 +44,20 @@ export function CommunityCard({
         <div className="group-bottom">
           <span className="sample-label">
             {sample
-              ? 'Sample community'
+              ? t('Sample community')
               : group.membership === 'owner'
-                ? 'Created by you'
+                ? t('Created by you')
                 : group.membership === 'member'
-                  ? 'Joined'
+                  ? t('Joined')
                   : ''}
           </span>
           <button
             className="secondary-button"
             id={`view-${group.id}`}
-            aria-label={`View group: ${group.name}`}
+            aria-label={t('View group: {name}', { name: group.name })}
             onClick={(event) => onOpen(event.currentTarget)}
           >
-            View group
+            {t('View group')}
             <ChevronRight size={14} aria-hidden="true" />
           </button>
         </div>
