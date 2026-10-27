@@ -3,6 +3,7 @@ import { LocalGroupsStrip } from './components/LocalGroupsStrip';
 import type { GroupNavigation } from './GroupsWorkspace';
 import { DiscoveryFilters } from './components/DiscoveryFilters';
 import { PeopleWelcome } from './components/PeopleWelcome';
+import { AreaSelector } from './components/AreaSelector';
 import { areaFilters } from './data/locations';
 import { InformationLinks } from './components/InformationLinks';
 import { LanguageSelector } from './components/LanguageSelector';
@@ -10,7 +11,7 @@ import { useTranslation } from './i18n';
 import { ReportProvider } from './components/Reporting';
 import { AppNavigation, type AppSection } from './components/AppNavigation';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Search, Users, Compass } from 'lucide-react';
+import { ArrowRight, Search, Users, Compass, Plus, RefreshCw } from 'lucide-react';
 import {
   type SpecificInterest,
   type Interest,
@@ -270,10 +271,12 @@ export function App() {
       <a href="#main-content" className="skip-link">
         {t('Skip to content')}
       </a>
-      <div className="preview-note">
-        <span className="preview-badge">{t('Development preview')}</span>
-        <span>{t('Local people. Shared purpose.')}</span>
-      </div>
+      {import.meta.env.DEV && (
+        <div className="preview-note">
+          <span className="preview-badge">{t('Development preview')}</span>
+          <span>{t('Local people. Shared purpose.')}</span>
+        </div>
+      )}
       <div
         className={`app-shell people-shell social-app${view === 'people' && !showProfile && !chat ? ' discovery-shell' : ''}`}
       >
@@ -419,8 +422,6 @@ export function App() {
               {view === 'people' && (
                 <PeopleWelcome
                   user={user}
-                  area={area}
-                  setArea={setArea}
                   loading={auth.loading}
                   onSignIn={() => setSignIn(true)}
                 />
@@ -494,6 +495,15 @@ export function App() {
                 <div className="discovery-layout">
                   <section className="people-results" aria-labelledby="people-title">
                     <DiscoveryFilters
+                      area={
+                        <AreaSelector
+                          compact
+                          label={t('People area')}
+                          value={area}
+                          onChange={setArea}
+                          home={user}
+                        />
+                      }
                       value={{ interest, topic }}
                       onChange={(next) => {
                         setInterest(next.interest);
@@ -518,12 +528,25 @@ export function App() {
                       <h2 id="people-title" tabIndex={-1}>
                         {t('A shared interest. A good start.')}
                       </h2>
-                      <button
-                        className="text-button"
-                        onClick={() => setAttempt((value) => value + 1)}
-                      >
-                        {t('Refresh')}
-                      </button>
+                      <div className="discovery-heading-actions">
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label={t('Refresh')}
+                          title={t('Refresh')}
+                          onClick={() => setAttempt((value) => value + 1)}
+                        >
+                          <RefreshCw size={16} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary-button create-group-shortcut"
+                          onClick={() => browseGroups(undefined, true)}
+                        >
+                          <Plus size={16} aria-hidden="true" />
+                          {t('Create group')}
+                        </button>
+                      </div>
                     </div>
                     {(search || interest !== 'All' || topic !== 'All') && (
                       <button

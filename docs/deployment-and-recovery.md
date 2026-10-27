@@ -2,6 +2,10 @@
 
 Status: local preparation, not a deployed production service. No hosting account, domain purchase, paid service or live backup policy is created by these changes.
 
+## Release asset build
+
+Run `npm run build` from the repository root. The web build uses `apps/web/scripts/build.mjs` to set the frontend process to production before Vite loads the shared `.env`; that file commonly sets the API to development for local work. The wrapper does not edit `.env` or change the running API environment. A Vite build guard rejects a non-production runtime. The development-only preview label is excluded from release assets. This is separate from configuring `NODE_ENV=production` for the deployed API.
+
 ## Supported first-release topology
 
 Use one public HTTPS origin, with `/api` reverse-proxied to the private API. For example:

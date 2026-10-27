@@ -15,10 +15,12 @@ export function DiscoveryFilters({
   value,
   onChange,
   children,
+  area,
 }: {
   value: DiscoveryCriteria;
   onChange: (value: DiscoveryCriteria) => void;
   children: ReactNode;
+  area?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -27,6 +29,7 @@ export function DiscoveryFilters({
   return (
     <div className="discovery-controls">
       <div className="discovery-toolbar">
+        {area && <div className="discovery-area">{area}</div>}
         {children}
         <button
           className="discovery-filter-trigger"

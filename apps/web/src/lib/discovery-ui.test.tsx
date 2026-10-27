@@ -35,13 +35,13 @@ const card = (value: Person) =>
   );
 describe('people-first dashboard', () => {
   it('uses the chosen guest tagline and a compact signed-in welcome', () => {
-    const props = { area: null, setArea: () => {}, loading: false, onSignIn: () => {} };
+    const props = { loading: false, onSignIn: () => {} };
     const guest = renderToStaticMarkup(<PeopleWelcome {...props} />);
     expect(guest).toContain('Your kind of people.');
     expect(guest).toContain('Closer.');
     const signed = renderToStaticMarkup(<PeopleWelcome {...props} user={account} />);
     expect(signed).toContain('Your kind of people.');
-    expect(signed).toContain('Dhampur');
+    expect(signed).not.toContain('People area');
     expect(signed).not.toContain('guest-hero');
     expect(signed).toContain('Closer.');
   });

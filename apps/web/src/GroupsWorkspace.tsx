@@ -146,20 +146,26 @@ export function GroupsWorkspace({
   }
   return (
     <>
-      <nav className="group-navigation" aria-label={t('Group navigation')}>
-        <button
-          onClick={explore}
-          aria-current={view === 'nearby' && !selectedLive && !selectedGroup ? 'page' : undefined}
-        >
-          {t('Explore groups')}
+      <div className="group-topbar">
+        <nav className="group-navigation" aria-label={t('Group navigation')}>
+          <button
+            onClick={explore}
+            aria-current={view === 'nearby' && !selectedLive && !selectedGroup ? 'page' : undefined}
+          >
+            {t('Explore groups')}
+          </button>
+          <button
+            onClick={openMine}
+            aria-current={view === 'mine' && !selectedLive && !selectedGroup ? 'page' : undefined}
+          >
+            {t('My groups')}
+          </button>
+        </nav>
+        <button type="button" className="primary-button group-create-action" onClick={openCreate}>
+          <Plus size={16} aria-hidden="true" />
+          {t('Create group')}
         </button>
-        <button
-          onClick={openMine}
-          aria-current={view === 'mine' && !selectedLive && !selectedGroup ? 'page' : undefined}
-        >
-          {t('My groups')}
-        </button>
-      </nav>
+      </div>
       <div className="group-workspace-content">
         {selectedLive ? (
           <LiveGroupDetail
@@ -244,10 +250,6 @@ export function GroupsWorkspace({
                       : t('A shared interest. A familiar place. A fresh start.')}
                   </p>
                 </div>
-                <button className="secondary-button" onClick={openCreate}>
-                  <Plus size={15} aria-hidden="true" />
-                  {t('New group')}
-                </button>
               </div>
               {live.error && (
                 <div className="auth-notice" role="alert">

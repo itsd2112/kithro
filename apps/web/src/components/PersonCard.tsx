@@ -149,24 +149,46 @@ export function PersonCard({
           <span className={`person-avatar avatar-tone-${tone}`} aria-hidden="true">
             {initials}
           </span>
+          <div className="person-heading">
+            <div>
+              <h3>
+                <button
+                  type="button"
+                  className="person-name-button"
+                  aria-label={t('View profile of {name}', { name: p.displayName })}
+                  aria-haspopup="dialog"
+                  onClick={openProfile}
+                >
+                  {p.displayName}
+                </button>{' '}
+                <span>{p.age}</span>
+              </h3>
+              <p>
+                <MapPin size={13} aria-hidden="true" />
+                {p.locality}
+                {p.locality !== p.district ? `, ${p.district}` : ''}
+              </p>
+            </div>
+          </div>
+          <details className="person-menu">
+            <summary aria-label={t('Options for {name}', { name: p.displayName })}>•••</summary>
+            <div>
+              <ReportButton type="person" targetId={p.id} label={p.displayName}>
+                {t('Report person')}
+              </ReportButton>
+              <button disabled={busy} onClick={() => act('block')}>
+                {t('Block person')}
+              </button>
+            </div>
+          </details>
+        </div>
+        <div className="person-context-row">
           {category && (
             <span className="person-category">
               <Icon size={13} aria-hidden="true" />
               {category === 'Study' ? t('Study & exams') : t(category)}
             </span>
           )}
-        </div>
-        <div className="person-heading">
-          <div>
-            <h3>
-              {p.displayName} <span>{p.age}</span>
-            </h3>
-            <p>
-              <MapPin size={13} aria-hidden="true" />
-              {p.locality}
-              {p.locality !== p.district ? `, ${p.district}` : ''}
-            </p>
-          </div>
           {p.status === 'accepted' && <span className="person-connected">{t('Connected')}</span>}
         </div>
         <p className="person-purpose">{p.purpose || t('Here to connect over shared interests.')}</p>
@@ -195,17 +217,6 @@ export function PersonCard({
           >
             <ArrowUpRight size={17} aria-hidden="true" />
           </button>
-          <details className="person-menu">
-            <summary aria-label={t('Options for {name}', { name: p.displayName })}>•••</summary>
-            <div>
-              <ReportButton type="person" targetId={p.id} label={p.displayName}>
-                {t('Report person')}
-              </ReportButton>
-              <button disabled={busy} onClick={() => act('block')}>
-                {t('Block person')}
-              </button>
-            </div>
-          </details>
         </div>
         {p.status === 'none' && (
           <p className="card-connection-hint">

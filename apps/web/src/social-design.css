@@ -1,5 +1,6 @@
 /* The approved social design, scoped to the live app and its dialogs. */
 :root:has(.social-app) {
+  background: var(--surface);
   --ink: #302b38;
   --muted: #756d7f;
   --surface: #f6f4f8;
@@ -26,6 +27,9 @@
   --social-shadow: 0 12px 35px #0002;
 }
 body:has(.social-app) {
+  /* Keep outer child margins inside the painted page background. */
+  display: flow-root;
+  min-height: 100dvh;
   background:
     radial-gradient(ellipse at 15% 0%, #dbc6ee7a, transparent 45%),
     radial-gradient(ellipse at 95% 20%, #f6dccb80, transparent 45%),
@@ -381,7 +385,7 @@ body:has(.social-app) {
   font-weight: 550;
   line-height: 1.4;
   letter-spacing: -0.55px;
-  min-height: 56px;
+  min-height: 0;
   overflow-wrap: anywhere;
 }
 .person-preview-tags {
@@ -950,5 +954,200 @@ body:has(.social-app) {
   }
   .social-app .app-header.is-guest > .sign-in {
     padding-inline: 9px;
+  }
+}
+
+/* Keep identity, context and the next action together without a tall hero. */
+.social-app .person-card-top {
+  gap: 10px;
+  margin-bottom: 12px;
+  justify-content: flex-start;
+}
+.social-app .person-card-top .person-heading {
+  flex: 1;
+  min-width: 0;
+}
+.social-app .person-card-top .person-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  font-size: 17px;
+}
+.person-name-button {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.person-name-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.person-context-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.social-app .person-card-top .person-menu {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.social-app .person-card-top .person-menu summary {
+  min-width: 28px;
+  min-height: 32px;
+}
+.social-app .person-card-top .person-menu > div {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+.social-app .discovery-person-card .person-purpose {
+  margin-top: 13px;
+}
+@media (min-width: 641px) {
+  .social-app .discovery-welcome {
+    padding: 8px 0 18px;
+  }
+  .social-app .discovery-welcome h1 {
+    font-size: 32px;
+    letter-spacing: -1.2px;
+  }
+  .social-app .discovery-welcome h1 em {
+    display: inline;
+  }
+  .social-app .discovery-welcome p {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .social-app .discovery-results-heading {
+    margin-top: 14px;
+  }
+  .social-app .discovery-layout {
+    gap: 23px;
+  }
+}
+
+/* Area belongs to discovery, alongside search, rather than the account menu. */
+.social-app .discovery-toolbar:has(.discovery-area) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+}
+.discovery-area {
+  min-width: 0;
+}
+.social-app .discovery-area .location-trigger.is-compact {
+  max-width: 210px;
+  min-height: 48px;
+  height: 100%;
+  border-radius: 15px;
+  padding-inline: 14px;
+}
+@media (max-width: 640px) {
+  .social-app .discovery-welcome {
+    padding: 12px 0;
+  }
+  .social-app .discovery-results-heading {
+    margin-top: 12px;
+  }
+  .social-app .discovery-toolbar:has(.discovery-area) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .social-app .discovery-toolbar > .discovery-search {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .social-app .discovery-area {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .social-app .discovery-toolbar > .discovery-filter-trigger {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 40px;
+  }
+  .social-app .discovery-area .location-trigger.is-compact {
+    min-height: 40px;
+    max-width: 100%;
+    width: fit-content;
+    border-radius: 22px;
+  }
+  .social-app .discovery-welcome > div {
+    width: 100%;
+  }
+}
+
+/* Creation is available before scrolling, in both discovery workspaces. */
+.discovery-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.discovery-heading-actions > .icon-button {
+  min-width: 36px;
+  min-height: 40px;
+  color: var(--muted);
+  background: transparent;
+}
+.create-group-shortcut {
+  white-space: nowrap;
+}
+.social-app .discovery-results-heading > h2 {
+  min-width: 0;
+}
+.social-app .group-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0 20px;
+}
+.social-app .group-topbar .group-navigation {
+  margin: 0;
+}
+.group-create-action {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .discovery-heading-actions {
+    gap: 4px;
+  }
+  .discovery-heading-actions > .icon-button {
+    min-width: 28px;
+    width: 28px;
+    padding: 4px;
+  }
+  .social-app .create-group-shortcut {
+    padding-inline: 10px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .social-app .discovery-results-heading {
+    gap: 8px;
+  }
+  .social-app .discovery-results-heading > h2 {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .social-app .group-topbar {
+    gap: 10px;
+  }
+  .social-app .group-topbar .group-navigation {
+    width: 100%;
+  }
+  .social-app .group-topbar .group-navigation button {
+    flex: 1;
+  }
+  .social-app .group-create-action {
+    width: 100%;
   }
 }

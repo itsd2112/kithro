@@ -1,4 +1,5 @@
 export const hindi: Record<string, string> = {
+  'View profile of {name}': '{name} की प्रोफ़ाइल देखें',
   'Find your little circle': 'अपनी छोटी-सी दुनिया से जुड़ें',
   'Same interests. A familiar place. Someone to start with.':
     'साझा रुचियाँ। अपना इलाका। साथ शुरू करने वाला कोई।',

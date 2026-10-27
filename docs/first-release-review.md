@@ -1,6 +1,6 @@
 # First release review
 
-Reviewed on 27 October 2026, at commit `a16ea42`.
+Initial review on 27 October 2026, at commit `a16ea42`. The current UI checkpoint below supersedes the initial UI findings; the original findings and remediation history are retained for context.
 
 ## Verdict
 
@@ -8,7 +8,29 @@ The implemented feature scope is sufficient for the first adult pilot. Local aut
 
 This review changes documentation only. It does not publish policies, deploy the app or verify legal compliance.
 
-## Findings and launch blockers
+## Current UI checkpoint — 27 October 2026
+
+The approved UI is ready for staging and controlled pilot testing. This is not a public-launch approval: production setup, final policies and native-device testing remain outstanding.
+
+Reviewed the approved social theme and subsequent placement changes: continuous edge-to-edge background, compact profile identity/actions, location beside discovery search, and Create group shortcuts above the fold in People and Groups. The proposed 100+ joined-group/unread expansion was reverted at the owner's request; no new read-receipt endpoint, schema or migration is included.
+
+Two release-build issues were corrected: the Development preview banner now renders only with Vite's development flag; and the frontend build explicitly sets production mode before Vite loads the shared API .env. The local API configuration is unchanged. A build guard rejects non-production runtime assets. Policy-preview warnings remain visible because final policies are genuinely unfinished. See [Vite's environment/mode behavior](https://v8.vite.dev/guide/env-and-mode).
+
+Verification at this checkpoint:
+
+- Full `npm run check`: production build with the runtime guard, lint, 36 API tests, 48 frontend tests and formatting.
+- Browser review at 320, 390, 640, 768 and 1280px: no horizontal page overflow; the Create group shortcut stays above the fold. These are desktop-browser viewport checks, not physical-device tests.
+- English/System appearance restored after Hindi/dark-mode checks. Location picker, discovery empty-state recovery and filter draft cancellation work.
+- Profile name/details, Escape/focus restoration, profile editing/cancellation and the three birthday dropdowns checked without saving personal changes.
+- Both creation entry points open the existing form; empty submission shows validation and focuses the group-name field. No group was submitted.
+- My groups search and recovery, member-only group chat entry, account menus, support contact and direct policy-page refresh reviewed. No messages, requests, deletions or moderation actions were submitted.
+- A temporary local server served the compiled production assets: real API-backed discovery and profile-dialog interactions worked, with the development banner absent. This does not verify deployed HTTPS, production OAuth or secure-cookie behavior.
+
+After fixing production runtime selection, the main JavaScript chunk decreased from approximately 507 kB (150 kB gzip) to 299 kB (88 kB gzip); the application chunk is approximately 140 kB (39 kB gzip). The 500 kB build warning no longer appears. Compiled JavaScript excludes the development banner and development JSX call sites. Startup on real low-cost phones and slow connections still needs measurement.
+
+Remaining launch gates are unchanged: final Privacy/Terms/Guidelines and grievance/retention decisions; chosen domain/hosting and production OAuth/cookies/proxy routing; production backups, recovery and monitoring; real Android/iPhone and slow-network pilot checks. See `first-release-checklist.md` and `deployment-and-recovery.md`. A fresh real Google provider exchange is not part of this UI checkpoint.
+
+## Original findings and launch blockers
 
 ### 1. Configure trusted proxy handling before deploying behind a reverse proxy
 
