@@ -10,6 +10,7 @@ import {
 import { and, eq, gt, lt, asc, desc, ilike, or, sql, isNull, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import {
+  interestSchema,
   groupSchema,
   groupMessageSchema,
   sendGroupMessageSchema,
@@ -22,7 +23,7 @@ const filtersSchema = z.object({
   locality: z.string().trim().max(100).optional(),
   district: z.string().trim().max(100).optional(),
   q: z.string().trim().max(100).optional(),
-  interest: z.enum(['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies']).optional(),
+  interest: z.enum(interestSchema.options).optional(),
   cursor: z.string().max(220).optional(),
 });
 const cursorSchema = z.object({ createdAt: z.iso.datetime(), id: z.uuid() });

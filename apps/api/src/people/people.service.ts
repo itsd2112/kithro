@@ -25,6 +25,7 @@ import {
 } from 'drizzle-orm';
 import { z } from 'zod';
 import {
+  interestSchema,
   ageInYears,
   indiaCalendarDate,
   personSchema,
@@ -43,7 +44,7 @@ const filters = z.object({
   q: z.string().trim().max(100).optional(),
   locality: z.string().trim().max(100).optional(),
   district: z.string().trim().max(100).optional(),
-  interest: z.enum(['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies']).optional(),
+  interest: z.enum(interestSchema.options).optional(),
   topic: z.enum(specificInterestCatalog.map((item) => item.id)).optional(),
   cursor: z
     .string()
@@ -381,7 +382,7 @@ export class PeopleService {
         .object({
           section: z.enum(['chats', 'connected', 'incoming', 'outgoing']).default('chats'),
           q: z.string().trim().max(100).default(''),
-          interest: z.enum(['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies']).optional(),
+          interest: z.enum(interestSchema.options).optional(),
           cursor: z
             .string()
             .max(1000)

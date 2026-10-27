@@ -16,7 +16,15 @@ export const readinessResponseSchema = z.discriminatedUnion('status', [
 
 export type ReadinessResponse = z.infer<typeof readinessResponseSchema>;
 
-export const interestSchema = z.enum(['Study', 'Fitness', 'Sports', 'Learning', 'Hobbies']);
+export const interestSchema = z.enum([
+  'Study',
+  'Fitness',
+  'Sports',
+  'Learning',
+  'Hobbies',
+  'Beauty & grooming',
+  'Weddings & celebrations',
+]);
 export type Interest = z.infer<typeof interestSchema>;
 
 // Stable IDs are stored; labels can evolve without rewriting saved profiles.
@@ -39,6 +47,44 @@ export const specificInterestCatalog = [
   { id: 'art', label: 'Art & drawing', labelHi: 'कला और चित्रकारी', category: 'Hobbies' },
   { id: 'gardening', label: 'Gardening', labelHi: 'बागवानी', category: 'Hobbies' },
   { id: 'photography', label: 'Photography', labelHi: 'फ़ोटोग्राफ़ी', category: 'Hobbies' },
+  { id: 'makeup', label: 'Makeup', labelHi: 'मेकअप', category: 'Beauty & grooming' },
+  { id: 'mehendi', label: 'Mehendi', labelHi: 'मेहंदी', category: 'Beauty & grooming' },
+  {
+    id: 'hairstyling',
+    label: 'Hairstyling',
+    labelHi: 'हेयर स्टाइलिंग',
+    category: 'Beauty & grooming',
+  },
+  {
+    id: 'salon-care',
+    label: 'Salon & beauty care',
+    labelHi: 'पार्लर और ब्यूटी केयर',
+    category: 'Beauty & grooming',
+  },
+  {
+    id: 'wedding-planning',
+    label: 'Wedding planning',
+    labelHi: 'शादी की तैयारी',
+    category: 'Weddings & celebrations',
+  },
+  {
+    id: 'wedding-photography',
+    label: 'Wedding photography',
+    labelHi: 'शादी की फ़ोटोग्राफ़ी',
+    category: 'Weddings & celebrations',
+  },
+  {
+    id: 'event-decoration',
+    label: 'Event decoration',
+    labelHi: 'समारोह की सजावट',
+    category: 'Weddings & celebrations',
+  },
+  {
+    id: 'dance-practice',
+    label: 'Wedding dance practice',
+    labelHi: 'शादी के डांस की प्रैक्टिस',
+    category: 'Weddings & celebrations',
+  },
 ] as const satisfies readonly { id: string; label: string; labelHi: string; category: Interest }[];
 export type SpecificInterest = (typeof specificInterestCatalog)[number]['id'];
 export const specificInterestSchema = z.enum(specificInterestCatalog.map((item) => item.id));

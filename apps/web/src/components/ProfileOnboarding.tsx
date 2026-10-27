@@ -11,6 +11,8 @@ import {
   Trophy,
   Lightbulb,
   Sprout,
+  Sparkles,
+  PartyPopper,
   ShieldCheck,
   UserRound,
   Users,
@@ -50,6 +52,16 @@ const interestDetails = {
   Sports: { label: 'Sports', hint: 'Cricket, football, games', icon: Trophy },
   Learning: { label: 'Learn a skill', hint: 'English, coding, music', icon: Lightbulb },
   Hobbies: { label: 'Hobbies', hint: 'Reading, art, gardening', icon: Sprout },
+  'Beauty & grooming': {
+    label: 'Beauty & grooming',
+    hint: 'Makeup, mehendi, salon care',
+    icon: Sparkles,
+  },
+  'Weddings & celebrations': {
+    label: 'Weddings & celebrations',
+    hint: 'Planning, photos, decoration',
+    icon: PartyPopper,
+  },
 };
 export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack }: Props) {
   const { t } = useTranslation();

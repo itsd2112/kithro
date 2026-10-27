@@ -114,6 +114,8 @@ export const groupInterest = pgEnum('group_interest', [
   'Sports',
   'Learning',
   'Hobbies',
+  'Beauty & grooming',
+  'Weddings & celebrations',
 ]);
 export const groups = pgTable(
   'groups',

@@ -6,15 +6,17 @@ Signup asks for broad categories. In the profile’s Interests editor, members c
 
 `packages/contracts/src/index.ts` owns the IDs, labels, parent categories and validation.
 
-| Category | Choices                                                            |
-| -------- | ------------------------------------------------------------------ |
-| Study    | SSC preparation, Banking exams, UPSC preparation, School & college |
-| Fitness  | Gym, Running, Walking, Yoga                                        |
-| Sports   | Cricket, Badminton, Football                                       |
-| Learning | Spoken English, Coding, Music                                      |
-| Hobbies  | Reading, Art & drawing, Gardening, Photography                     |
+| Category                | Choices                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| Study                   | SSC preparation, Banking exams, UPSC preparation, School & college              |
+| Fitness                 | Gym, Running, Walking, Yoga                                                     |
+| Sports                  | Cricket, Badminton, Football                                                    |
+| Learning                | Spoken English, Coding, Music                                                   |
+| Hobbies                 | Reading, Art & drawing, Gardening, Photography                                  |
+| Beauty & grooming       | Makeup, Mehendi, Hairstyling, Salon & beauty care                               |
+| Weddings & celebrations | Wedding planning, Wedding photography, Event decoration, Wedding dance practice |
 
-These eighteen options are a small reusable starting catalog. Arbitrary free-text topics and group topics are not implemented.
+These twenty-six options are a small reusable starting catalog. Arbitrary free-text topics and group topics are not implemented.
 
 ## Persistence and compatibility
 
@@ -37,3 +39,7 @@ Public person DTOs add selected `specificInterests` and viewer-relative `sharedS
 `npm run check` covers contracts/profile validation and the existing frontend/API suite. `npm run people:smoke` uses isolated PostgreSQL fixtures to verify ranking across score boundaries, pagination without duplicates, topic and human-label search, legacy profile updates, cursor isolation, opt-out/age/preferences/block filters and full-list connection search.
 
 Browser verification covers optional selections, category pruning, the ten-choice limit, saving/reloading, ranked discovery, common labels, topic/category/search filters, request/accept/chat and 320–1140px light/dark layouts. Screenshots under `design/screens/aaspaas-specific-interests-*` show temporary QA accounts removed after testing.
+
+## Beauty and wedding communities
+
+Beauty & grooming and Weddings & celebrations are available for profile interests, people discovery, group creation and group filters. Existing group membership and text chat are reused. Weddings means planning and celebrations; it does not introduce matchmaking, biodata, booking or payment features. Migration `0011_beauty_wedding_interests.sql` extends the group category enum; apply it before creating groups with these categories.

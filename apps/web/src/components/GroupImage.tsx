@@ -1,5 +1,13 @@
 import type { Interest } from '@aaspaas/contracts';
-import { BookOpen, Dumbbell, Trophy, MessagesSquare, Sprout } from 'lucide-react';
+import {
+  BookOpen,
+  Dumbbell,
+  Trophy,
+  MessagesSquare,
+  Sprout,
+  Sparkles,
+  PartyPopper,
+} from 'lucide-react';
 import studyPhoto from '../assets/communities/study.webp';
 import cricketPhoto from '../assets/communities/cricket.webp';
 import fitnessPhoto from '../assets/communities/fitness.webp';
@@ -9,6 +17,8 @@ const interestIcons = {
   Sports: Trophy,
   Learning: MessagesSquare,
   Hobbies: Sprout,
+  'Beauty & grooming': Sparkles,
+  'Weddings & celebrations': PartyPopper,
 };
 const groupPhotos: Record<string, string> = {
   study: studyPhoto,
