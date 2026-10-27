@@ -69,3 +69,19 @@ Specific interests are grouped into category disclosures, collapsed initially. D
 First signup remains a separate simple flow: name, required private adult birthday, area and broad interests. Optional specifics and connection visibility are managed after signup from the profile. Incomplete/legacy profiles still need the required onboarding fields; they do not bypass the adult pilot restriction.
 
 Verification covers server-rendered returning/incomplete/opted-out profiles, translation coverage and type checks. Browser checks verified conditional Save, one section at a time, topic/category disclosures, cancellation, discovery-off field hiding and 320/390/1140px layouts. Browser draft edits were cancelled rather than saved to the real local member account. The existing authenticated profile-save API contract and security checks remain in use.
+
+## Approved social design
+
+The approved interactive concept is integrated into the main app. The design uses a static lavender/peach ambient background, translucent navigation with a measured sliding active indicator, rounded profile cards with pointer-responsive highlights, larger introductions and a compact local-groups strip below discovery. Theme selection stays in Settings. English/Hindi preferences, the existing dark logo treatment and navigation state are preserved.
+
+The chosen brand line is **Your kind of people. Closer.** Signed-in desktop discovery includes that line, a short supporting sentence and the actual selected area. Mobile uses a smaller heading and location chip without the extra introductory copy. Search and Filters remain on one row; all broad interests are directly available on a horizontally scrollable rail. Specific-topic filters remain in the native modal with explicit Apply/Cancel behavior.
+
+Cards contain actual public profile fields and real shared-interest context, with stable initials as the avatar fallback. No sample members, match scores, presence indicators or photos are invented. A dedicated details button opens a native modal that expands from the card, shows optional public gender/full interests, and restores focus when closed. Email and full birthday are never included in that view. Existing relationship status determines Connect, request review/cancellation, Chat and cooldown controls; the UI does not change server authorization.
+
+Local groups load from the selected locality/district and show up to two real groups plus a creation action. Loading, retry and empty states are explicit. Opening a tile selects that exact group; Explore groups transfers the area; Start a group opens the existing creation form. The workspace remains mounted during ordinary tab changes.
+
+Motion uses CSS transitions and a short Web Animations dialog entrance with no new animation dependency. Hover movement is limited to mouse/trackpad users, and system reduced-motion preference suppresses decorative transitions and the dialog entrance. Glass blur is limited to navigation and modal backdrops, with opaque fallbacks. Mobile navigation floats above content with a safe-area offset and reserved footer space.
+
+Verification: frontend build/lint and 48 frontend tests, including relationship action gating, translation coverage and private-field exclusion from profile details. Browser checks cover desktop/mobile light and dark modes, Hindi labels, keyboard Escape/focus restoration, entering the existing private chat from profile details, main navigation and guest sign-in eligibility. Narrow layouts at 320px/390px have no horizontal page overflow. No real connection changes, messages or profile edits were submitted during UI verification.
+
+The review-only prototype is preserved in `docs/design/interactive-design-lab.html`, outside the web public directory. The application renders real API data only. One available matching profile still produces one card; the design does not fabricate results to fill a grid.

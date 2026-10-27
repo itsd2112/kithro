@@ -6,13 +6,16 @@ export function AreaSelector({
   onChange,
   home,
   label,
+  compact = false,
 }: {
   value: string | null;
   onChange: (value: string) => void;
   home: { locality: string | null; district: string | null } | null;
   label: string;
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
+  const current = areaFilters(value, home);
   const homeKey = areaKey(areaFilters(null, home));
   const options: PickerOption[] = [];
   if (homeKey)
@@ -55,6 +58,16 @@ export function AreaSelector({
   }
   return (
     <SearchPicker
+      compact={compact}
+      triggerLabel={
+        compact
+          ? current.locality
+            ? t(current.locality)
+            : current.district
+              ? t('All of {district}', { district: t(current.district) })
+              : t('All areas')
+          : undefined
+      }
       label={label}
       title={t('Choose your area')}
       value={value ?? homeKey}

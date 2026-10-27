@@ -1,5 +1,5 @@
 import { AreaSelector } from './components/AreaSelector';
-import { areaFilters, areaKey } from './data/locations';
+import { areaFilters, areaKey, type AreaFilters } from './data/locations';
 import { useTranslation } from './i18n';
 import { ListPlaceholder } from './components/ListPlaceholder';
 import { CreateGroupDialog } from './components/CreateGroupDialog';
@@ -17,18 +17,23 @@ import {
 import { Plus, Search, Users } from 'lucide-react';
 import { exampleGroups, type ExampleGroup } from './data/example-groups';
 
+export type GroupNavigation = { area: AreaFilters; group?: CommunityGroup; create?: boolean };
 export function GroupsWorkspace({
   user,
   csrfToken,
   onSignIn,
   onProfile,
   active = true,
+  navigation,
+  onNavigationHandled,
 }: {
   user: AccountProfile | null;
   csrfToken: string | null;
   onSignIn: () => void;
   onProfile: () => void;
   active?: boolean;
+  navigation?: GroupNavigation | null;
+  onNavigationHandled?: () => void;
 }) {
   const { t } = useTranslation();
 
@@ -68,6 +73,18 @@ export function GroupsWorkspace({
       initializedAccount.current = user.id;
     } else if (!user) initializedAccount.current = null;
   }, [user]);
+  useEffect(() => {
+    if (!navigation || !active) return;
+    setArea(areaKey(navigation.area));
+    setInterest('All');
+    setSearch('');
+    nearbyFilters.current = { interest: 'All', search: '' };
+    setView('nearby');
+    setSelectedGroup(null);
+    setSelectedLive(navigation.group ?? null);
+    setCreateOpen(Boolean(navigation.create && user?.onboarded));
+    onNavigationHandled?.();
+  }, [navigation, active, onNavigationHandled, user?.onboarded]);
   const groups = exampleGroups.filter(
     (group) =>
       (!locality || group.areas.includes(locality)) &&

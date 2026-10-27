@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Aaspaas · Interactive design lab</title>
+    <style>
+      :root {
+        --bg: #f6f4f8;
+        --ink: #302b38;
+        --muted: #81798a;
+        --panel: #ffffffb8;
+        --solid: #fff;
+        --line: #ddd5e66e;
+        --purple: #705080;
+        --tint: #eee6f4;
+        --shadow: 0 12px 35px #47315308;
+        --glass: #ffffffa8;
+        color-scheme: light;
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 14px;
+        min-width: 320px;
+        -webkit-font-smoothing: antialiased;
+      }
+      body:before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(ellipse at 15% 0%, #dbc6ee7a, transparent 45%),
+          radial-gradient(ellipse at 95% 20%, #f6dccb80, transparent 45%),
+          radial-gradient(ellipse at 55% 100%, #e2defa77, transparent 60%);
+        pointer-events: none;
+      }
+      body.dark {
+        --bg: #19161f;
+        --ink: #f2edf5;
+        --muted: #b0a6b9;
+        --panel: #2b2534bf;
+        --solid: #292230;
+        --line: #b59ac12b;
+        --purple: #c4a1da;
+        --tint: #42324e;
+        --glass: #2d2537b8;
+        --shadow: 0 12px 35px #0002;
+        color-scheme: dark;
+      }
+      body.dark:before {
+        background:
+          radial-gradient(ellipse at 15% 0%, #62447955, transparent 45%),
+          radial-gradient(ellipse at 95% 20%, #9e664b26, transparent 45%);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #b28acb;
+        outline-offset: 4px;
+      }
+      button {
+        transition:
+          background 0.2s,
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      .icon {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+      .tiny {
+        width: 14px;
+        height: 14px;
+      }
+      .demo-bar {
+        max-width: 1120px;
+        margin: auto;
+        padding: 13px 28px 0;
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        letter-spacing: 0.25px;
+        color: var(--muted);
+      }
+      .demo-bar b {
+        font-weight: 600;
+        color: var(--purple);
+      }
+      .top {
+        max-width: 1120px;
+        margin: 18px auto 0;
+        padding: 0 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+      }
+      .brand {
+        width: 145px;
+        max-width: 26%;
+        object-fit: contain;
+      }
+      .dark .brand {
+        filter: brightness(0) invert(0.92);
+      }
+      .dock {
+        display: flex;
+        position: relative;
+        isolation: isolate;
+        padding: 5px;
+        gap: 4px;
+        border-radius: 28px;
+        border: 1px solid #fff9;
+        background: var(--glass);
+        box-shadow:
+          0 5px 25px #4934530b,
+          inset 0 1px 0 #fff9;
+        backdrop-filter: blur(18px);
+      }
+      .dark .dock {
+        border-color: var(--line);
+        box-shadow: inset 0 1px 0 #ffffff16;
+      }
+      .dock button {
+        position: relative;
+        z-index: 1;
+        border: 0;
+        background: none;
+        min-height: 40px;
+        padding: 9px 19px;
+        border-radius: 22px;
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .dock button[aria-current='page'] {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .nav-light {
+        position: absolute;
+        left: 0;
+        top: 5px;
+        height: 40px;
+        background: var(--solid);
+        border-radius: 22px;
+        box-shadow: 0 2px 7px #3725430a;
+        transition:
+          width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        z-index: 0;
+      }
+      .header-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .theme {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+      }
+      .account {
+        border: 1px solid #fff9;
+        background: var(--glass);
+        height: 36px;
+        width: 36px;
+        border-radius: 50%;
+        color: var(--purple);
+        font-weight: 650;
+        font-size: 12px;
+      }
+      main {
+        max-width: 1120px;
+        margin: auto;
+        padding: 37px 28px 0;
+      }
+      .welcome {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 25px;
+      }
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        color: var(--purple);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 11px;
+      }
+      .eyebrow i {
+        width: 6px;
+        height: 6px;
+        background: #b18dca;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px #b18dca15;
+      }
+      h1 {
+        font-size: 42px;
+        font-weight: 650;
+        line-height: 1.15;
+        letter-spacing: -1.9px;
+        margin: 0;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--purple);
+      }
+      .welcome p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+      .area {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        border: 1px solid #fff9;
+        background: var(--glass);
+        border-radius: 24px;
+        padding: 10px 14px;
+        box-shadow: var(--shadow);
+        color: var(--purple);
+      }
+      .area select {
+        border: 0;
+        background: transparent;
+        outline: 0;
+        font-size: 12px;
+        max-width: 112px;
+      }
+      .search-row {
+        display: flex;
+        gap: 10px;
+      }
+      .search {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border: 1px solid #fff9;
+        background: var(--glass);
+        border-radius: 15px;
+        padding: 13px 16px;
+        flex: 1;
+        box-shadow: var(--shadow);
+        transition:
+          box-shadow 0.2s,
+          border-color 0.2s;
+      }
+      .search:focus-within {
+        border-color: #aa86bd;
+        box-shadow: 0 0 0 4px #ae8dc217;
+      }
+      .search > svg {
+        color: var(--muted);
+      }
+      .search input {
+        border: 0;
+        background: transparent;
+        width: 100%;
+        outline: none;
+        font-size: 13px;
+      }
+      .search input::placeholder {
+        color: var(--muted);
+      }
+      .reset {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 15px;
+        padding: 10px 17px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .interest-rail {
+        display: flex;
+        gap: 8px;
+        margin: 14px 0 25px;
+        overflow: auto;
+        padding: 2px 1px 5px;
+        scrollbar-width: thin;
+      }
+      .interest-rail button {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        padding: 8px 14px;
+        min-height: 35px;
+        white-space: nowrap;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: transparent;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .interest-rail button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+        box-shadow: 0 4px 12px #38234617;
+      }
+      .interest-rail button:hover {
+        border-color: var(--purple);
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+      .section-head h2 {
+        font-size: 17px;
+        letter-spacing: -0.4px;
+        margin: 0;
+        font-weight: 600;
+      }
+      .section-head p {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 5px 0 0;
+      }
+      .text-button {
+        border: 0;
+        background: none;
+        color: var(--purple);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        padding: 8px 0;
+        min-height: 32px;
+      }
+      .people-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .person {
+        position: relative;
+        isolation: isolate;
+        min-width: 0;
+        padding: 21px;
+        border: 1px solid #fff9;
+        border-radius: 23px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        transition:
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.28s,
+          border-color 0.28s;
+        overflow: hidden;
+      }
+      .person:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: 0;
+        background: radial-gradient(
+          350px circle at var(--x, 50%) var(--y, 0%),
+          #c3a4df28,
+          transparent 65%
+        );
+        transition: opacity 0.25s;
+      }
+      .person:hover {
+        transform: translateY(-5px);
+        border-color: #baa0cc9c;
+        box-shadow: 0 20px 40px #69507915;
+      }
+      .person:hover:before {
+        opacity: 1;
+      }
+      .person-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 19px;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 61px;
+        height: 61px;
+        border-radius: 20px;
+        font-size: 21px;
+        letter-spacing: -1px;
+        font-weight: 600;
+        color: #6f4b86;
+        background: linear-gradient(135deg, #e7d6f2, #eee5f5);
+        box-shadow:
+          inset 0 1px 0 #fff9,
+          0 5px 15px #6f4b8609;
+      }
+      .blue {
+        background: linear-gradient(135deg, #d7e6ed, #e9f0f3);
+        color: #527080;
+      }
+      .peach {
+        background: linear-gradient(135deg, #f2dece, #f7ebe0);
+        color: #936e50;
+      }
+      .intent {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 5px 8px;
+        color: var(--muted);
+      }
+      .identity {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .identity h3 {
+        font-size: 16px;
+        letter-spacing: -0.45px;
+        margin: 0;
+        font-weight: 650;
+      }
+      .age {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .town {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .purpose {
+        font-size: 20px;
+        line-height: 1.4;
+        letter-spacing: -0.55px;
+        font-weight: 550;
+        min-height: 56px;
+        margin: 19px 0 14px;
+        overflow-wrap: anywhere;
+      }
+      .tags {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin: 0 0 14px;
+      }
+      .tag {
+        font-size: 10px;
+        padding: 4px 8px;
+        background: var(--solid);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        color: var(--muted);
+        transition:
+          background 0.25s,
+          color 0.25s,
+          box-shadow 0.25s;
+      }
+      .tag.highlight {
+        color: var(--purple);
+        background: var(--tint);
+        box-shadow: 0 0 0 2px #aa8abb12;
+      }
+      .match {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        color: var(--muted);
+        margin-bottom: 17px;
+      }
+      .match svg {
+        color: var(--purple);
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+      }
+      .connect {
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: #705080;
+        color: #fff;
+        min-height: 43px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        flex: 1;
+        font-size: 12px;
+        font-weight: 550;
+        box-shadow:
+          inset 0 1px 0 #ffffff20,
+          0 4px 12px #70508015;
+      }
+      .connect:hover {
+        background: #805e92;
+        box-shadow: 0 6px 18px #70508030;
+      }
+      .connect.sent {
+        background: var(--tint);
+        color: var(--purple);
+        box-shadow: none;
+        border-color: var(--line);
+      }
+      .view {
+        display: grid;
+        place-items: center;
+        width: 43px;
+        min-height: 43px;
+        border: 1px solid var(--line);
+        background: var(--solid);
+        border-radius: 12px;
+        color: var(--purple);
+      }
+      .privacy {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 10px;
+        color: var(--muted);
+        margin: 14px 0 0;
+      }
+      .around {
+        margin-top: 28px;
+      }
+      .group-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 13px;
+      }
+      .group {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 11px;
+        background: var(--panel);
+        border: 1px solid #fff9;
+        border-radius: 16px;
+        padding: 14px;
+        min-width: 0;
+        box-shadow: var(--shadow);
+      }
+      .group:hover {
+        transform: translateY(-2px);
+        border-color: #b9a2c4;
+      }
+      .group-icon {
+        width: 41px;
+        height: 41px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--tint);
+        color: var(--purple);
+        flex-shrink: 0;
+      }
+      .group strong {
+        font-size: 11px;
+        display: block;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .group small {
+        font-size: 10px;
+        color: var(--muted);
+        display: block;
+        margin-top: 4px;
+      }
+      .group > svg {
+        margin-left: auto;
+        color: var(--muted);
+      }
+      .group.create {
+        background: transparent;
+        border: 1px dashed #bfaecc;
+      }
+      .footer {
+        max-width: 1064px;
+        margin: 27px auto 0;
+        padding: 18px 0 25px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .empty {
+        padding: 38px 20px;
+        text-align: center;
+        border: 1px dashed var(--line);
+        border-radius: 20px;
+        grid-column: 1/-1;
+        color: var(--muted);
+      }
+      .empty h3 {
+        color: var(--ink);
+        font-size: 17px;
+        font-weight: 550;
+        margin: 0 0 8px;
+      }
+      .empty p {
+        font-size: 12px;
+      }
+      .empty button {
+        margin: auto;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translate(-50%, 14px);
+        opacity: 0;
+        pointer-events: none;
+        border: 1px solid #fff3;
+        background: #352b40ed;
+        backdrop-filter: blur(15px);
+        color: #fff;
+        padding: 13px 19px;
+        border-radius: 15px;
+        font-size: 12px;
+        max-width: calc(100% - 32px);
+        width: max-content;
+        z-index: 20;
+        box-shadow: 0 10px 35px #0002;
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      dialog {
+        padding: 0;
+        background: var(--solid);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 25px;
+        width: min(460px, calc(100vw - 28px));
+        max-height: calc(100dvh - 32px);
+        overflow: auto;
+        box-shadow: 0 30px 120px #25173133;
+      }
+      dialog::backdrop {
+        background: #251d334d;
+        backdrop-filter: blur(8px);
+      }
+      .dialog-body {
+        padding: 30px;
+      }
+      .close {
+        position: absolute;
+        right: 17px;
+        top: 17px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--muted);
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 20px;
+      }
+      .dialog-body .avatar {
+        width: 77px;
+        height: 77px;
+        font-size: 26px;
+        margin-bottom: 18px;
+      }
+      .dialog-body h2 {
+        font-size: 25px;
+        margin: 0 0 8px;
+        letter-spacing: -0.7px;
+      }
+      .dialog-body .purpose {
+        min-height: 0;
+        margin-top: 23px;
+      }
+      .dialog-copy {
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--muted);
+        margin: 19px 0;
+      }
+      .dialog-label {
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 25px 0 10px;
+      }
+      .dialog-body .connect {
+        width: 100%;
+        margin-top: 24px;
+      }
+      .dialog-note {
+        font-size: 10px;
+        color: var(--muted);
+        text-align: center;
+        margin: 12px 0 0;
+      }
+      .dark .person,
+      .dark .group,
+      .dark .area,
+      .dark .search {
+        border-color: var(--line);
+      }
+      .dark .avatar {
+        background: #4c365e;
+        color: #e5c6fa;
+      }
+      .dark .avatar.blue {
+        background: #2f4752;
+        color: #b5d3e1;
+      }
+      .dark .avatar.peach {
+        background: #523e30;
+        color: #e6c5aa;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 200ms;
+      }
+      @media (min-width: 800px) {
+        .person:only-child {
+          max-width: 345px;
+        }
+      }
+      @media (max-width: 800px) {
+        .top,
+        main {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .top {
+          flex-wrap: wrap;
+          gap: 15px;
+        }
+        .brand {
+          width: 120px;
+          max-width: none;
+        }
+        .header-tools {
+          margin-left: auto;
+        }
+        .dock {
+          order: 3;
+          width: 100%;
+          justify-content: center;
+        }
+        .dock button {
+          flex: 1;
+          padding: 9px 10px;
+        }
+        .people-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .welcome {
+          align-items: flex-start;
+        }
+        h1 {
+          font-size: 34px;
+        }
+        .group-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .group.create {
+          grid-column: 1/-1;
+        }
+        .footer {
+          margin: 25px 20px 0;
+        }
+        .demo-bar {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .demo-bar > span:last-child {
+          display: none;
+        }
+      }
+      @media (max-width: 540px) {
+        main {
+          padding-top: 26px;
+        }
+        .welcome {
+          flex-wrap: wrap;
+          margin-bottom: 19px;
+          gap: 15px;
+        }
+        h1 {
+          font-size: 35px;
+          max-width: 320px;
+        }
+        .welcome p {
+          font-size: 12px;
+          max-width: 270px;
+        }
+        .eyebrow {
+          font-size: 9px;
+        }
+        .area {
+          padding: 8px 11px;
+        }
+        .search input {
+          font-size: 16px;
+        }
+        .search {
+          padding: 12px;
+          gap: 8px;
+        }
+        .reset {
+          padding: 10px 12px;
+        }
+        .reset span {
+          display: none;
+        }
+        .people-grid,
+        .group-grid {
+          grid-template-columns: 1fr;
+        }
+        .person {
+          padding: 21px;
+        }
+        .purpose {
+          min-height: 0;
+        }
+        .person-top {
+          margin-bottom: 14px;
+        }
+        .group.create {
+          grid-column: auto;
+        }
+        .section-head h2 {
+          font-size: 16px;
+        }
+        .section-head p {
+          font-size: 10px;
+        }
+        .footer {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .interest-rail {
+          margin-bottom: 20px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          transition: none !important;
+          animation: none !important;
+          scroll-behavior: auto !important;
+        }
+        .person:hover,
+        .group:hover,
+        button:active {
+          transform: none;
+        }
+      }
+
+      .dark .nav-light {
+        background: #51405f;
+      }
+      @media (max-width: 540px) {
+        .welcome .eyebrow,
+        .welcome p {
+          display: none;
+        }
+        .welcome h1 {
+          font-size: 30px;
+        }
+        .welcome {
+          gap: 12px;
+        }
+        main {
+          padding-top: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="pin" viewBox="0 0 24 24">
+          <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </symbol>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path d="M12 5v15M3 4c3-1 6-1 9 1 3-2 6-2 9-1v15c-3-1-6-1-9 1-3-2-6-2-9-1Z" />
+        </symbol>
+        <symbol id="gym" viewBox="0 0 24 24">
+          <path
+            d="m6 6 12 12M4 9l5-5M2 7l5-5m8 18 5-5m-3 7 5-5M5 10 2 7m5-5 3 3m4 14 3 3m5-5-3-3"
+          />
+        </symbol>
+        <symbol id="ball" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c-6 6-6 12 0 18 6-6 6-12 0-18Z" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11" /></symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="link" viewBox="0 0 24 24">
+          <path
+            d="m9 15 6-6M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"
+          />
+        </symbol>
+        <symbol id="user" viewBox="0 0 24 24">
+          <circle cx="9" cy="7" r="3" />
+          <path d="M3 20v-2a6 6 0 0 1 12 0v2m4-14v6m-3-3h6" />
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+        <symbol id="moon" viewBox="0 0 24 24">
+          <path d="M20 14a8 8 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z" />
+        </symbol>
+        <symbol id="search" viewBox="0 0 24 24">
+          <circle cx="10" cy="10" r="6.5" />
+          <path d="m15 15 5 5" />
+        </symbol>
+        <symbol id="lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="demo-bar">
+      <span><b>DESIGN LAB</b> &nbsp; Sample people & groups · No real requests</span
+      ><span>Try the tabs, cards and Connect button</span>
+    </div>
+    <header class="top">
+      <img
+        class="brand"
+        src="data:image/webp;base64,UklGRuY+AABXRUJQVlA4WAoAAAAwAAAA3wEAnwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZBTFBIRCEAAAHwx///IyfZ9n2+s7vpjTSaIB0F6aIgCCh2BWxgxUNP6yn2ir03UDoWqr2AXRDpIB3p0iGhJxAhPdndmc/7+8/OznxmkvM8L652RMQE0L/9/2///9v///b//799IBQKGv+DC6Zk5uTmZWckB+q1QFJqWkqCUceCyekZ6clBXwUbdh14/R0PPPncyKcfuefWwf3aZRqeBJr0uGLokG6J9Y6RlJaZlZmaYNQpIyk1PSMzPcnwWTCv82W3PPDMq6PGT5w07t2XH7/z2n5nZdQ7gYY9r73vuXfGfTRl6ieT3n/pweu6Z9aF1LMuv/Opt8d/Mn3G9E8mvPbQDT2zlR8yzr/3/W+Wbjv4T5XJlhmuKN63Ye7Mt+/pk61kEjoOHz3rz51HCpY+GXCRctZldzz+6jvvvjFyxNC+Z4T8ZeR0H3z/y+9/OG3GpzOnTh79wn2DuqT5L5Df8/qHXhvz0SfTps+Y9tEHL90/uEuqTwIdb3vry8Xbi6sti22tyKnCDfNmvDT0rMT6I/Pix6Yu2rS/uCJiWcxsRStP7N8w772rs/2Ve/UbP63ZebQ0bDEz2KouKdg0f/TlGR6pMx6YtakowgxAIz5zbdHWua/2C7lLv+qTtUciDAB8oreT5F7P/7Rm5+GT1eFITfmJwq3Lpj1wjuGXUMd7Ppq/YW9xVdRiZrAVrSje+9fc0Tc0VT4KtL/3k4WbCkpqTLY4NlpZvHf9nNE3NlWe5d765bpDNQz3zJWFq6cNzaoXUi8fv+XIqTAD0FrDIVceXfdah4BfUq74eOuRChO2GtCw5eqj619przxo8MKWkihstb0NAA2r/NDi29OdBa77/Wgt4luvqTjJ1/1UWGbBMdeWFPx6W7Yfmjw8b39JLQOAhmOuLto84byQTzJu+XF/SS0DWsMxW1VFWyb3TfIk+76VxRHE11rHaK1hX1u84sG0uqZavrK3xkRcrbV2AICjJR+3VH5o9Oj2migz4ur4AMDRojHNlVDwpiNRxGrn8QBw7fobkhy0mx+xEKt1DH8V59z5tRYD2hHA4PCeh7M9Uh0+PhVl2Ou4drFWzW/d/NDkucKwBVs3sWzWzLtALnTR8jDDVgsDHN1/U7AOqYwLPvsHsToW2h6AjoXtsYeyDY8SWo3cx7DX2oUtwIUP5CiB4Nlf1yBWu3cAoPrLTsEYI+fZUwxAxwUwj4go0PyTKDMAbQtAa61hb62/sYESU0ldJv8Dey0Njn7eKdGbhDYvHmCGvbaN0ToOADa/65IoohqPrWLEag8BoGpGC6OOqLy+UyoB7Tl4QZ8kLwJnPrCVoT0GW3/0SnSVfNVKUwPaYwC88TKDSLX9rAqAdgpsVERJFy4zAUCL10zrEhIy2j61j6E1AO0hYO0f0djwoPFdmy0A0MIxWgN86OGmhrtQzyUMaB8C4dkdVJ1I6ze+2AK0D8A7bsmQyx7yc5ShPQN45y2ZLpJv+IsB7T0A3t6BKOvtKrg7qCjtxr9MaGgPwVtvzhTJvn5eBID2GgBOfXxOUCrxwunVALTnAEqndwu5SRy03QK0L4HqUTl1wGj51MYIsy+0Bu/9zwZCRqe3DzKg/QCr8NEcR8FBGy34BdZkovPWAIB2URJIvXWLBUB7Aj76YnOBdu8VMfwQi+rvewZkGj60maF9CaDmt34hZ6Hrt5gM7VNg+/n+C1743QmG1j7RmgvuTxdJvPy3Cob2KfjQ41lOOm9gaF/GcEGABhUB2iVQnjV4GwPQ3gJ8alJrN6rnN1UAtF8RWdhDpPXY4wztW0T+7KOcqP6rTED7p/Jq5bvbtoYB7WPw3muCAklDN9cC2rfgA3ckxQv+bMFHKA7Q1Ueg3YUv3mQB0D4sG9fUmTFgfjW0j4HoyqYCraeWaV/DXNvWSbMZtdq/AEou8Zvx0ikGtL95dQt3wduOmOwnrXnHeSrOzWFIAICGGx2znOjCLa4AmKtN+AQVL2U6Uecui7CvNGDOTXHVeHIV+0vDXJUeL3jHCYgBkFjSkfydNtUCtO/xQciNuqmGAX+BZ+fYJWyGBMDMYAZcWfcSdZgHuAMD2qdceVvIQfOfGND+BqKjAy4y3jUBv4G/DMRp9RNrSTh0Vf1Eor/yZ9SgLuiqbi6C11UDgPY3zPuVzZXlgHYPRIr27di2+3CZ5YI3pBI1+cyVBgDtW/DBbvGSXrKg/Y+jgwxnt0S0z6G11uV3GDbG5f9AJly8b8u6zfuOVcNF+OtW5Ouct08B0KKAJ8BPCY5Un0IGoP3G+5vYTAhDC/Lhb25qnZHWpO/IPwotxNM4eI0iSv/AcqUB7WPwr+lxOhxlLQ14oM05ZzrK/BuQAgARW17T3ib1BUuEj38zrEVqYnKzQWPWl8FJdGlf8nXqPYUsBXsxjdo+jlrNiTC0MOAB+HVFRMnLLcAddj+Upci24bCvDjFgg2NPpBFR8MWIO58j+oCye8GCFGzFdPEjCU6GmCJwKoXS15Ji8n4QQdETuWSf0P3VdeEYALBWXm74yuiz1gK0IByL4QvDQejFUwwtCns5HDmTiFpsY1cATo7MIIeN/rWwlhFb9Fo+EZF6uNwjQCNWA0Ia+862Ub+wAACwvQfWnLOcvGtJAMwW2wNCvPLcmGY72R3ALyaSw5S+H5QyYqyFAwzyddZbYUC7hS3bA4DYwVYO2i2y4Ab2bAtARgPm44qoyy5XAPjPc8lxQo+P/2HA2v9EI7IdfswbgGNhL2RODNj8JgAwn1r15Zg33xw7a2sYEELRHQEHoxlagEtXffrWyJFvTV1eZgEyKH0qREStTroDUJFPznNu2wWAqz4+R5G/Wy9nGY4UfPvS7YNuGDFxUw1LaVTc62DQLkA7R6x14vc3/jVoyH+8s7CMIaPBK1KIusl8me+MjIb3bqwuntk/neyv2wt4gNKlYx4ZfucLX+ysZTns6RlDb7gDquY/2L1VowaZGdlN2lw5vRhC5keNHAw1BcIrnjy/VX5mampmXsveb+4HAHca1g9tiKh1OSQOGC4o1OPD/UfmDMsnv3fcB1cAUPv7tXnJCQEjEEzMumJJlAEJIPqpinfbIWjnAGDte7pNakLAMIKJqZ0+ijJkcHgAUUeZrxu5IApmNMtJMijuJVsBiADMJ97pkJYYDAQTkrMv+7mGAaHK91RM+zKGM1T/clFmkOIbyb3nRgAI8N+9HKQWuIG54abskKK4KqH9h+UMCKDwSiJqUcwSJcoNqcSMzJQA+b7dehao/fuaADlNfLGcAXcAsKZBvBv2uzNLXs8jp2rAPkuo/GVFDTe70gCW93Dl9vy1YlzxRUtFDgPX7I0CEhr488yYxJfCzsydtyaQ29zxpQy4Q+RfoXj0r1pHsI690IDcJj58mAW0tp5OJmq6QcTq5Kqu5oyNuDIPvplJLtVdRSy0s1e8sxZZcALg1Jxu5LbreoaARvT7RDLmmq40cOrRZG86LBE7eK9BLpvOrQVkCm6MoSbTKoA4KP2+PQlmTKwW4Y9zHWSMPgVbrYGKBb0VuQ8+WCTCs84kyp0lwl+l1w9Gv78swAmqllyfRK4Tnz7FcKUBHB0eL/hYMSMeYO56JYdcB6/eC0hgTTuiF2ug3fG6qxM9aTYHAASw5/YEct36l4hQ5auBGNVqzEETMeA9r6SRaM5v0O6BDa0cUP5LuyMxgFU4KptEE8ZaEtjVnSjlORNwobVGzWN59QKl3PRXFA75+JRzgyTY5HMLgBsNlL+q4lDeW6fiAKhZfGMaCWY+Xyaz5xqinv8AgDMNWKtuTPAi70cA2j0OPZBG7gMXrGYZ/io/hij/jm8LTWY++fvQJBLuXiJS0Vs5oMxrZ+yqZebyBf9KJ+HmW0VqBgfIGHiYJfjEe2er+oBSBs48yWzD0RX3N1ckGRhyWCY6LRiP8h5YYyGWrcPjeiaQaLclLFLyCFHiD+xOA7zjpaYepH/NIlUf5JNkygPFENDAinPtKNDimqcmfPzOnR1DJK0mAXCjNd8ZcEJGk8sefmfCu/d1TiDxuywIWE8mETX7wgLcAeU/DkqvD8g446oxK0pqI5X7vn/wnGQSbvsLoAWs2ZkOKLHzw78UVNWcXP3agHxFsimvV4mERweIelULaIBL5w9NEgtOjUpg1XlKhFrOZgmN/YPjEKnkvEZZQfKwU6UE3klwREQJWXlZIfIw6wDDHX+UQRS65TAANxoa4T2Tuxn1AJGR0bhN954dmuclknjSSxFAYn4rJ0RJ+WeefU7rJmkGSashuyHBn2URBd9ilgDMY593N4TU+LBE2Sshkg38ZzEAd7ryfhXP+7S57A48O9GN99NFFuQSUf7HYQButNbg6sKxLesDX950WECDV5/rzIftl2hB4NeWRJSxyGJX9lz8dkOhd6sktp1L0uesEIH1Wop/Ep612B02pvjtXssVwAVNiIjOWyujtYZVNrp5PRJMy23WbehT42Yt3bhzz56df83/esxj13RsnJ0SGLhFQmPzRR4YiamZDXJyc/Nys7PSEgM2GbNYgpd0ISLVY7sFGYB33pMXlHixTMD8NiSWMC0CwB1/mC9jJGXkNGzcvFWrM5s2ystOTwoQUeAmkRNZHqiEtAZ5jZu1aNmiWZOGOZnJgZgLLMAVqtrFqLsOMAARwDr0Zuc0VQ8Yma3PHzZ64aFayzSZ2eJYyzLNqr0/vTTk3q0sAOweJKNSmnboPXjEm1Nmz12wePmCH2e++9B1F3RokqqCU6MQwLo+REQJ1243ARmwtWRYi5C7x0tcAWX3k/xDJTLfnOlOZbQ69+pHJs/ZsL/oVOmJQzuW/zDhsUE92+YnDzIlIm2kkpt1vuTe0bNW7jlScvKfYwWbfp868obeZzdOOSciwGavGAo9eYRlNAC2Ckf1yalryR2vf+P3wyYjlgEw7DnWqj1RBQkuGCqR3vX6kZ+tKTLZYgY41rLM46s/HXljv59Mke1XxFDyjWsjgIDWAFDxw82NlZsHj7sAgCOdPLikAADcaP7jbDcpHa9//deCGosZ4LgW1xQumPzkJxYEuJ9IqOWVT321pdyyOD6YOXJ01Yxn3zShBW6woYQH9zEAAQ0AzAVjB2bXpeRLXv/jaJThsZY4coerhA63j11cZDGg4ZbZPLH5OIsU3mBDiZcvCsvEgg99NCDJxX8cFdia4kG77SJY0dVZ5sWvzitmhqDWzAyR4QJJPR6fVWgxRJkZWmKEHQWGrWEZrRFr7RxzcWpdSbpq+pZqZkCLx2hJcMn9LpL7vLvoUNRCrNYa0E5imaFdAyi63Y6CPWZEGUJao2bjsw2c3XwQgJtflQf5m1hkbQ8niQM/2lzBALQsoN0D1jPKjdHt3ZUnLQDQbmMAaPeA9Yqyo2D/2TUAIKC1BsDVm97tGKgLgV4z90YsxMqJA6WPKidGz493VljMiNVxXQBa5NTdcUg1fvgEQwxcMvc8R0MK2BV/6EXWega0W2Cdk3Om761mBqD9C1jvuGn0+t8VjFgtKjYhHgXbvF7EUhoAuHzN7Qn+y352f5gRq+sgKp4yHCS/dTwMW+3cRttDSwJVD8YjSug+z5LSAMwj9wQcXL5H4E3Dg8y1Mmu7x0kYWRRmANC+hvWRM3XtjmoA0L4GrC8ckEq5ZHmEhbQGAC77IttnRrufo7DVdRFc80K8YO/NJgBo/wPRJw0HRBkPF5qQ0QC4bEyOsqOLdrli60UvcjZAZGVXG6PlV7UAoP0OnuVEpb98kgHtd4B/c0JE6S+UWlJaa4B5d3fDT8mXb7MQq+smOPJq0EblPXHEtABoUcR6Yj0fdERGl5mHTRkNANWftgvY9d8p8IoXzbeyBC8+Jybpsj+jAKBFAcCLRQ6CHaaUM2QQ68kKF6Q6zy42xTQA3j801T+5D5YwAGgPAUAO4MhbCTFGm/EnmRnQjgHEIL4UAH41yRlRytA5JQwIaAAIf3NOwKb3dkA7BlujlAe998j80paIUm7ZygxAu4UtR6IWA2Ib4gX7zYswAC0ItgUAqa1uiJJv+bXYgpAGwPvvy/JLw9cqGNDexsCL6KhkIjLaTSsHAO0Y9tHiTYt+/X72L0t2VAKA1NupboiaPjKvVMQ2/EU7FdNjmxsNa6oXtx0FtMCXzYlCQ7cB0O7BVtm2eV9OHvXBlB83VrAIwHvi9V7KgBaNHFg2a+qHH07/Yc1JltobcEWq2SOLKyGktQbvvTPVH3mvlzCgXQJwobUGACENNsemEVGj6RUMaMeI5ciuL5+7pX+n1s3OaNXlsns+KpQbk+WOjA5PbzIhxDWfZcV02uKO53ug3qyQmZRHdOkWC1oQ5vaP7ht4dl6SEUxv0e+hlQyIHA3YdVhoAdo9+J9fXri2e9OMpKTM5r3umceAyNFEd0SJ3Ub+DTnwxosCfsh45pgFv2gPxmcQBcdUMKBdcfiPh/s0S1IUVzW8dqEJGUzOFSBK6zvxOGTA1W8qIjp7k8DOLLmc702ZV1Ooy0aTBYBtz/RqGKT4oS6/sczJFJumC6OQQMmEK9ukUPzgWdMthsSpFAmi1N4fl0NIA+YPTXwQuvUAA9DuBbwErAkZRCPKAWhX1rIrmySTy9B58yyhaY1EyMi+ar0FSAClA4mo7QZ2haJecv02QULXjFDZKyxAu0bJS61TyWXbzQyJ2tyYhM+igHYf/eGCBoqc580xJVCTLkOUc9UKFtLg6ocD3nVbywB0nZucRT3LGNCuih/KUOTeGLZfhmc0kSEy8r+0AHcawOoUojYbBcoeUVLG02WAFjx6kxoVhsTOqxLJdehhGbNZzPATkCh5KluR6/5hhoDVUIqMpqMrhDS4qLFnWe8zAF3XYU3JbbDCYmjHAKIr+gdINP8XdqcB/vwMKSI14h+GOw2U3q8kNMwfk6Ta/szQkn9dOKAAAuaKCxW5V73DLGBZHYio8WIL0I4BWHuHh0iw8S4Rs40YUfKDBSwEflt5pC4uQf3w6RmPlTFrxwBqfu5OwsaksAhmt5Sj0K0FDHca5sJcar/JncbO/kLJI05BS+KXrl+EBaLL+5Jop5MSbJ5HlPDkCbjj/cODJJm3UsTq6QEFbvybIaGBYw08SpltQdd9wPqy33ILcBOZ25Wk1ahqmTntPaCU+48wBFB4vYyufC9VxOi5Elo0Mn7Ybga024IhSqZLmTsNti4h6riQtVug8qUQiTb8y50GrEu8IHXTcSke4tGFlRCB/3jWqOOAdgoABQNIPDAxLLOgoxfUZGpUpPq9QNsNlgA2DFAS+VMiMih+8v0auDM/TCRR45IIRIaRcVcRXGksbUSyrYtEzKGeUGgCIDRJeaJmMrQgHAD+0OA1G0ztHAC/FJTL/9ES0MDSzp4Ytx0W4R8ayuiaz1oJhF4tg9DmuxcwoJ0DZT1JNuE5S8S8T+WMj7oC+DYSvjkiYj3gDbWrBdwBwOqAJ/klIgBgB99oVFbD3eGGJH/ZNkhorOruCfVaI/Nnt7M3sQTKJjZyFXr+Hy0L88fbDrgCeEWCUOY6loD5jOq2nLVLAKcaCBnzGCIvehTYLXUgy5MbLdQXgHbFHyu5rDG1Wmbdud50WMgS2DKw02YZVE3PdpH/SRlDBCh99tEwoF1NUEIPhgUAWG+rK49BYBMJX14jocFjPKKlUsXNvVBj5WDjY5m7SdwYXMgyesN5doahRLouFdDAzmu6bBXRAG/sbMRTCVdvjloyAAr7f8AC1rtCrSsZMpNCd0UFeKVQTiHLYGYcZSiZdSx0vKUnS1hEA9D1wVVixrnLGELb+8SkXvXliomdU9yp6/bK7BrUZQtENMDVXw5u1TgvN69Jhzt/r2QGJABY3zb/QoK/ETFarmZACzB/kzbSEkBhUEI1nM0MaIm5NqkDp/74fKckgYYVcIfYojO8SN4NmfoRfIOU6vozQwgHLiailLsPMvjEk60CbnLHhSGy7bJuW1lGa4AjB5fO/vqnlSUWA4AWBIDqK1v/Alca2N9AIKHH3Ai0YMyinNHsSmuY3QQCbadXA9Aia2PSHi1jtv7+z2YBN4GXLakDmV5kH6rXXhVKumyeCWihY5cSGf12MgCu/n5wjnKUcsc+yKw+r+c2MQ2AbQFACwO8MqX9PAGN2jsMV5nXLQ2z2Kb8cQy4AfiTZFfJ/b8rZ2hZ7FBEgWEHGABOzrw63ZnR7zBDy2wMeKXrLWzOkjDaP7/DYmipf64kSvvSigHMPROG5BvxMu7ezNAic8/s9bcncbU8ELmW2v0uoa01fQ1noS6v7zABLQPe32yMCI7flezMOPPhNbUWtNSxEFH736OwNXeNuzJXxUu5epkJLQnwbOVFyj5dn5vPBNw1um9eKQNarHKwooFljLi1e355vl9eSKmEZtd/dgBa1pyW3Ge7nC/Bc1Oo5Q8iunbR4BQHwW6vrShlaNmYonavC2itrb3PN1MOWj0+r4gBuZp0Cj5cAkBrAIju/P6ZPjkBpYysi97/OwwZrfk5T4x19RoO3Rl0pnLuml9sAlociNwcoE8ZgLaHVbrvr4W//bZ486EItPDJJ1W/nahTlQOImsyQQbhg5qA8pZRK7XTP7F1lDGgPTpzzEEMLwjq5aETrkFIqqd3Nkzf9w4AWB6KNqPk3lrZFrHlq79o5X37606r9lQwpWOeTl2om6jUuequxg9AFY3ZXmoA35t2hhJMAdHwAbJmmxYAQsLMP9a9jk9KJskYJgcPlRzfM+21lwT+VUQbkNICTfYZVAhKAWVWyc/n8VXtLysMMeNSZLt4GO61hy2Y0YloMQEtvD3lC9zNQjwFWwaRhXVu16nTFY9N3mRYzAGgvrIeSOrMzrRFfiwLmr4lq4O66xJs6EVHwcRNaBADbw96L0usG7JJyrb0wrwzcXelA65j4WpwfJW9bVNRnsWC2IhHLspgBQHvNz6Zey4B2DWhp4NS/lLpiXx3CseEJRETXH9GiMfbaawAV97f7gYW0vY32FDDvzHiVtfN42sPCPI/U7HrPlhm22ru3Mu9kaB8DixsoNWh/HSp7L59iO84HpLQGoL0Hat5IfblaRjsEtFfWC7nj4MKH4WcDHtFFZfWc1jFxtefgiTnDfFZ6BZG6voDrCmq+OYtsk9+oBODOz0D0U3XlDsCdv8EfZ49mn2Fxa/I6+VMGfAQ7OPSDr8FfNO7C2q8AYL4VIlJDC+sKon/0UHY0YAvXNWteKP/TCIA6hYUpj4V9duCGBM9Ur10AfAMAWmswWzWnSkqjzABQr8xrnrzbLwDAPzckInXroToCXnGuQXFTx1RC+xQQwtpsNWR/3QKwo8HgA/6qfCubvE++vwKAnwA+/sNTV3Rr1/qsvsM/2FDL9QjA61vTw/APr++qYu4+WjfAy9oY5LD9FoY/AEBoe0dKGVvtH0DmUNcWs+GnyFctlQ8o5/0wAH8gNrxseHbIUEREygikdH1znwX4DYBY4dmUuZYBHwDAtgsNinn4uCvAD+AvMsixuq4agHcA2Ky2ZAquJMpbzQB8ACAahUjRYDX8EPxj/tFGkS8bTypn30SKf7wokVyqtGvnnqgFfGVWRyGEqu5kXLDXBDwDENlwuUE2T58UANir6OGn0sjt0xU+AMDF44dshsjxBxVRm92WP6pW3PYjQ6LsCUp5t9Q3tXNakl8bv1/E/qjd+91VSSQZ6DtxY4npH+vIH6OWhiGhAesygxKu3RrxQ+Wc/gbZPV8qUfp3FbxA6R/XJJFrY+RRP1RtuDWYMyYMicq3FRF1Wh32QWTvOzmJ95UCbjRQ+6Gi7Imn4B0AnJjRiPyb8cgGyzuUrZ94RSJJhzo8NmtHrS9QveWL2xsFBi6LQAAADwsQJV7zewU8AcB73j+L4qqXyyTWXD5pb1RrAAJAzeoX2yoSTLx3U9QjVG/+oIMiGrDOAtyFJ8VQ529PQgy20f2fX2YQtfsuLBGdFSRq8MpOyysAtWsfTiE/B/pP2mcxEAe2NrBlLvn92d4p5KVqdMULPxaYDACOADgARw/++NzF6UQUHPhDDcMNAC7vr4go0OmVTRYgBAB8bOaQVHLwRoUrDV6enXPdx3ssRqwN4lctffH8BJJNGvjpMQtaa7gAoLUGh7e9f3EKEVHyLVtMAHBR/pqN0eKZ1TUMOAAAGwBg6+D0oXmKiAIDFocR6ywy0yCihKtnHGGGJ+aecRcEyec5V32wMwrYIK7WGrEc2Th+WIdk8jyh9RVPfbsnzAw4g4YtF8956eo2iWRrnDVyhwVnAFA7szHZpvd5YVUt4ACIA7B1aMawxuRUvVsFgWUNSDUc+NKiMmYAWmuAGczhPZ/d0y2RxAPNb/r8JGJdAYgsf6F/tiLblEu/rmUA8QDwzn5kn3r+q9tMRgzix7G2jxvUxCDbUO8ZFeyq+FaKVU1u+uyoBThBrB1gFU68KleR742cHiN+r9CAE2gN5vLVowZ1zA2QL1XyGV2HvDxraxXDITMzokVLxw3v2TJdkcO0Lg/NLwUADWgAbJUtf7xVwI4o7ezrJu2KAk6gNYDqpSP7Ng6SszG1IllERGltL3326y0VFgCwWXtk/js3dG0cIk+DTfu/vr42DmwA5qq/xg5ql64ovnHGkM/3RQBAA8yM2vlDkuKQyux070+n4FIDkV0zb+2Ua1B8o8lVH++MwKm59c50G6JQkwGvrAoDsIO91gBqVjx9Xl6A6qRKaNDutvF/nogy2NasPbRg9ND2OakB8nMgOSuv9eUj3p7248KV6zeu/3Pul+OevrF7k+zUELlOzG5/w8szf1u6Zu2KP74e8+ilLXOSFDkNpDXu+/iMtaeiDGYGrMiJFRPu7JidZJBLY3JEjshIysxr0euaW267ZXCftg0bpATIe5Wc1+Xej5YVRSwAYLO6YN6Y2zvmpQbIZSCjUc97R33+24L5c7/78IUb22UHyXFCVuubRs87UGMyADZri1ZOHdGzUXqQXAbSGna/681pPy9cPP+HKa8M756XQA6N5JxOj327NwwAHBfh/d+NOCcnSVGdVqH8LpcOvXnY9Vf3apGilKI6q5QiUrHkrVKKSClF0koFcjv2v2rQ1Zf0Ois3qEg0YZrpCuDlDezqrFIqo1Xn83qf37FpglLkobIlaaUyWvfof1GvDs3SFCmSV/Yka+T3/Y/nX5v81VdffP7Raw9cdkZA0f/AUz636qH/XioiFUv/Y8/4hkWy/wfxP//s2ae7Gv6E01xn/CayLOs0Uot5IkszTiO1Wwhod0vSTyN1WiYyL+E0Uo+VEpEZ6jRS73UAXGhddj+dRu6/CdBusaP16aRLt0G75ueM00nX7ALc4JdcOp18/X7EOsGiRnRaeWihDeJh8Zl0evmG/XbQWgPRo2Oa0mnm/hvZDkDt7q+vSqHTzQ0nVVgAM9ceWPzB5el0Grrjy7//tWnFzx+PHHpOiE5Pp3c4v3f3dvkJ9G///9v//y4/VlA4IKwbAACwbQCdASrgAaAAPh0OhkIhBMJBTAQAcSyt3C48GeN3/a9khVrr/9k/cr+7+/LY/8n/b/1r7Ku1jyj/K+cp5X+q/8/7u/d3/fv7N/K/gF/FP8F/pfz/+gD9Mv9v/d/8d77f836jv5d6Af5d/aP2O947/AfrZ7gP3B9gD+u/7z/1+0p/3vYD/eP2AP5L/hP/z7LX+6/dD4GP3F/c//r/Iv/SP8B/7f2+///yAf9P1AP+x6gH7/+3P2b/v34ieJ3+s8xewB7M/hBqL/XINP6L9Aj8e/qO8a6d/m/QI9fft3ER+Yf6b2AP5V5wf77wMPqn+f9gD+O/3f/pept9O+b79A/0PsB/yr+1emn68/3q9hj9ef/+VXh26QZt5zbzm3nNvObec285t5zbzm3nNvObec285t5y+TEwLK5+Ml7+r9jRWS23PFGVwG5G+Nhqeh5DB7W9IInEjBdnWdqxxVDXCiiv1UXAkozfWF9MPZGRcN4adfoKAmRkSkOTXnURdWnBxGZ9WxkKUqK2QIHhnJIujyIC06y6CIwlK1VWBOEr91iUCf212bq8/x21JrIkIgcuExMzGsjw1dXHGQM0tpIvZiwmLXI8l6WRaEwa9Q/IH0HEZ+fMfy7BSJeJqk4Pi2adW/jXq33IHW5MKVEyeAOwFewynNMtvBoo2g+P1ndd6NzyevDjkOO1WdoZap2FldipK/7dnVR+EqVdpZYhdN2zZK7bb9boJsKO6N0dxiXCnpPWvCH+d+qnq4Bu9QYoD5bNk3PhyUkH2lLjlSB+CVbPpOwojB/6B6mSSXcVxrewxWg5pMZR5B/b0Gzea+HY3BsCQPzouA9cg7NY+iGiIYJWwduIa0OVTXmmw37WRitJoxCNlk9Vh31MvHlsfN59wWBlQkpi55emuw5D5pRlWBgDtmyIs+EMLt6r9GfRPYbftQRminqblR9QMdWELdvbeUwccSF97w6ywsreCkmmov4cjtTW9MYfsR6si8J051+VON1t9r8wo/efzBovx+KPrMNjKRFAcKM8vRLXkoPl3MsqoO6M6CFl7Df6UhzvK1j5kW3RRqc0Q8vB7gsPnMmzZH7OoNW1kciEbvZb68+YiMf3ZETWqSyYQl/Id/s+tTnheo1ymvObec285t3S+6Xkp+y7z2pt5zbzm3nNvObec285t5zbzm3nNu4AAP7/4CeAAAAAAAAAAIQwrsjgBkOnVrmcnOZQOhr5JixLsAuG1+EEFd5+G016HUKo8hFz6VIiovs+nSLA2al5hy+n8798YqvtmSRZTyWY2ODZs2cM8M8PHECn3u/DYXkcFXUNZRHBpbtPjqsMinQ6EsHk/wovMEzbRlX+FPQOmQ0U2tTTvjgJ8ZNF04iI6Rl7rp7Z+Gb26D6/ap/HOb32q1BEUTmcsfoqCsCFnI4DASDEmdyHjVJBDF6iEjSl1o+pT4K5aOgJcZlsVH1pK0fk6hnbmDkwEAxU1/qmy6HHgdD/YNk3R2CnmYGCNKjchMBudAUMC8GVKpQcE8L0qD2aEJmn+QEhAqY1KHVm2vuXa7+wd0+CRi6VC42Q4vkqIEHQc7J2H2g2o3MHAQjWv26BaxJ5r/kvhB7MSg5YuqT6HolYive3UpbL9Ier4ktrp2fJjk4DZ1yBirZx3mrswtbWuQIP3Avl/CZb9N1DyRIEc+vEeqcMpdDTVKBmgcWin/Uhssh64+MM/jF3cptSwbrhJenX++5HJfIGyTtZ1llq1IkcJJVLWu3iZI6kO0TUuizsbrDEw6CezDmoaTCHp5fKKDT3LEkVmPQR5RWeLPFiUhRD+5ZeD9IdEB5Iar0oOcnS9BR623Zj+aMZbm5vy5HRhzhJlvySIyPeoQPQH7SKoC+E6hgsxIstMUuxcBbrOmCKjdpnBFMQ8/SnfAQ4gi9VfjXSMbqqbxXSXgR39VCDNqNeMLLMLwHxlbNDUxYmrkV3zjydvs/nylkoWmf5ZJpdEZ5eDy8MwmpGbgPFZ7QuKTWVGLwaKc7LirTQi7rzyJkO3ccNM0yQvbMimCNLWexM1hCJ7ewLWexNEpSr4ioYJ87268+bVVl9AfxW5Zg8r48eWbDR7n/mU0++BWJrBUcNY5Rpuq9EGziqQe2eoQX60FL0gZ+fMHMRp6mB7Ul04Kn/7nKnv0fijHBrHcBjhVHW6zSHtdiQC0KcMFc435TrK5saQun5skFoaAzT5Pr1wUGO92L1GyBh+ZpD0h/JSdd9UskDivV5uyTHtbq4auGki2M7lNLRLU98m+nE1JdjIdjhUkHDpzdOuHhhMxHssVVfa1kHDQwDgzBo8TWJowt2AtbPFYkO7OrFjbBFgVmJEZwz7mnTnE8bXPXaWwXJkp63dFdP2a0UY+R4foz/bSrTAi0SfIIAoMKi3dZR+n3NokjQfpkeT13lyFK3uXqe7WEKKeu7TmajZKoWMzKts+w320gL7l3XDA5PI7mmpA5M0ZmvH53+ci0URSJ1rd/WsxfdZHM+XICeVYf1UneUBqlwt/qjrhX/xtKTlWH9VJ3lAapcXWHCzBZTsXMzYyd8+2ytDGqIs6XRD+uOYxhtsFAOldZpdga+oinjIYhPp1Hj4yMZ9jUPuXh/L72j8n2d9ReY9fOwxPbnla1trOP9mFDKzWnqZ+eADCqaK1kQLtpo1uKVlZBqjZ9PQHIN2rH0RsmL5DiGpqhHHnrGoiDrdBFye05U4uTjdIiDjs0+Ctg2dy7Yzrkh6dalw3N+eaGL8sxyDgiX6m7UDQlIECOLnZfiZKWVSEGfuAnfmkR7NBVxl033h7znBLlla1Y66ocaHNRvNf2BD95IJwIhehUTePc63vJQlKsg3r+u+yNFP0f3Z6zA828/ew0EQsCwybr5WPH31a5YwnboCSyVXS7ohZuaWcRPNep8YjCD9vuiMPC6hWvQAcX4kO4ZrH4k4Ej+4IjsvIgdCNSdwm91sJ7MRMljcpXKPdIetkJvitglKDHIpjBeFRjZDoeBAbOts8vmHUZWiBI9Hf47xR16OMr6MwZ+LdSA1Ym25OCCIvIQcAs5dmuLa2xycx68vFwyDEAytv0E4Gs6Bz9pezmDDidxP9432yqb2qyn0dllxERTWqSv5BqX7q9fGFPHqPOZ+A8oe/oZ2bJnqR/aXrAR7+VpipW05GOSxQ0WNe5r/q9v3iB8kQk/hdkJRYZQGuUz5QcW25eXw+GNjgHVD8FazXykT0XxVFG92K/4YLYbBZCAJspuuUX70xilVDejDwOEXeHei7lyt6YdszXQJk8jlR7JceYMWgUA5XCVW8sQNj3WnjwG9lrugqdaWlUMOyweA46UdIwiujhIek52Ik89siQglCnXewA9y16SFiA9fHmIfysmQQa6x1paXM5LPHNXn42blIcoQ5afv9R3WNhVPnivHbk4IJ/7zBL5hH6s8xfRQVfYRBxQf/0laitaBiA97BcVPA0A7vlydZUzZQ04BWKhd1NW/b+5pPIqptEk42hM6uZHgOEqUtdLi1EAT3h/ETH9Ps5MMP81SCEhRi8RRovUiUcc81aRq+9epKRa/oDr2QYV1/8h9PUxE/W/1bYNU5Ue7mmJ/qQXIRv4MxvZV8eV0BEskfC/ogJ6qqHORCOKBFPjJoMhqjX1HCJH6YjOLwFu9zPZ+E3OWKN8NtoGeBoC7+JWt1nAk9hbXEkT57etBeaiQwbk0NRnsbl1uoSvmjY3xTExNaEpfc3mSmYO1RtFMsPE/C8Xu03mX3ecBgM+e18nVfPnI2WpHN84PoDALA3P39w6oqBggqJx65QH2fDLthWpv+g8Q+GNaexNId5w74IikhvvKaFlgLMm+Dc9kTPbt8GSc4ZE/UEtiopGbmAYcXPEzp9vAoIrrM5iqH37tzWWMNUq7RdlOg8rCCLi/u/sNUznbLR3+ouy02umAJ5cTYJDH3ueZqt5ztQnTlGR9vjep6Jumse/yFgI3kR00QW2mBc+cBYKiloUwIHPtA8qDg459TE0bwmDzJkOc5Jhg62X4aF9RxOOIh4jPfiS3aTQdnBLKHvdpGcmU/hUsVznCSMu6J+TgOjJWeHJXzlJoJrWwLqwPvuB+jSsAbpVQ+Nehwe2ZbhWz7qX9jBkMJLPlOS3sli5dAJc3JyR2wI8C979U5zbbb0pIVmSk6vcBWizvcJwHgrPityMCfPENIC3FcQnxB2tHR7Dm4s7WDDqVTzMW7iHFJXQzJ3cTgi5stLBYVsu7nQZjuGes5jsBejOgt5tSOukUMCWHLWFtuUJhzXckqlU0s2nUg22AQY0RzDnVQuD3mNVU9XuwzCroyIfpPka7WIpsm93Qt6LC474IelHcRmcJ1/oHdVsgIYFhCudNfncN57q3MtxG9YY02HzJ5+ImH9PtohT+Vk90Pacr8DjwyOhlYXRzg+9CEoBIFDsUVLD2FuqSFn8lw8vZD31J4cxO0s7yGxVCQQBtbY04/EkKFYtTO41CwWPPwiGyivm4Ya6hgcA+xdq5knKJDel+g7itODbvSZJ8b8BJ3aLlPEh/myNXacbcjdy4fGeLBANDAB/KpSekE+/n0g2UauWesyxK8I+NYIebJTpPsUvC7NX4khGCYH/r4prRfYTZg/zsKaFBppkETi360MI0Z7UuEPYJh1Lhbr+Avc9OsW873ztV56dYuI9zztkkJHSIFoIA9keJCcUyUbs6Bsd0AhqDROdBBfiT8E4tNYIZljvqClJ6hDfzMD9y14Ee6xuRv45bt03p4vNADmVhhc82qZv2nRR9qDbyd6rzDoZCHrzIiuAtcOt6GJkWJBB13Aqh3f1+j/6yRvOc49OwZIvOeS1BCCsjMW9wJ1HFIAs5r0HYqocCNERb4YEUM5vEiLOKPP2EJVRSB1y5EItEwS0HP2K8e3m+avUSIKOcwvqoKbN7Bkpy7lqByPWMatYWiOROhE+iJneee++uzOi9qM3oC2qPT0ZKGY0qOJG/AZYQnBYkllYFywyVjvYjOVYHJFSuCh4RiYcoX1upuuuVwEMjzyGrezoJnRpfrdTeBCsVFMVbO6h5BIPpaRy6B4gBr/lo7bXY8mt8a1ogsdW/VXKuaTajPkE8qXmvKmBLCcD1sra1Kzna2w5uZbXGGnwafrH84qWzfFr3k46LWyDnmJPpbjfLHymM0O5W8SszGeHoeiwbkdDxu3ZymVI4OJJnG9L/WU6XCNY+vvLDJtOWw29jmb9MRazS9fFfwAGQX+wZVXKs2g0rZ05Ks8iAALFGo94RbW3ISBTM50oFSG734zunQBphaDU2x14pf1WpczdEJB1COg9EqV5JYhvH9e61tECgCAh5H2dFhRByQCMi+AdpXgPdMarHfAi/KPQf+7FPGihIWXZ/e0wd2B9NoUAOsB0NQLNojMd1dDenuZdQp/C0HojGgb9znvRxJKa8FHKm8qDXuM5U3mivorzCs7F8/LPwFg4m5H1LXfO44gqwVr7TsmBn/VocuPgV1qLMntFm3M9htY5tq6lbEE0tW3H4sfx4665NScOcv1Yzl/QFie5vYG4/9fOIcYdI2j389tnw161aS2WYKfl1u/RL9UT/MbkTEoslA41a+OHQNwugEF0zA6hm9MXKV7TlSc5+FYT68ARl/jw19BmR7fuP7jmbbmkgmNhF1G/GwNFqW0WnSoL2rT7uku1JVoXlNpby/iZFjAM9Uoygr3JhL7gOVXy/WmjIip/LrwRnXgKIFEocxQYY5pdEkO6PcX8A+OX206Fe/ftZuaxodGGhY811iYXBDw/79BI0eOdWGJLS91TYkxQtz2nJI9JL/VdmUgaymTNEXi5Bi7RU13La+rjB6eqxE3BKJeK4pZJlrT4a5DSOTyhTuPF8CjAW2jOp/C89/kCBk/Y/Edz7vt9v8n25XV6+Mm4J+/321JABuhNT2pOKkq2v2354FSK/JlA2Gl/BKwjBj8g5X5Kngo6DkR+a9gMKAjpBQwTxiP24/+HHRsYccuvVUL0y0iPjN9ysyVkvObpv+r0mVNajzcocW070vrA/oWgPAxwCr7eb0VLaJmTvfZk5M1QKqXMq1j81hVP0LuoPMnlWbzzkTlQ8bXKsnSa+hA5kc+yM5UPHB/VmjDC/hnwtBBe8coSFCB80hJP7UKb91kh6d6HpHlidsNCaWpmoWha/ugdcFkd5lGb6sNUMmWMx1zcdBNWpPL9s4MdEkuS7GnaK+T8TzTi8mDphJLiaHg5KBDtC0zZSy9NrifEjYpPpU+79udjQtU6c7cjjjYNPnAZ1Dbqdz8DBbJycU3ZTIP991L/zbJM07XJ+SoWY5I/noQkS+52vzhgNxwdwmzYia31dgiSjmT5Ngu+gbczaQx9Jx+Xm2gljHwHgJdDBVrRsfEX1q1ZkoNlLnBskG6bmu+YP/ZXy+FFiAysthmshLwAAb0sXL5hs/boN0TuNhK2RgbeB8FGGQ9Y1++r6zsGolwdvkXJWS6jVHP2m8gtQRjJA6RePHruUHXvOxMb8Qskwbr960Mcj8Yz4BZmitIqbd7ikLUZJR9yXyF1XPldgFh9qAJMb+ReaqVuplLuVHV1n4xchprxqfJP/xkYNd4gBlBlZsM59L+3o+8ahEY045P+vKWLd7PYer5OG+MDN1UMpTeSBrRC0QT9PQ2+S6x91t804pUb63Lr1VPUinhCKqEde+Xw5EmfvKuMl5tIDdJfpnUgoFndDhgs96zklM6EIOlNGViNMtnrjhU+IbViRuEWOlVj1KHIsupwgGBq18e8aPaHMYj4LG6u7WA9oGDIlfW4mdc1LEAs7EhOkGNddLmg69kfSkYut4EhvzjSf9gmPFWsZdOL9k2j4kCHhAbWwf96yJRv6X0cryYE8DOKFDJYtfO8R3m5fC5skr3sTvffqIV53kxw7mp4kUOoUSoQfGYhtIuIWEB0W02vm0XnLorEtELT1dILaJwzd2rqxKYbtoTXC4bhuhwhxMzwbrMYnrlzmfO9e5MLw/xWAkG3tKj9cKwk+AUIuLAffxaiM0jTJdgXgCu2P8oRFeAK7ZBpKPeeFUWhPvVQQKBFDS9JZIz/wftriO+PbBljCf5/jndiLM8N3K//B5VGmA9y+SJDf1z1mnkpRPMbcZn+7YcDcYLvzygChgr1g+qJ+cpIrj6y2g/vs2iXzl3QZ/4kwzj9/iHKUD6SNkZ/Y/2LP7md6VWQWayqBsk4sFuKW4vMG9ORXCWC/zailTQxh/oIoYzEXXcY+UgfVtKqj90w76nlWb2k8fFSjfukc8TXks2lw+zEOxez1O93dDHYl9BrrPzso7ARVUJDWJ/P08mS+nT5eCyVTEq/4WgsaqO2LPelySp2/4X2Ovty3dY7bfoXv8qYSYfJwt48ZKZkVVOL4vWGfyfRY+0fDyj2Wi+jMRgFg/j4C9BDrjp0wU9LUdXSFAinFyCq4FbYObsBld7t/wTRtME1gso1Ya7lHu7Irk+cjKfPmcfaHDQAMobYXFNNJYOao91WPorY+3s1pLByZJ2mFqz/xF44ddWh69Nm1IuDKdxTM1PGVxsJuKIQJx+8fBNgIUYwiqAAAYS5XC2x9Bak0hvV80BmhsuWxUoVne5hWja09Ukm2ytqRc8NPSd81Hthg4a5+p7/7NDXkkySGldT9C/o0/GFT6DYbH8ptSKe/0+7nweTKPSkXJ+MD0wMoZEiRI91vjwEzJq+WvicPetVwSg7qnty0rDjD4UeNBhikemFJtjAUfGlfyrJI8+YzjgzHYL9a5U8RavpHkN8ECUCwXcekwOv0FZKH9+R9qStyY3oWkvAoc9GU0PmPSDdbJnrsPx4SoR+YraVOKnB3VW1iwtZyM9Kj0NNjOvuj69UuQF0iqQdl16GngIAMztK7fNCw3iG3t49iFha1uLQZ3bP9fCUanxP0IF8qx5UfU8mCnV/EFCbgMYYryKCCUabKTC/rnIfikAs3x9P/uNUeFoksorb+VILqGG8f41qp8FKcpHMYy4OA3Q22hlgXMOBQ9CK7dx5vty0RbpPhA0C9o+bwHFDoiG0kcLpMi1tpzs93BYBxQoNIgCJ482kktRYIj8BwEYbZE2l3GIZXkHOXMOxH8WYuM4oetwKjOK6FhBWZtLjkJLKP9eu7en/ACjAmc4uDr4A+C3RSL9hu12aT/U/nULZBEjS/miAoxBfLzYPtv6AwfTXYK9yYeaCF94fTNXmrjCXMlCZ3/1uzznlpYAZNtJGOC74SJ0D2HSRsaH93LDVV+c5dDcIwtioVNkeinn+pmXmbusQ/htOlhQWbmTc7y4dUu6NLSvf4cU1wEN7EghrQakebOlpe+0Q7CcG6SWlaxG2Qi6k+Agf2VK64zie63sHjg0oEfzTgOSevBfAFVXiuxiyyP6Bm+2NinV0I5jjLg3zugfnm0Ftp3MzQWK5G19IAW8vLgdtrg0sQmP3XcX8mrMpNPSB8MKSqiFB+ysWwHp3uwUnr7Rsq40Q7VtcNfcgkV9lEG/EMQZM70ubyo2xeuSOEbYsIsAJyDtlHT/Lq8PMMZSNxSZXepCPotI7OLILT2i4//cAkzxjDUKQ6RzXPK9SIM3jDef+pN5N7syIKyInUR7J6p/gXi40QPaBulZMWA9vqmGmGeCFm+pTx6lDZlz+CjBWF6OwtZTzzkD3l+/5bZcZvXkf6NoWbwtjmYmFh0gEkXlxWHbdWhZ7LHnaKjBCszOsgGlZoMlAXdOvTNbTLe9NQFO5miS/vS7F77/QgUsuwwfh3eBLHkRWQnhLmn9tgj8MN2HNitBiylgXHyBsSiRyhFU+mQIk7/Q41vZwl/8w5/Kt/hVaN1v9t6U8mCB1ZOy8RwU+rcYP4E7sjNYxvA9zTGqH0c8mny/eKrfaK1uONDH38YLiwjApXQOvNnwH8DRWna7AgFlBWfCCEO3LHB91s7jb4BaST9X5UIYuwZnhtVKvWCq5tG1Uq/2AGZuYRXfsR6o2IDZLhbxC/na0xkQZjOh82z/zGSF1m4StTV8Db1IpVOkqGC5gS3+tQqvfHI/iF6UYSvN1iFug9cY1cmH++HCFxw5N0zmTMt5qTo0CTf7c5ywtEDTGkoRf00wp6Wm7L8xmJWPqowrDw5eXtOwbcQr1pWjVHingGG1eOT6BN5SvbmW8Rtolg5gtsPhfeMjXf0xlteeLrh9kiFoXKlqlLS994ciG0sqyFOs38Aaohnwm0Rtfj1j4I2QWWP9HVGvL4JqCsPU/1U7Z2KW0EZdgNY6thj8YgAJvmazgubUzfXIK20u2hLpa+UImVVx0gDXVIe0RBuuhK9WGvAo9rUP9sHu1Uj7/uwfG54AB0H5Tm+3MyziEyx3FvkQZ57B1W5ti+NQirJD5rE4BOa5lXR3uUhF2NpMAkv69jWHl6plHAS2f7u1TOqPI7iXAAAXFAYE8cNgF2HN95sISM7W7J+eVgazctAdOX9jPPn0Saeh8BIuVzTRMvHe4UsHvr4GqRGmgygAAk7BCzOxUD4Xl/KweSgI2x5KqwAAA"
+        alt="Aaspaas"
+      />
+      <nav class="dock" aria-label="Preview navigation">
+        <span class="nav-light" aria-hidden="true"></span
+        ><button data-view="people" aria-current="page">People nearby</button
+        ><button data-view="connections">Connections</button
+        ><button data-view="groups">Groups</button>
+      </nav>
+      <div class="header-tools">
+        <button class="theme" aria-label="Switch to dark preview">
+          <svg class="icon"><use href="#moon" /></svg></button
+        ><button class="account" aria-label="About this preview">D</button>
+      </div>
+    </header>
+    <main>
+      <section class="welcome">
+        <div>
+          <div class="eyebrow"><i></i>Find your little circle</div>
+          <h1>Your kind of people.<br /><em>Closer.</em></h1>
+          <p>Same interests. A familiar place. Someone to start with.</p>
+        </div>
+        <label class="area"
+          ><svg class="icon tiny"><use href="#pin" /></svg><span class="sr-only" hidden>Area</span
+          ><select aria-label="Preview area">
+            <option value="all">Dhampur & nearby</option>
+            <option value="Dhampur">Dhampur</option>
+            <option value="Sherkot">Sherkot</option>
+            <option value="Meerut">Meerut</option>
+          </select></label
+        >
+      </section>
+      <section id="people-view">
+        <div class="search-row">
+          <label class="search"
+            ><svg class="icon"><use href="#search" /></svg
+            ><input
+              type="search"
+              id="people-search"
+              placeholder="Try gym, SSC, cricket or a name…"
+              aria-label="Search sample people" /></label
+          ><button class="reset" id="reset" aria-label="Reset search and interests">
+            <svg class="icon">
+              <use href="#plus" style="transform: rotate(45deg); transform-origin: center" /></svg
+            ><span>Reset</span>
+          </button>
+        </div>
+        <div class="interest-rail" role="group" aria-label="Sample interest filters">
+          <button data-interest="All" aria-pressed="true">For you</button
+          ><button data-interest="Study" aria-pressed="false">
+            <svg class="icon tiny"><use href="#book" /></svg>Study</button
+          ><button data-interest="Fitness" aria-pressed="false">
+            <svg class="icon tiny"><use href="#gym" /></svg>Fitness</button
+          ><button data-interest="Sports" aria-pressed="false">
+            <svg class="icon tiny"><use href="#ball" /></svg>Sports</button
+          ><button data-interest="Learning" aria-pressed="false">Learning</button
+          ><button data-interest="Hobbies" aria-pressed="false">Hobbies</button>
+        </div>
+        <div class="section-head">
+          <div>
+            <h2>A shared interest. A good start.</h2>
+            <p>Sample profiles to explore this design.</p>
+          </div>
+          <span class="text-button" id="result-count"></span>
+        </div>
+        <div class="people-grid" id="people"></div>
+        <p class="privacy">
+          <svg class="icon tiny"><use href="#lock" /></svg>Chat opens after mutual acceptance. Your
+          choice, always.
+        </p>
+      </section>
+      <section id="connections-view" class="hidden">
+        <div class="section-head">
+          <div>
+            <h2>Your connections</h2>
+            <p>Requests made in this preview only.</p>
+          </div>
+          <button class="text-button" id="back-people">
+            Find people <svg class="icon tiny"><use href="#arrow" /></svg>
+          </button>
+        </div>
+        <div class="people-grid" id="requests"></div>
+      </section>
+      <section class="around" id="groups-section">
+        <div class="section-head">
+          <div>
+            <h2>Good company, around you.</h2>
+            <p id="group-note">Sample communities · A place to start together.</p>
+          </div>
+          <button class="text-button" id="browse-groups">
+            Explore groups <svg class="icon tiny"><use href="#arrow" /></svg>
+          </button>
+        </div>
+        <div class="group-grid" id="groups"></div>
+      </section>
+    </main>
+    <footer class="footer">
+      <span>Aaspaas · Your kind of people. Closer.</span
+      ><span>Interactive concept · 18+ sample profiles · No live data</span>
+    </footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <dialog id="detail" aria-labelledby="detail-title">
+      <button class="close" aria-label="Close preview detail">×</button>
+      <div class="dialog-body" id="detail-body"></div>
+    </dialog>
+    <script>
+      const people = [
+        {
+          id: 'aman',
+          name: 'Aman Chauhan',
+          initials: 'AC',
+          age: 24,
+          town: 'Dhampur',
+          interest: 'Fitness',
+          icon: 'gym',
+          tone: '',
+          purpose: 'Evening workouts. Better with a buddy.',
+          tags: ['Gym', 'Running'],
+          about:
+            'Looking for a regular workout partner. Happy to start with a quick conversation about routines and goals.',
+        },
+        {
+          id: 'neha',
+          name: 'Neha Sharma',
+          initials: 'NS',
+          age: 22,
+          town: 'Dhampur',
+          interest: 'Study',
+          icon: 'book',
+          tone: 'blue',
+          purpose: 'SSC prep. Let’s keep each other going.',
+          tags: ['SSC', 'Study partner'],
+          about:
+            'Preparing for SSC and looking for someone to exchange doubts and build a consistent study routine.',
+        },
+        {
+          id: 'rohit',
+          name: 'Rohit Kumar',
+          initials: 'RK',
+          age: 25,
+          town: 'Sherkot',
+          interest: 'Sports',
+          icon: 'ball',
+          tone: 'peach',
+          purpose: 'Sunday cricket needs one more player.',
+          tags: ['Cricket', 'Badminton'],
+          about:
+            'Enjoy weekend cricket and badminton. Looking to meet others who enjoy a friendly game nearby.',
+        },
+      ];
+      const groups = [
+        {
+          name: 'Dhampur Study Circle',
+          interest: 'Study',
+          town: 'Dhampur',
+          icon: 'book',
+          description:
+            'A sample community for study partners, exam doubts and regular preparation.',
+        },
+        {
+          name: 'Sunday Cricket Club',
+          interest: 'Sports',
+          town: 'Dhampur',
+          icon: 'ball',
+          description: 'A sample community to find people for a friendly local game.',
+        },
+      ];
+      const $ = (s) => document.querySelector(s),
+        $$ = (s) => [...document.querySelectorAll(s)];
+      const sent = new Set();
+      let interest = 'All',
+        view = 'people',
+        lastTrigger = null,
+        toastTimer;
+      const icon = (name, cls = '') =>
+        `<svg class="icon ${cls}" aria-hidden="true"><use href="#${name}"/></svg>`;
+      const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function toast(message) {
+        $('.toast').textContent = message;
+        $('.toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $('.toast').classList.remove('show'), 3500);
+      }
+      function update(fn) {
+        if (document.startViewTransition && !reduced()) document.startViewTransition(fn);
+        else fn();
+      }
+      function syncNav() {
+        const b = $(`.dock button[data-view="${view}"]`);
+        if (!b) return;
+        $('.nav-light').style.width = b.offsetWidth + 'px';
+        $('.nav-light').style.transform = `translateX(${b.offsetLeft}px)`;
+        $$('.dock button').forEach((x) =>
+          x.setAttribute('aria-current', x === b ? 'page' : 'false'),
+        );
+      }
+      function navigate(next) {
+        view = next;
+        $('#people-view').classList.toggle('hidden', next !== 'people');
+        $('#connections-view').classList.toggle('hidden', next !== 'connections');
+        $('#groups-section').classList.toggle('hidden', next === 'connections');
+        $('#browse-groups').classList.toggle('hidden', next === 'groups');
+        $('#group-note').textContent =
+          next === 'groups'
+            ? 'Sample communities for the selected area.'
+            : 'Sample communities · A place to start together.';
+        syncNav();
+        if (next === 'connections') renderRequests();
+      }
+      function card(p) {
+        return `<article class="person" data-id="${p.id}"><div class="person-top"><span class="avatar ${p.tone}" aria-hidden="true">${p.initials}</span><span class="intent">${icon(p.icon, 'tiny')}${p.interest === 'Study' ? 'Study & exams' : p.interest}</span></div><div class="identity"><h3>${p.name}</h3><span class="age">${p.age}</span></div><div class="town">${icon('pin', 'tiny')}${p.town}, Bijnor</div><p class="purpose">${p.purpose}</p><div class="tags">${p.tags.map((t) => `<span class="tag ${interest === p.interest ? 'highlight' : ''}">${t}</span>`).join('')}</div><div class="match">${icon('link', 'tiny')}Shared interest · ${p.interest === 'Study' ? 'Study & exams' : p.interest}</div><div class="actions"><button class="connect ${sent.has(p.id) ? 'sent' : ''}" data-connect="${p.id}" aria-label="${sent.has(p.id) ? 'Cancel demo request to' : 'Connect with'} ${p.name}">${icon(sent.has(p.id) ? 'check' : 'user', 'tiny')}${sent.has(p.id) ? 'Request sent' : 'Connect'}</button><button class="view" data-profile="${p.id}" aria-label="View ${p.name}">${icon('arrow', 'tiny')}</button></div></article>`;
+      }
+      function empty(title, copy) {
+        return `<div class="empty"><h3>${title}</h3><p>${copy}</p><button class="text-button" data-reset>Explore people ${icon('arrow', 'tiny')}</button></div>`;
+      }
+      function renderPeople() {
+        const q = $('#people-search').value.toLowerCase().trim(),
+          area = $('.area select').value;
+        const list = people.filter(
+          (p) =>
+            (interest === 'All' || p.interest === interest) &&
+            (area === 'all' || p.town === area) &&
+            `${p.name} ${p.purpose} ${p.tags.join(' ')} ${p.interest}`.toLowerCase().includes(q),
+        );
+        $('#people').innerHTML =
+          list.map(card).join('') ||
+          empty('No sample matches here', 'Try another interest or choose Dhampur & nearby.');
+        $('#result-count').textContent =
+          `${list.length} sample ${list.length === 1 ? 'profile' : 'profiles'}`;
+      }
+      function renderRequests() {
+        const list = people.filter((p) => sent.has(p.id));
+        $('#requests').innerHTML =
+          list.map(card).join('') ||
+          empty(
+            'Your circle starts with a hello.',
+            'Try Connect on a sample profile. Nothing is sent to a real person.',
+          );
+      }
+      function renderGroups() {
+        const area = $('.area select').value,
+          list = groups.filter((g) => area === 'all' || g.town === area);
+        $('#groups').innerHTML =
+          list
+            .map(
+              (g, i) =>
+                `<button class="group" data-group="${groups.indexOf(g)}"><span class="group-icon">${icon(g.icon)}</span><span><strong>${g.name}</strong><small>${g.interest} · ${g.town}</small></span>${icon('arrow', 'tiny')}</button>`,
+            )
+            .join('') +
+          `<button class="group create" data-create><span class="group-icon">${icon('plus')}</span><span><strong>Your interest. Your little circle.</strong><small>Start a group · Preview</small></span>${icon('arrow', 'tiny')}</button>`;
+      }
+      function toggleRequest(id, button) {
+        if (sent.has(id)) {
+          sent.delete(id);
+          toast('Demo request cancelled.');
+        } else {
+          sent.add(id);
+          toast('Demo request sent. No one has been contacted.');
+        }
+        const p = people.find((p) => p.id === id);
+        $$(`[data-connect="${id}"]`).forEach((b) => {
+          b.classList.toggle('sent', sent.has(id));
+          b.innerHTML =
+            icon(sent.has(id) ? 'check' : 'user', 'tiny') +
+            (sent.has(id) ? 'Request sent' : 'Connect');
+          b.setAttribute(
+            'aria-label',
+            `${sent.has(id) ? 'Cancel demo request to' : 'Connect with'} ${p.name}`,
+          );
+          if (!reduced())
+            b.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1)' }], {
+              duration: 230,
+              easing: 'cubic-bezier(.2,1,.3,1)',
+            });
+        });
+        if (view === 'connections' && !sent.has(id)) {
+          renderRequests();
+          $('#back-people').focus();
+        }
+      }
+      function openDialog(html, trigger) {
+        lastTrigger = trigger;
+        $('#detail-body').innerHTML = html;
+        const d = $('#detail');
+        d.showModal();
+        const rect = trigger.closest('.person,.group')?.getBoundingClientRect(),
+          to = d.getBoundingClientRect();
+        if (!reduced()) {
+          const from = rect
+            ? {
+                transform: `translate(${rect.x + rect.width / 2 - to.x - to.width / 2}px,${rect.y + rect.height / 2 - to.y - to.height / 2}px) scale(${Math.min(0.85, rect.width / to.width)},.65)`,
+                opacity: 0.3,
+              }
+            : { transform: 'translateY(12px) scale(.96)', opacity: 0 };
+          d.animate([from, { transform: 'none', opacity: 1 }], {
+            duration: 260,
+            easing: 'cubic-bezier(.22,1,.36,1)',
+          });
+        }
+      }
+      function profile(id, trigger) {
+        const p = people.find((p) => p.id === id);
+        openDialog(
+          `<span class="avatar ${p.tone}" aria-hidden="true">${p.initials}</span><h2 id="detail-title">${p.name} <span class="age">${p.age}</span></h2><div class="town">${icon('pin', 'tiny')}${p.town}, Bijnor · Sample profile</div><p class="purpose">${p.purpose}</p><p class="dialog-copy">${p.about}</p><p class="dialog-label">Something in common</p><div class="tags">${p.tags.map((t) => `<span class="tag highlight">${t}</span>`).join('')}</div><button class="connect ${sent.has(id) ? 'sent' : ''}" data-connect="${id}" aria-label="${sent.has(id) ? 'Cancel demo request to' : 'Connect with'} ${p.name}">${icon(sent.has(id) ? 'check' : 'user', 'tiny')}${sent.has(id) ? 'Request sent' : 'Connect'}</button><p class="dialog-note">Demo only. No account or message is created.</p>`,
+          trigger,
+        );
+      }
+      function reset() {
+        interest = 'All';
+        $('#people-search').value = '';
+        $('.area select').value = 'all';
+        $$('[data-interest]').forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.interest === 'All' ? 'true' : 'false'),
+        );
+        navigate('people');
+        renderPeople();
+        renderGroups();
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.connect) {
+          toggleRequest(b.dataset.connect, b);
+          return;
+        }
+        if (b.dataset.profile) {
+          profile(b.dataset.profile, b);
+          return;
+        }
+        if (b.dataset.view) {
+          navigate(b.dataset.view);
+          return;
+        }
+        if (b.dataset.interest) {
+          interest = b.dataset.interest;
+          $$('[data-interest]').forEach((x) =>
+            x.setAttribute('aria-pressed', x === b ? 'true' : 'false'),
+          );
+          update(renderPeople);
+          return;
+        }
+        if (b.hasAttribute('data-reset') || b.id === 'reset') {
+          reset();
+          return;
+        }
+        if (b.id === 'back-people') {
+          navigate('people');
+          return;
+        }
+        if (b.id === 'browse-groups') {
+          navigate('groups');
+          return;
+        }
+        if (b.hasAttribute('data-group')) {
+          const g = groups[Number(b.dataset.group)];
+          openDialog(
+            `<span class="avatar">${icon(g.icon)}</span><h2 id="detail-title">${g.name}</h2><div class="town">${g.town} · Sample group</div><p class="dialog-copy">${g.description}</p><p class="dialog-note">Group join and chat will use the existing app flow after implementation.</p>`,
+            b,
+          );
+          return;
+        }
+        if (b.hasAttribute('data-create')) {
+          openDialog(
+            `<span class="avatar">${icon('plus')}</span><h2 id="detail-title">Start your little circle.</h2><p class="dialog-copy">A study group, gym buddies or a weekend game. The existing group creation form will open here in the live app.</p><p class="dialog-note">This concept does not create groups.</p>`,
+            b,
+          );
+          return;
+        }
+        if (b.classList.contains('close')) $('#detail').close();
+        if (b.classList.contains('theme')) {
+          document.body.classList.toggle('dark');
+          b.setAttribute(
+            'aria-label',
+            document.body.classList.contains('dark')
+              ? 'Switch to light preview'
+              : 'Switch to dark preview',
+          );
+        }
+        if (b.classList.contains('account'))
+          toast('A separate design prototype. All people and groups are samples.');
+      });
+      $('#detail').addEventListener(
+        'close',
+        () => lastTrigger?.isConnected && lastTrigger.focus({ preventScroll: true }),
+      );
+      $('#detail').addEventListener('click', (e) => {
+        if (e.target === $('#detail')) {
+          const r = e.target.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            e.target.close();
+        }
+      });
+      $('#people-search').addEventListener('input', renderPeople);
+      $('.area select').addEventListener('change', () => {
+        renderPeople();
+        renderGroups();
+      });
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const card = e.target.closest('.person');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--x', `${e.clientX - r.left}px`);
+          card.style.setProperty('--y', `${e.clientY - r.top}px`);
+        }
+      });
+      new ResizeObserver(syncNav).observe($('.dock'));
+      renderPeople();
+      renderGroups();
+      requestAnimationFrame(syncNav);
+    </script>
+  </body>
+</html>

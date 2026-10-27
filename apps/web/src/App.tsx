@@ -1,4 +1,8 @@
-import { AreaSelector } from './components/AreaSelector';
+import './social-design.css';
+import { LocalGroupsStrip } from './components/LocalGroupsStrip';
+import type { GroupNavigation } from './GroupsWorkspace';
+import { DiscoveryFilters } from './components/DiscoveryFilters';
+import { PeopleWelcome } from './components/PeopleWelcome';
 import { areaFilters } from './data/locations';
 import { InformationLinks } from './components/InformationLinks';
 import { LanguageSelector } from './components/LanguageSelector';
@@ -6,10 +10,8 @@ import { useTranslation } from './i18n';
 import { ReportProvider } from './components/Reporting';
 import { AppNavigation, type AppSection } from './components/AppNavigation';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Dumbbell, MapPin, Search, Users, Compass } from 'lucide-react';
+import { ArrowRight, Search, Users, Compass } from 'lucide-react';
 import {
-  interestSchema,
-  specificInterestCatalog,
   type SpecificInterest,
   type Interest,
   type Person,
@@ -41,6 +43,7 @@ export function App() {
   const user = auth.session?.user;
   const [view, setView] = useState<View>('people');
   const [visited, setVisited] = useState({ groups: false, connections: false });
+  const [groupNavigation, setGroupNavigation] = useState<GroupNavigation | null>(null);
   const [signIn, setSignIn] = useState(false);
   const [notice, setNotice] = useState(() =>
     new URL(location.href).searchParams.has('auth')
@@ -125,6 +128,10 @@ export function App() {
     setView(next);
     window.scrollTo({ top: 0 });
   }
+  function browseGroups(group?: GroupNavigation['group'], create = false) {
+    setGroupNavigation({ area: selectedArea, group, create });
+    navigate('groups');
+  }
   function profile() {
     if (!user) setSignIn(true);
     else navigate('profile');
@@ -142,6 +149,7 @@ export function App() {
   }
   function clearAccountUi(message: string) {
     setChat(null);
+    setGroupNavigation(null);
     setPeople({ people: [], nextCursor: null });
     setConnectionFilters({ section: 'chats', q: '', interest: 'All' });
     setConfirmation(null);
@@ -266,8 +274,10 @@ export function App() {
         <span className="preview-badge">{t('Development preview')}</span>
         <span>{t('Local people. Shared purpose.')}</span>
       </div>
-      <div className="app-shell people-shell">
-        <header className="app-header">
+      <div
+        className={`app-shell people-shell social-app${view === 'people' && !showProfile && !chat ? ' discovery-shell' : ''}`}
+      >
+        <header className={`app-header${!user ? ' is-guest' : ''}`}>
           <a
             className="brand-link"
             href="/"
@@ -332,6 +342,8 @@ export function App() {
                   key={user?.id ?? 'guest'}
                   user={user ?? null}
                   csrfToken={auth.session?.csrfToken ?? null}
+                  navigation={groupNavigation}
+                  onNavigationHandled={() => setGroupNavigation(null)}
                   active={!showProfile && view === 'groups' && !chat}
                   onSignIn={() => setSignIn(true)}
                   onProfile={profile}
@@ -405,46 +417,13 @@ export function App() {
           ) : (
             <>
               {view === 'people' && (
-                <section className={`people-hero ${user ? 'is-compact' : ''}`}>
-                  <span className="eyebrow">
-                    <MapPin size={14} />
-                    {t('NCR & Western UP · Start nearby')}
-                  </span>
-                  <h1 tabIndex={-1}>
-                    {t('Find your kind of people.')}
-                    <br />
-                    <em>{t('Right here, nearby.')}</em>
-                  </h1>
-                  <p>
-                    {t('A study partner. A gym buddy. Someone to learn with.')}
-                    <br className="desktop-break" />
-                    {t(' Find people around you who want to do the same things.')}
-                  </p>
-                  {!user && (
-                    <button
-                      className="primary-button"
-                      disabled={auth.loading}
-                      onClick={() => setSignIn(true)}
-                    >
-                      {t('Find your people ')}
-                      <ArrowRight size={16} />
-                    </button>
-                  )}
-                  <div className="purpose-notes" aria-label={t('Ways to connect')}>
-                    <span>
-                      <BookOpen size={16} />
-                      {t('Study together')}
-                    </span>
-                    <span>
-                      <Dumbbell size={16} />
-                      {t('Gym & fitness')}
-                    </span>
-                    <span>
-                      <Users size={16} />
-                      {t('Sports & hobbies')}
-                    </span>
-                  </div>
-                </section>
+                <PeopleWelcome
+                  user={user}
+                  area={area}
+                  setArea={setArea}
+                  loading={auth.loading}
+                  onSignIn={() => setSignIn(true)}
+                />
               )}
               {auth.loading ? (
                 <p className="group-loading" role="status">
@@ -512,162 +491,111 @@ export function App() {
                   </button>
                 </section>
               ) : (
-                <section aria-labelledby="people-title">
-                  <div className="section-heading">
-                    <div>
-                      <h2 id="people-title" tabIndex={-1}>
-                        {t('People with something in common')}
-                      </h2>
-                      <p>{t('Specific matches first. Your preferences work both ways.')}</p>
-                    </div>
-                    <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
-                      {t('Refresh')}
-                    </button>
-                  </div>
-                  <div className="people-filters">
-                    <div className="filter-control">
-                      <span>
-                        <MapPin size={14} />
-                        {t('Area')}
-                      </span>
-                      <AreaSelector
-                        label={t('People area')}
-                        value={area}
-                        onChange={setArea}
-                        home={user}
-                      />
-                    </div>
-                    <label className="specific-filter">
-                      <span>{t('Specific interest')}</span>
-                      <select
-                        aria-label={t('Specific interest')}
-                        value={topic}
-                        onChange={(event) =>
-                          setTopic(event.target.value as SpecificInterest | 'All')
-                        }
-                      >
-                        <option value="All">{t('All specific interests')}</option>
-                        {interestSchema.options
-                          .filter((category) => interest === 'All' || category === interest)
-                          .map((category) => (
-                            <optgroup
-                              key={category}
-                              label={category === 'Study' ? 'Study & exams' : t(category)}
-                            >
-                              {specificInterestCatalog
-                                .filter((item) => item.category === category)
-                                .map((item) => (
-                                  <option key={item.id} value={item.id}>
-                                    {t(item.label)}
-                                  </option>
-                                ))}
-                            </optgroup>
-                          ))}
-                      </select>
-                    </label>
-                    <label className="people-search">
-                      <span>
-                        <Search size={14} />
-                        {t('Search people or purpose')}
-                      </span>
-                      <input
-                        type="search"
-                        enterKeyHint="search"
-                        autoComplete="off"
-                        maxLength={100}
-                        value={search}
-                        placeholder={t('e.g. SSC practice, running…')}
-                        onChange={(e) => setSearch(e.target.value)}
-                      />
-                    </label>
-                  </div>
-                  <div
-                    className="interest-filters"
-                    role="group"
-                    aria-label={t('Filter people by interest')}
-                  >
-                    {(['All', ...interestSchema.options] as const).map((i) => (
-                      <button
-                        key={i}
-                        aria-pressed={interest === i}
-                        className={interest === i ? 'is-active' : ''}
-                        onClick={() => {
-                          if (i !== interest) {
-                            setInterest(i);
-                            setTopic('All');
-                          }
-                        }}
-                      >
-                        {i === 'All'
-                          ? t('Shared interests')
-                          : i === 'Study'
-                            ? t('Study & exams')
-                            : t(i)}
-                      </button>
-                    ))}
-                  </div>
-                  {(search || interest !== 'All' || topic !== 'All') && (
-                    <button
-                      className="text-button reset-filters"
-                      onClick={() => {
-                        setSearch('');
-                        setInterest('All');
-                        setTopic('All');
+                <div className="discovery-layout">
+                  <section className="people-results" aria-labelledby="people-title">
+                    <DiscoveryFilters
+                      value={{ interest, topic }}
+                      onChange={(next) => {
+                        setInterest(next.interest);
+                        setTopic(next.topic);
                       }}
                     >
-                      {t('Clear search & filters')}
-                    </button>
-                  )}
-                  {error ? (
-                    <div className="form-error" role="alert">
-                      {t(error)}{' '}
-                      <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
-                        {t('Retry')}
+                      <label className="discovery-search">
+                        <Search size={18} aria-hidden="true" />
+                        <span className="sr-only">{t('Search people or interests')}</span>
+                        <input
+                          type="search"
+                          enterKeyHint="search"
+                          autoComplete="off"
+                          maxLength={100}
+                          value={search}
+                          placeholder={t('Name, SSC, gym…')}
+                          onChange={(event) => setSearch(event.target.value)}
+                        />
+                      </label>
+                    </DiscoveryFilters>
+                    <div className="discovery-results-heading">
+                      <h2 id="people-title" tabIndex={-1}>
+                        {t('A shared interest. A good start.')}
+                      </h2>
+                      <button
+                        className="text-button"
+                        onClick={() => setAttempt((value) => value + 1)}
+                      >
+                        {t('Refresh')}
                       </button>
                     </div>
-                  ) : loading ? (
-                    <ListPlaceholder label="Finding people with shared interests…" />
-                  ) : people.people.length ? (
-                    <>
-                      <div className="people-grid">{people.people.map((p) => card(p, true))}</div>
-                      {people.nextCursor && (
-                        <div className="load-more">
-                          <button
-                            className="secondary-button"
-                            disabled={moreLoading}
-                            onClick={() => void loadMore()}
-                          >
-                            {moreLoading ? t('Loading…') : t('Load more people')}
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <div className="empty-state">
-                      <Users size={28} />
-                      <h3>{t('No matching people yet')}</h3>
-                      <p>
-                        {t(
-                          'As more people nearby opt in, you’ll find them here. Try all areas or explore a local group meanwhile.',
-                        )}
-                      </p>
-                      <button className="secondary-button" onClick={() => navigate('groups')}>
-                        {t('Explore groups')}
+                    {(search || interest !== 'All' || topic !== 'All') && (
+                      <button
+                        className="text-button reset-filters"
+                        onClick={() => {
+                          setSearch('');
+                          setInterest('All');
+                          setTopic('All');
+                        }}
+                      >
+                        {t('Clear search & filters')}
                       </button>
-                    </div>
-                  )}
-                  <p className="feature-note people-privacy">
-                    {t(
-                      'You’re visible to other opted-in adults. Manage visibility and preferences in your profile.',
                     )}
-                  </p>
-                </section>
+                    {error ? (
+                      <div className="form-error" role="alert">
+                        {t(error)}{' '}
+                        <button className="text-button" onClick={() => setAttempt((v) => v + 1)}>
+                          {t('Retry')}
+                        </button>
+                      </div>
+                    ) : loading ? (
+                      <ListPlaceholder label="Finding people with shared interests…" />
+                    ) : people.people.length ? (
+                      <>
+                        <div className="people-grid">{people.people.map((p) => card(p, true))}</div>
+                        {people.nextCursor && (
+                          <div className="load-more">
+                            <button
+                              className="secondary-button"
+                              disabled={moreLoading}
+                              onClick={() => void loadMore()}
+                            >
+                              {moreLoading ? t('Loading…') : t('Load more people')}
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <div className="empty-state">
+                        <Users size={28} />
+                        <h3>{t('No matching people yet')}</h3>
+                        <p>
+                          {t(
+                            'As more people nearby opt in, you’ll find them here. Try all areas or explore a local group meanwhile.',
+                          )}
+                        </p>
+                        <button className="secondary-button" onClick={() => navigate('groups')}>
+                          {t('Explore groups')}
+                        </button>
+                      </div>
+                    )}
+                    <p className="feature-note people-privacy">
+                      {t(
+                        'You’re visible to other opted-in adults. Manage visibility and preferences in your profile.',
+                      )}
+                    </p>
+                  </section>
+                  <LocalGroupsStrip
+                    key={`${user.id}:${locality}:${district}`}
+                    locality={locality}
+                    district={district}
+                    onBrowse={() => browseGroups()}
+                    onCreate={() => browseGroups(undefined, true)}
+                    onOpen={(group) => browseGroups(group)}
+                  />
+                </div>
               )}
             </>
           )}
         </main>
         <footer className="app-footer">
-          <span>{t('Aaspaas · Local people. Shared purpose.')}</span>
+          <span>{t('Aaspaas · Your kind of people. Closer.')}</span>
           <InformationLinks />
           <button className="text-button" onClick={() => navigate('groups')}>
             {t('Explore groups')}

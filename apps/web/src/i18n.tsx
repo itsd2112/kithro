@@ -54,8 +54,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = language;
     document.title =
       language === 'hi'
-        ? 'आसपास · अपने लोगों से जुड़ें'
-        : 'Aaspaas · Local people. Shared purpose.';
+        ? 'आसपास · आपके जैसे लोग। और करीब।'
+        : 'Aaspaas · Your kind of people. Closer.';
   }, [language]);
   useEffect(() => {
     const sync = (e: StorageEvent) => {

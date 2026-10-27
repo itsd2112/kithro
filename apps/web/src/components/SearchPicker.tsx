@@ -18,6 +18,8 @@ type Props = {
   value: string;
   options: PickerOption[];
   placeholder: string;
+  compact?: boolean;
+  triggerLabel?: string;
   onChange: (value: string) => void;
   customOption?: PickerOption;
   required?: boolean;
@@ -36,7 +38,7 @@ export function SearchPicker(props: Props) {
       <button
         type="button"
         id={props.id}
-        className={`location-trigger${props.invalid ? ' has-error' : ''}`}
+        className={`location-trigger${props.invalid ? ' has-error' : ''}${props.compact ? ' is-compact' : ''}`}
         role="combobox"
         aria-label={props.label}
         aria-haspopup="dialog"
@@ -55,8 +57,8 @@ export function SearchPicker(props: Props) {
       >
         <MapPin size={18} aria-hidden="true" />
         <span className="location-trigger-copy">
-          <span>{selected?.label ?? props.placeholder}</span>
-          {selected?.detail && <small>{selected.detail}</small>}
+          <span>{props.triggerLabel ?? selected?.label ?? props.placeholder}</span>
+          {selected?.detail && !props.compact && <small>{selected.detail}</small>}
         </span>
         <ChevronDown size={16} className="location-chevron" aria-hidden="true" />
       </button>
