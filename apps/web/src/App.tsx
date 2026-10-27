@@ -1,3 +1,5 @@
+import { AreaSelector } from './components/AreaSelector';
+import { areaFilters } from './data/locations';
 import { InformationLinks } from './components/InformationLinks';
 import { LanguageSelector } from './components/LanguageSelector';
 import { useTranslation } from './i18n';
@@ -70,7 +72,9 @@ export function App() {
   const [chat, setChat] = useState<Person | null>(null);
   const adult = Boolean(user?.onboarded && user.age !== null && user.age >= 18);
   const eligible = adult && Boolean(user?.discoverable);
-  const locality = area ?? user?.locality ?? '';
+  const selectedArea = areaFilters(area, user);
+  const locality = selectedArea.locality ?? '';
+  const district = selectedArea.district ?? '';
   useEffect(() => {
     const url = new URL(location.href);
     if (url.searchParams.has('auth')) {
@@ -86,7 +90,8 @@ export function App() {
     const timer = window.setTimeout(() => {
       const task = getPeople(
         new URLSearchParams({
-          ...(locality ? { locality, district: user?.district ?? '' } : {}),
+          ...(locality ? { locality } : {}),
+          ...(district ? { district } : {}),
           ...(search.trim() ? { q: search.trim() } : {}),
           ...(interest !== 'All' ? { interest } : {}),
           ...(topic !== 'All' ? { topic } : {}),
@@ -108,7 +113,7 @@ export function App() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [adult, eligible, view, locality, user?.district, user?.id, search, interest, topic, attempt]);
+  }, [adult, eligible, view, locality, district, user?.id, search, interest, topic, attempt]);
   function navigate(next: View) {
     if (next === view && !chat) return;
     if (next === 'groups' || next === 'connections')
@@ -215,7 +220,8 @@ export function App() {
       const data = await getPeople(
         new URLSearchParams({
           cursor: people.nextCursor,
-          ...(locality ? { locality, district: user?.district ?? '' } : {}),
+          ...(locality ? { locality } : {}),
+          ...(district ? { district } : {}),
           ...(search.trim() ? { q: search.trim() } : {}),
           ...(interest !== 'All' ? { interest } : {}),
           ...(topic !== 'All' ? { topic } : {}),
@@ -366,7 +372,7 @@ export function App() {
                 setInterest('All');
                 setSearch('');
                 setArea(null);
-                setView('people');
+                setView(user.onboarded ? 'profile' : 'people');
                 setAttempt((v) => v + 1);
                 setNotice('Profile saved.');
               }}
@@ -402,7 +408,7 @@ export function App() {
                 <section className={`people-hero ${user ? 'is-compact' : ''}`}>
                   <span className="eyebrow">
                     <MapPin size={14} />
-                    {t('A little closer to your people')}
+                    {t('NCR & Western UP · Start nearby')}
                   </span>
                   <h1 tabIndex={-1}>
                     {t('Find your kind of people.')}
@@ -519,22 +525,18 @@ export function App() {
                     </button>
                   </div>
                   <div className="people-filters">
-                    <label>
+                    <div className="filter-control">
                       <span>
                         <MapPin size={14} />
                         {t('Area')}
                       </span>
-                      <select
-                        aria-label={t('People area')}
-                        value={locality}
-                        onChange={(e) => setArea(e.target.value)}
-                      >
-                        <option value={user.locality ?? ''}>
-                          {user.locality} · {user.district}
-                        </option>
-                        <option value="">{t('All areas')}</option>
-                      </select>
-                    </label>
+                      <AreaSelector
+                        label={t('People area')}
+                        value={area}
+                        onChange={setArea}
+                        home={user}
+                      />
+                    </div>
                     <label className="specific-filter">
                       <span>{t('Specific interest')}</span>
                       <select

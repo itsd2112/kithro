@@ -1,4 +1,6 @@
-import { useTranslation } from '../i18n';
+import { SearchPicker } from './SearchPicker';
+import { townsByDistrict as towns, locationCatalog } from '../data/locations';
+import { useTranslation, translate } from '../i18n';
 import { useState } from 'react';
 import { indiaCalendarDate } from '@aaspaas/contracts';
 export type FieldErrors = Record<string, string>;
@@ -20,11 +22,6 @@ export function focusFirstError(form: HTMLFormElement) {
     field?.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
 }
-const towns: Record<string, string[]> = {
-  Bijnor: ['Dhampur', 'Sherkot', 'Bijnor'],
-  Meerut: ['Meerut'],
-  Moradabad: ['Moradabad'],
-};
 export function LocationFields({
   prefix = '',
   locality,
@@ -44,38 +41,39 @@ export function LocationFields({
 
   const id = (name: string) => (prefix ? `${prefix}-${name}` : name);
   const knownDistrict = Object.hasOwn(towns, district);
-  const options = towns[district] ?? [];
+  const options = knownDistrict ? towns[district]! : [];
   const [customDistrict, setCustomDistrict] = useState(Boolean(district && !knownDistrict));
   const [customTown, setCustomTown] = useState(Boolean(locality && !options.includes(locality)));
   return (
     <div className="form-row location-fields">
       <div>
         <label className="form-label" htmlFor={id('district-select')}>
-          {t('District ')}
-          <span className="label-translation">ज़िला</span>
+          {t('District / city ')}
+          <span className="label-translation">ज़िला / शहर</span>
         </label>
-        <select
+        <SearchPicker
           id={id('district-select')}
-          name="districtChoice"
-          aria-required="true"
+          label={t('Choose district or city')}
+          required
           value={customDistrict ? 'other' : district}
-          aria-invalid={Boolean(errors.district && !customDistrict)}
-          aria-describedby={errors.district ? id('district-error') : undefined}
-          onChange={(e) => {
-            const value = e.target.value;
+          invalid={Boolean(errors.district && !customDistrict)}
+          describedBy={errors.district ? id('district-error') : undefined}
+          placeholder={t('Choose district')}
+          options={locationCatalog.map((place) => ({
+            value: place.district,
+            label: t(place.district),
+            detail: t(place.region),
+            search: `${place.district} ${translate('hi', place.district)}`,
+            section: t(place.region),
+          }))}
+          customOption={{ value: 'other', label: t('Other district — type its name') }}
+          onChange={(value) => {
             setCustomDistrict(value === 'other');
             onDistrict(value === 'other' ? '' : value);
             if (!customTown) onLocality('');
           }}
-        >
-          <option value="">{t('Choose district')}</option>
-          {Object.keys(towns).map((v) => (
-            <option key={v} value={v}>
-              {t(v)}
-            </option>
-          ))}
-          <option value="other">{t('Other district — type its name')}</option>
-        </select>
+        />
+
         {customDistrict && (
           <>
             <label className="form-label custom-location-label" htmlFor={id('district')}>

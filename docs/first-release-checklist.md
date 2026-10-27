@@ -9,6 +9,8 @@ The current local implementation supports Google login, profile onboarding, opti
 - Message hiding, group closure and account suspension enforced by the API.
 - Duplicate-free report retries, persistent report quotas and moderation integration checks in CI.
 - Account deletion with typed confirmation, affected-group counts, atomic cleanup and a 90-day report-retention workflow; see [account deletion](account-deletion.md).
+- NCR and Western UP location suggestions, shared People/Groups area filters and home-district expansion, with custom villages preserved; see [regional coverage](regional-coverage.md).
+- Compact profile summary cards, section-based editing and optional category disclosures; first signup keeps required basics and broad interests only.
 - English/Hindi interface and Hindi interest search, with saved preference and preserved user content; see [language support](language-and-usability.md).
 - Self-declared 18+ pilot: sign-in confirmation, required private birthday, and server checks for existing accounts, groups, chat and reporting. Logout and account deletion remain accessible.
 - Help/contact and English/Hindi policy preview URLs, available from sign-in, Settings and the footer. Previews remain explicitly not effective terms.

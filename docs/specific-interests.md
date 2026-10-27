@@ -1,6 +1,6 @@
 # Specific interests
 
-Profiles keep the existing broad categories and optionally add up to ten specific choices in the same form. There is no extra signup step and no automatic selection. Removing a category also removes its specific choices; selecting it again does not restore them.
+Signup asks for broad categories. In the profile’s Interests editor, members can optionally add up to ten specific choices through collapsed category disclosures. There is no compulsory extra signup step and no automatic selection. Removing a category also removes its specific choices; selecting it again does not restore them.
 
 ## Shared catalog
 

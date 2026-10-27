@@ -97,8 +97,8 @@ export const informationPages: Record<InformationPageId, { title: Copy; sections
         title: ['Adult pilot', 'वयस्कों के लिए पायलट'],
         paragraphs: [
           [
-            'Aaspaas is currently an 18+ pilot for local people with shared interests. Use your own Google account and provide a truthful birthday and profile. Age is self-declared; Google sign-in does not verify your age or another member’s identity.',
-            'आसपास अभी साझा रुचियों वाले लोकल लोगों के लिए 18+ पायलट है। अपना Google अकाउंट इस्तेमाल करें और सही जन्म तिथि व प्रोफ़ाइल भरें। उम्र स्वयं बताई जाती है; Google लॉगिन आपकी उम्र या दूसरे सदस्य की पहचान सत्यापित नहीं करता।',
+            'Aaspaas is currently an 18+ pilot for people across NCR and Western UP with shared interests. Use your own Google account and provide a truthful birthday and profile. Age is self-declared; Google sign-in does not verify your age or another member’s identity.',
+            'आसपास अभी एनसीआर और पश्चिमी उत्तर प्रदेश में साझा रुचियों वाले लोगों के लिए 18+ पायलट है। अपना Google अकाउंट इस्तेमाल करें और सही जन्म तिथि व प्रोफ़ाइल भरें। उम्र स्वयं बताई जाती है; Google लॉगिन आपकी उम्र या दूसरे सदस्य की पहचान सत्यापित नहीं करता।',
           ],
         ],
       },

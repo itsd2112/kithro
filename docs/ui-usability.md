@@ -57,3 +57,15 @@ Controlled browser testing used 350ms API delays: cached Chats, My connections a
 ## English / हिंदी
 
 Before login, the header exposes the native language control. After login, it is available in Settings. A saved choice synchronizes across tabs and works for the current visit if storage is blocked. Core navigation, forms, discovery, requests, chat controls and safety flows are translated; user-authored names, messages and evidence are preserved. Hindi headings and narrow-screen header controls have dedicated spacing checks. Local native-device and resident testing remains part of the pilot.
+
+## Compact returning-member profile
+
+Existing members now see three short summary cards: Basic details, Your interests and Connections. Name/location/age, selected category chips with a short topic summary, and discovery status appear without showing editable birthday, gender or preference controls.
+
+Only the chosen section opens. Save changes appears only when values differ from the saved profile; category/topic order alone does not mark it changed. Other sections cannot be opened while a draft is dirty, and Cancel restores all original values and returns keyboard focus to the section action. Saving retains the profile view and collapses back to the overview, with the updated server response as the saved state. Failed validation keeps the form editable and opens the relevant section before focusing its first invalid field.
+
+Specific interests are grouped into category disclosures, collapsed initially. Discovery off hides the optional introduction/gender/preferences controls without discarding their saved values. Those values are still preserved in the full profile request. API eligibility, privacy and validation rules are unchanged.
+
+First signup remains a separate simple flow: name, required private adult birthday, area and broad interests. Optional specifics and connection visibility are managed after signup from the profile. Incomplete/legacy profiles still need the required onboarding fields; they do not bypass the adult pilot restriction.
+
+Verification covers server-rendered returning/incomplete/opted-out profiles, translation coverage and type checks. Browser checks verified conditional Save, one section at a time, topic/category disclosures, cancellation, discovery-off field hiding and 320/390/1140px layouts. Browser draft edits were cancelled rather than saved to the real local member account. The existing authenticated profile-save API contract and security checks remain in use.

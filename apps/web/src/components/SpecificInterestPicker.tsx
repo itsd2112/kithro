@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from '../i18n';
 import {
   specificInterestCatalog,
@@ -18,6 +20,7 @@ export function SpecificInterestPicker({
   error?: string;
 }) {
   const { t } = useTranslation();
+  const groupName = useId();
 
   if (!categories.length) return null;
   return (
@@ -28,8 +31,19 @@ export function SpecificInterestPicker({
       </legend>
       <p id="specific-hint">{t('Choose a few to find more relevant people. You can skip this.')}</p>
       {categories.map((category) => (
-        <fieldset className="specific-category" key={category}>
-          <legend>{category === 'Study' ? t('Study & exams') : t(category)}</legend>
+        <details className="specific-category" name={groupName} key={category}>
+          <summary>
+            <span>{category === 'Study' ? t('Study & exams') : t(category)}</span>
+            <small>
+              {
+                specificInterestCatalog.filter(
+                  (item) => item.category === category && selected.includes(item.id),
+                ).length
+              }{' '}
+              {t('selected')}
+            </small>
+            <ChevronDown size={15} aria-hidden="true" />
+          </summary>
           <div>
             {specificInterestCatalog
               .filter((item) => item.category === category)
@@ -61,7 +75,7 @@ export function SpecificInterestPicker({
                 );
               })}
           </div>
-        </fieldset>
+        </details>
       ))}
       <p className="specific-count" role="status">
         {selected.length}/{maxSpecificInterests}

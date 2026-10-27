@@ -1,3 +1,5 @@
+import { AreaSelector } from './components/AreaSelector';
+import { areaFilters, areaKey } from './data/locations';
 import { useTranslation } from './i18n';
 import { ListPlaceholder } from './components/ListPlaceholder';
 import { CreateGroupDialog } from './components/CreateGroupDialog';
@@ -12,7 +14,7 @@ import {
   type CommunityGroup,
   type AccountProfile,
 } from '@aaspaas/contracts';
-import { MapPin, Plus, Search, Users } from 'lucide-react';
+import { Plus, Search, Users } from 'lucide-react';
 import { exampleGroups, type ExampleGroup } from './data/example-groups';
 
 export function GroupsWorkspace({
@@ -30,7 +32,7 @@ export function GroupsWorkspace({
 }) {
   const { t } = useTranslation();
 
-  const [area, setArea] = useState(user?.locality ?? 'Dhampur');
+  const [area, setArea] = useState<string | null>(null);
   const [interest, setInterest] = useState<Interest | 'All'>(user?.interests[0] ?? 'All');
   const [search, setSearch] = useState('');
   const [view, setView] = useState<'nearby' | 'mine'>('nearby');
@@ -43,22 +45,13 @@ export function GroupsWorkspace({
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedLive, setSelectedLive] = useState<CommunityGroup | null>(null);
   const [selectedGroup, setSelectedGroup] = useState<ExampleGroup | null>(null);
-  const district =
-    area === user?.locality
-      ? (user.district ?? undefined)
-      : (
-          {
-            Dhampur: 'Bijnor',
-            Sherkot: 'Bijnor',
-            Bijnor: 'Bijnor',
-            Meerut: 'Meerut',
-            Moradabad: 'Moradabad',
-          } as Record<string, string>
-        )[area];
+  const selectedArea = areaFilters(area, user);
+  const district = selectedArea.district;
+  const locality = selectedArea.locality;
   const live = useGroups(
     {
       mine: view === 'mine',
-      locality: view === 'nearby' ? area : undefined,
+      locality: view === 'nearby' ? locality : undefined,
       district: view === 'nearby' ? district : undefined,
       interest: interest === 'All' ? undefined : interest,
       q: search,
@@ -70,14 +63,14 @@ export function GroupsWorkspace({
   const initializedAccount = useRef<string | null>(user?.onboarded ? user.id : null);
   useEffect(() => {
     if (user?.onboarded && initializedAccount.current !== user.id) {
-      setArea(user.locality ?? 'Dhampur');
+      setArea(null);
       setInterest(user.interests[0] ?? 'All');
       initializedAccount.current = user.id;
     } else if (!user) initializedAccount.current = null;
   }, [user]);
   const groups = exampleGroups.filter(
     (group) =>
-      (!area || group.areas.includes(area)) &&
+      (!locality || group.areas.includes(locality)) &&
       (interest === 'All' || group.interest === interest) &&
       `${group.name} ${group.description} ${t(group.interest)}`
         .toLocaleLowerCase()
@@ -173,33 +166,22 @@ export function GroupsWorkspace({
           <>
             <div className="area-row">
               {view === 'nearby' ? (
-                <label className="area-picker">
-                  <MapPin size={17} aria-hidden="true" />
+                <div className="area-picker">
                   <span className="sr-only">{t('Choose your area')}</span>
-                  <select value={area} onChange={(event) => setArea(event.target.value)}>
-                    <option value="">{t('All areas')}</option>
-                    {Array.from(
-                      new Set([
-                        ...(area ? [area] : []),
-                        ...(user?.locality ? [user.locality] : []),
-                        'Dhampur',
-                        'Sherkot',
-                        'Bijnor',
-                        'Meerut',
-                        'Moradabad',
-                      ]),
-                    ).map((name) => (
-                      <option key={name}>{name}</option>
-                    ))}
-                  </select>
-                </label>
+                  <AreaSelector
+                    label={t('Choose your area')}
+                    value={area}
+                    onChange={setArea}
+                    home={user}
+                  />
+                </div>
               ) : (
                 <span className="area-context">{t('Your groups across all areas')}</span>
               )}
             </div>
             <section className="discovery-heading" aria-labelledby="discovery-title">
               <div>
-                <span className="eyebrow">{t('Good company starts nearby')}</span>
+                <span className="eyebrow">{t('NCR & Western UP · Start nearby')}</span>
                 <h1 id="discovery-title" tabIndex={-1}>
                   {view === 'mine' ? t('Your groups.') : t('Find a group near you.')}
                 </h1>
@@ -376,7 +358,7 @@ export function GroupsWorkspace({
             setSelectedLive(group);
             setSelectedGroup(null);
             setView('nearby');
-            setArea(group.locality);
+            setArea(areaKey({ locality: group.locality, district: group.district }));
             setInterest('All');
             setSearch('');
             live.reload();
