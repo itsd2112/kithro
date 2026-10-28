@@ -22,13 +22,13 @@ The current local implementation supports Google login, profile onboarding, opti
 
 ## Still required before a public release
 
-| Work                                        | Completion criteria                                                                                                                                    |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Age assurance review                        | Self-declared 18+ participation is implemented. Assess the appropriate assurance method before public launch; no identity/age verification is claimed. |
-| Privacy Policy, Terms, community guidelines | Publish text matching actual data collection, moderation, retention, audience and an operator contact.                                                 |
-| Production deployment                       | Choose hosting/domain; configure HTTPS, production Google OAuth, secure environment variables, database migration/recovery and backups.                |
-| Operational checks                          | Verify restore from backup, error monitoring, proxy-aware rate limits, production session/cookie behavior and a way to handle abuse reports.           |
-| Real-device pilot                           | Test actual Android/iPhone browsers and slow/interrupted connections with a small Dhampur audience; record and fix failed flows.                       |
+| Work                                        | Completion criteria                                                                                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Age assurance review                        | Self-declared 18+ participation is implemented. Assess the appropriate assurance method before public launch; no identity/age verification is claimed.     |
+| Privacy Policy, Terms, community guidelines | Publish text matching actual data collection, moderation, retention, audience and an operator contact.                                                     |
+| Production deployment                       | Domain purchased; choose hosting and configure DNS, HTTPS, production Google OAuth, secure environment variables, database migration/recovery and backups. |
+| Operational checks                          | Verify restore from backup, error monitoring, proxy-aware rate limits, production session/cookie behavior and a way to handle abuse reports.               |
+| Real-device pilot                           | Test actual Android/iPhone browsers and slow/interrupted connections with a small Dhampur audience; record and fix failed flows.                           |
 
 ## Policy drafting status
 

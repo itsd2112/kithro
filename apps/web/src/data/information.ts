@@ -6,7 +6,7 @@ export const informationPages: Record<InformationPageId, { title: Copy; sections
     title: ['Help & contact', 'मदद और संपर्क'],
     sections: [
       {
-        title: ['Talk to Aaspaas Support', 'आसपास सपोर्ट से संपर्क करें'],
+        title: ['Talk to Kithro Support', 'किथरो सपोर्ट से संपर्क करें'],
         paragraphs: [
           [
             'Email us about sign-in, your account, privacy, deletion, or a moderation decision. Include a short description and the relevant group/person name. Never send your password, Google sign-in code or identity documents.',
@@ -83,8 +83,8 @@ export const informationPages: Record<InformationPageId, { title: Copy; sections
             'मौजूदा व्यवस्था में अकाउंट हटाने के फ्लो से सक्रिय अकाउंट डेटा हटता है और मॉडरेशन समीक्षा के लिए 90 दिन की अवधि है। यह तकनीकी व्यवस्था है, अंतिम रिटेंशन नीति नहीं। सार्वजनिक लॉन्च से पहले होस्टिंग सेवा, बैकअप की अवधि, कानूनी संरक्षण और अंतिम शिकायत प्रक्रिया तय होनी बाकी है। यह पूर्वावलोकन हर कॉपी या बैकअप से तुरंत हटने का वादा नहीं करता।',
           ],
           [
-            'Contact Aaspaas Support for privacy, correction, deletion or moderation questions. We will need enough information to identify your account and understand the request; never email your password.',
-            'गोपनीयता, सुधार, अकाउंट हटाने या मॉडरेशन के सवालों के लिए आसपास सपोर्ट से संपर्क करें। अकाउंट पहचानने और अनुरोध समझने लायक जानकारी की ज़रूरत होगी; पासवर्ड कभी ईमेल न करें।',
+            'Contact Kithro Support for privacy, correction, deletion or moderation questions. We will need enough information to identify your account and understand the request; never email your password.',
+            'गोपनीयता, सुधार, अकाउंट हटाने या मॉडरेशन के सवालों के लिए किथरो सपोर्ट से संपर्क करें। अकाउंट पहचानने और अनुरोध समझने लायक जानकारी की ज़रूरत होगी; पासवर्ड कभी ईमेल न करें।',
           ],
         ],
       },
@@ -97,8 +97,8 @@ export const informationPages: Record<InformationPageId, { title: Copy; sections
         title: ['Adult pilot', 'वयस्कों के लिए पायलट'],
         paragraphs: [
           [
-            'Aaspaas is currently an 18+ pilot for people across NCR and Western UP with shared interests. Use your own Google account and provide a truthful birthday and profile. Age is self-declared; Google sign-in does not verify your age or another member’s identity.',
-            'आसपास अभी एनसीआर और पश्चिमी उत्तर प्रदेश में साझा रुचियों वाले लोगों के लिए 18+ पायलट है। अपना Google अकाउंट इस्तेमाल करें और सही जन्म तिथि व प्रोफ़ाइल भरें। उम्र स्वयं बताई जाती है; Google लॉगिन आपकी उम्र या दूसरे सदस्य की पहचान सत्यापित नहीं करता।',
+            'Kithro is currently an 18+ pilot for people across NCR and Western UP with shared interests. Use your own Google account and provide a truthful birthday and profile. Age is self-declared; Google sign-in does not verify your age or another member’s identity.',
+            'किथरो अभी एनसीआर और पश्चिमी उत्तर प्रदेश में साझा रुचियों वाले लोगों के लिए 18+ पायलट है। अपना Google अकाउंट इस्तेमाल करें और सही जन्म तिथि व प्रोफ़ाइल भरें। उम्र स्वयं बताई जाती है; Google लॉगिन आपकी उम्र या दूसरे सदस्य की पहचान सत्यापित नहीं करता।',
           ],
         ],
       },
@@ -110,8 +110,8 @@ export const informationPages: Record<InformationPageId, { title: Copy; sections
             'सिर्फ़ वही कंटेंट साझा करें जिसे साझा करने का अधिकार आपके पास है। फ़र्ज़ी पहचान, परेशान करना, धमकी, धोखाधड़ी, स्पैम, निजी जानकारी उजागर करना या गैरकानूनी कंटेंट साझा करना मना है। कनेक्ट, चैट या मिलने से मना करने के दूसरे व्यक्ति के फैसले का सम्मान करें।',
           ],
           [
-            'Meetings are voluntary. Aaspaas does not book, supervise or guarantee meetings, trainers, exam results or other members’ conduct. Do not share passwords, bank details or private addresses in conversations.',
-            'मिलना स्वैच्छिक है। आसपास मीटिंग, ट्रेनर, परीक्षा के नतीजे या दूसरे सदस्यों के व्यवहार की बुकिंग, निगरानी या गारंटी नहीं देता। बातचीत में पासवर्ड, बैंक की जानकारी या निजी पता साझा न करें।',
+            'Meetings are voluntary. Kithro does not book, supervise or guarantee meetings, trainers, exam results or other members’ conduct. Do not share passwords, bank details or private addresses in conversations.',
+            'मिलना स्वैच्छिक है। किथरो मीटिंग, ट्रेनर, परीक्षा के नतीजे या दूसरे सदस्यों के व्यवहार की बुकिंग, निगरानी या गारंटी नहीं देता। बातचीत में पासवर्ड, बैंक की जानकारी या निजी पता साझा न करें।',
           ],
         ],
       },
@@ -160,8 +160,8 @@ export const informationPages: Record<InformationPageId, { title: Copy; sections
         title: ['Report honestly', 'ईमानदारी से रिपोर्ट करें'],
         paragraphs: [
           [
-            'Use Report person, Report group or the report action on a message. Explain what happened honestly; do not organize false reports. Blocking controls personal connections, not shared-group history. Ask Aaspaas Support about moderation decisions instead of evading restrictions.',
-            'व्यक्ति, ग्रुप या मैसेज का रिपोर्ट विकल्प इस्तेमाल करें। समस्या ईमानदारी से बताएं; झूठी रिपोर्ट की योजना न बनाएं। ब्लॉक करने का असर निजी कनेक्शन पर होता है, साझा ग्रुप की बातचीत पर नहीं। पाबंदी से बचने के बजाय मॉडरेशन के फैसले के बारे में आसपास सपोर्ट से पूछें।',
+            'Use Report person, Report group or the report action on a message. Explain what happened honestly; do not organize false reports. Blocking controls personal connections, not shared-group history. Ask Kithro Support about moderation decisions instead of evading restrictions.',
+            'व्यक्ति, ग्रुप या मैसेज का रिपोर्ट विकल्प इस्तेमाल करें। समस्या ईमानदारी से बताएं; झूठी रिपोर्ट की योजना न बनाएं। ब्लॉक करने का असर निजी कनेक्शन पर होता है, साझा ग्रुप की बातचीत पर नहीं। पाबंदी से बचने के बजाय मॉडरेशन के फैसले के बारे में किथरो सपोर्ट से पूछें।',
           ],
         ],
       },

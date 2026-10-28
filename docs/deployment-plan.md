@@ -1,6 +1,6 @@
 # Deployment plan — first adult pilot
 
-Prepared 27 October 2026. Planning only: no domain, server, paid service or deployment has been created. The owner has not purchased a domain. Monthly hosting budget and provider are not yet confirmed.
+Prepared 27 October 2026. Planning only: the owner has purchased kithro.in; no server or deployment has been created. Monthly hosting budget and provider are not yet confirmed.
 
 ## Recommended starting architecture
 
@@ -24,7 +24,7 @@ A single server is less expensive, but server maintenance, database operations a
 ## Cost reference, pending budget approval
 
 - DigitalOcean's published Basic plan is **$12/month for 2 GiB RAM, 1 vCPU and 50 GiB SSD**, before applicable taxes and extras. Bangalore (`blr1`) is an available India region; confirm this specific plan's stock at provisioning. Sources: [Droplet pricing](https://www.digitalocean.com/pricing/droplets), [regions](https://docs.digitalocean.com/platform/regional-availability/).
-- Domain registration and renewal are separate yearly costs. Check actual availability, renewal price and registrar terms before purchasing; no domain availability is asserted here.
+- Domain registration and renewal are separate yearly costs. The owner purchased kithro.in; confirm the renewal price and registrar terms before renewal.
 - PostgreSQL will be self-hosted on the same VM initially, avoiding a separate managed-database subscription. This does not include database administration effort.
 - Backup storage, backup transfers and any snapshots are additional. Pick the provider, region, encryption, retention and a cost cap explicitly. Usage-based S3 is one candidate; [AWS pricing](https://aws.amazon.com/s3/pricing/) lists separate storage/request/transfer charges. Do not assume backups are included in the VM price.
 - INR charges depend on the billing exchange rate, payment fees and applicable taxes. Do not treat $12 as the final all-in monthly bill. Promotional credits are not part of the ongoing cost estimate.
@@ -33,7 +33,7 @@ Budget below this reference may justify a different provider or a temporary test
 
 ## Deployment sequence
 
-1. **Choose domain and budget.** Verify an Aaspaas domain candidate, including renewal cost. Choose the VM and backup provider/region only after the spending limit is confirmed.
+1. **Choose hosting and budget.** The owner purchased kithro.in. Choose the VM and backup provider/region only after the spending limit is confirmed.
 2. **Prepare deployable files locally.** A systemd API unit, production PostgreSQL configuration, release packaging, an encrypted local backup script and a deployment/rollback runbook are prepared. Independent backup storage and deletion-aware production recovery remain to be configured. See `production-runbook.md`.
 3. **Build through CI.** Use the existing checks and PostgreSQL integration suites. Build frontend/API artifacts on a CI runner, rather than compiling on the small production VM. The manually triggered CI workflow now produces a checked release artifact; deployment to a host remains manual. Agree which branch/tag is the release source.
 4. **Provision and configure host.** Install the required Node 24 runtime, Docker and Nginx; create a restricted deploy user, service restart/log limits and necessary firewall rules. Bind API/database ports privately. Add DNS and HTTPS for one canonical public domain.

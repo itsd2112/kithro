@@ -49,11 +49,11 @@ export function AccountSettings({
         <ArrowLeft size={16} aria-hidden="true" />
         {t('Back to people')}
       </button>
-      <span className="eyebrow">{t('Your Aaspaas account')}</span>
+      <span className="eyebrow">{t('Your Kithro account')}</span>
       <h1 id="settings-title" ref={heading} tabIndex={-1}>
         {t('Settings')}
       </h1>
-      <p className="settings-intro">{t('Choose how Aaspaas looks and how people find you.')}</p>
+      <p className="settings-intro">{t('Choose how Kithro looks and how people find you.')}</p>
       <section className="settings-card" aria-labelledby="appearance-title">
         <div className="settings-row appearance-settings-row">
           <span className="settings-icon">
@@ -134,7 +134,7 @@ export function AccountSettings({
         <h2 id="delete-settings-title">{t('Delete account')}</h2>
         <p className="settings-description">
           {t(
-            'Permanently remove your Aaspaas account. Review what happens to your groups and messages before confirming.',
+            'Permanently remove your Kithro account. Review what happens to your groups and messages before confirming.',
           )}
         </p>
         <button

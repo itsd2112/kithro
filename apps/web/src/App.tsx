@@ -173,7 +173,7 @@ export function App() {
   }
   function accountDeleted() {
     auth.setSession((previous) => (previous ? { ...previous, user: null, csrfToken: null } : null));
-    clearAccountUi('Your Aaspaas account has been deleted.');
+    clearAccountUi('Your Kithro account has been deleted.');
   }
   async function act(
     action: 'request' | 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock',
@@ -477,7 +477,7 @@ export function App() {
                   <h2>{t('There’s a place for you here.')}</h2>
                   <p>
                     {t(
-                      'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
+                      'Kithro is currently for people aged 18 or older. Enter your date of birth.',
                     )}
                   </p>
                   <div className="inline-actions">
@@ -632,7 +632,7 @@ export function App() {
           )}
         </main>
         <footer className="app-footer">
-          <span>{t('Aaspaas · Your kind of people. Closer.')}</span>
+          <span>{t('Kithro · Your kind of people. Closer.')}</span>
           <InformationLinks />
           <button className="text-button" onClick={() => navigate('groups')}>
             {t('Explore groups')}

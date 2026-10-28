@@ -34,7 +34,7 @@ export const hindi: Record<string, string> = {
   'Search people or interests': 'लोग या रुचियाँ खोजें',
   'Name, SSC, gym…': 'नाम, SSC, जिम…',
   'People for you': 'आपके लिए लोग',
-  'Aaspaas · Your kind of people. Closer.': 'आसपास · आपके जैसे लोग। और करीब।',
+  'Kithro · Your kind of people. Closer.': 'किथरो · आपके जैसे लोग। और करीब।',
   Connected: 'कनेक्शन है',
   '{interests} in common': '{interests} में साझा रुचि',
   'More about {name}': '{name} के बारे में और जानें',
@@ -186,24 +186,24 @@ export const hindi: Record<string, string> = {
   Privacy: 'गोपनीयता',
   'Participation terms': 'इस्तेमाल की शर्तें',
   'Community guidelines': 'समुदाय के नियम',
-  'Back to Aaspaas': 'आसपास पर वापस जाएँ',
+  'Back to Kithro': 'किथरो पर वापस जाएँ',
   'Policy preview': 'नीति का पूर्वावलोकन',
   'For review before public launch. Final retention and grievance procedures are still being completed. These pages are not yet effective terms.':
     'सार्वजनिक लॉन्च से पहले समीक्षा के लिए। अंतिम डेटा रिटेंशन और शिकायत प्रक्रियाएँ अभी तय हो रही हैं। ये पेज अभी प्रभावी शर्तें नहीं हैं।',
   'Last updated: 27 October 2026': 'आखिरी बदलाव: 27 अक्टूबर 2026',
-  'Contact Aaspaas Support': 'आसपास सपोर्ट से संपर्क करें',
+  'Contact Kithro Support': 'किथरो सपोर्ट से संपर्क करें',
   'Operated personally by {name}.': '{name} द्वारा व्यक्तिगत रूप से संचालित।',
 
-  'Aaspaas is currently for people aged 18 or older. Complete your date of birth in your profile.':
-    'आसपास अभी 18 साल या उससे अधिक उम्र के लोगों के लिए है। प्रोफ़ाइल में अपनी जन्म तिथि भरें।',
+  'Kithro is currently for people aged 18 or older. Complete your date of birth in your profile.':
+    'किथरो अभी 18 साल या उससे अधिक उम्र के लोगों के लिए है। प्रोफ़ाइल में अपनी जन्म तिथि भरें।',
   'Enter your name, town/village, district and at least one distinct interest. A valid date of birth showing you are 18 or older is required.':
     'अपना नाम, शहर/गाँव, ज़िला और कम से कम एक रुचि भरें। जन्म तिथि के अनुसार आपकी उम्र 18 साल या उससे अधिक होनी चाहिए।',
 
   'Required · 18+': 'ज़रूरी · 18+',
-  'I am 18 or older. Aaspaas is currently an 18+ pilot.':
-    'मेरी उम्र 18 साल या उससे अधिक है। आसपास अभी 18+ लोगों के लिए है।',
-  'Aaspaas is currently for people aged 18 or older. Enter your date of birth.':
-    'आसपास अभी 18 साल या उससे अधिक उम्र के लोगों के लिए है। अपनी जन्म तिथि भरें।',
+  'I am 18 or older. Kithro is currently an 18+ pilot.':
+    'मेरी उम्र 18 साल या उससे अधिक है। किथरो अभी 18+ लोगों के लिए है।',
+  'Kithro is currently for people aged 18 or older. Enter your date of birth.':
+    'किथरो अभी 18 साल या उससे अधिक उम्र के लोगों के लिए है। अपनी जन्म तिथि भरें।',
   'Choose to appear in People nearby to send requests and chat. You can keep this off and use groups.':
     'अनुरोध भेजने और चैट करने के लिए आसपास के लोगों में दिखना चुनें। इसे बंद रखकर भी समूह इस्तेमाल कर सकते हैं।',
 
@@ -236,9 +236,10 @@ export const hindi: Record<string, string> = {
   'A study partner. A gym buddy. Someone to learn with.':
     'पढ़ाई का साथी। जिम का दोस्त। साथ सीखने वाला कोई।',
   Aaspaas: 'आसपास',
+  Kithro: 'किथरो',
   'Aaspaas home': 'आसपास का होम पेज',
   'Kithro home': 'किथरो का होम पेज',
-  'Aaspaas · Local people. Shared purpose.': 'आसपास · अपने लोग। एक जैसा मकसद।',
+  'Kithro · Local people. Shared purpose.': 'किथरो · अपने लोग। एक जैसा मकसद।',
   'Accept & chat': 'स्वीकार करें और चैट करें',
   'Accept request': 'रिक्वेस्ट स्वीकार करें',
   'Accepted connections will appear here.': 'जिनसे आपका कनेक्शन बन गया है, वे यहाँ दिखेंगे।',
@@ -275,7 +276,7 @@ export const hindi: Record<string, string> = {
   'Choose a few to find more relevant people. You can skip this.':
     'बेहतर साथी खोजने के लिए कुछ चुनें। चाहें तो इसे छोड़ सकते हैं।',
   'Choose district': 'ज़िला चुनें',
-  'Choose how Aaspaas looks and how people find you.':
+  'Choose how Kithro looks and how people find you.':
     'थीम चुनें और तय करें कि लोग आपको कैसे खोज सकें।',
   'Choose one or more. Selected interests show a tick.':
     'एक या ज़्यादा चुनें। चुनी गई रुचि पर टिक दिखेगा।',
@@ -352,7 +353,7 @@ export const hindi: Record<string, string> = {
   'Hide example communities': 'ग्रुप के उदाहरण छिपाएँ',
   'Illustrative examples': 'समझने के लिए उदाहरण',
   Interest: 'रुचि',
-  'Join Aaspaas': 'आसपास से जुड़ें',
+  'Join Kithro': 'किथरो से जुड़ें',
   'Join group': 'ग्रुप से जुड़ें',
   'Join group · Coming soon': 'ग्रुप से जुड़ें · जल्द आएगा',
   'Join this group to read and send messages.': 'मैसेज पढ़ने और भेजने के लिए ग्रुप से जुड़ें।',
@@ -435,8 +436,8 @@ export const hindi: Record<string, string> = {
     'लोगों को खोजने का विकल्प बंद है। बाद में चालू कर सकते हैं।',
   'People with something in common': 'आपसे मिलती-जुलती रुचि वाले लोग',
   'Permanently delete account': 'अकाउंट हमेशा के लिए हटाएँ',
-  'Permanently remove your Aaspaas account. Review what happens to your groups and messages before confirming.':
-    'अपना आसपास अकाउंट हमेशा के लिए हटाएँ। पुष्टि करने से पहले ग्रुप और मैसेज पर होने वाला असर देखें।',
+  'Permanently remove your Kithro account. Review what happens to your groups and messages before confirming.':
+    'अपना किथरो अकाउंट हमेशा के लिए हटाएँ। पुष्टि करने से पहले ग्रुप और मैसेज पर होने वाला असर देखें।',
   'Please check the highlighted fields.': 'निशान लगे फ़ील्ड चेक करें।',
   'Prefer not to say': 'बताना नहीं चाहते',
   'Private conversation · Messages refresh every few seconds.':
@@ -559,7 +560,7 @@ export const hindi: Record<string, string> = {
   'Want to send connection requests and chat? Add your birthday, then choose to appear in People nearby. You can skip this and use groups.':
     'रिक्वेस्ट भेजना और चैट करना चाहते हैं? जन्म तिथि जोड़ें और आसपास के लोगों को दिखने का विकल्प चुनें। चाहें तो इसे छोड़कर ग्रुप इस्तेमाल करें।',
   'Ways to connect': 'जुड़ने के तरीके',
-  'Welcome to Aaspaas': 'आसपास में स्वागत है',
+  'Welcome to Kithro': 'किथरो में स्वागत है',
   'What will you do together?': 'साथ में क्या करेंगे?',
   'What would you like to do together?': 'आप साथ में क्या करना चाहेंगे?',
   'What’s wrong?': 'क्या समस्या है?',
@@ -573,7 +574,7 @@ export const hindi: Record<string, string> = {
   'You created this group': 'यह ग्रुप आपने बनाया है',
   'You haven’t blocked anyone.': 'आपने किसी को ब्लॉक नहीं किया है।',
   'You:': 'आप:',
-  'Your Aaspaas account': 'आपका आसपास अकाउंट',
+  'Your Kithro account': 'आपका किथरो अकाउंट',
   'Your account': 'आपका अकाउंट',
   'Your communities, all in one place.': 'आपके सभी ग्रुप, एक ही जगह।',
   'Your connection and chat access will end. You can send a new request after seven days.':
@@ -599,8 +600,8 @@ export const hindi: Record<string, string> = {
     'आपकी पसंद निजी रहती है। दोनों लोगों की पसंद लागू होती है। रिक्वेस्ट स्वीकार होने के बाद ही चैट खुलती है।',
   'Your profile': 'आपकी प्रोफ़ाइल',
   'Your profile will appear in People nearby.': 'आपकी प्रोफ़ाइल आसपास के लोगों को दिखेगी।',
-  'Your profile, all Aaspaas sessions, connections and private conversations will be deleted.':
-    'आपकी प्रोफ़ाइल, आसपास के सभी लॉगिन सेशन, कनेक्शन और निजी चैट हट जाएँगे।',
+  'Your profile, all Kithro sessions, connections and private conversations will be deleted.':
+    'आपकी प्रोफ़ाइल, किथरो के सभी लॉगिन सेशन, कनेक्शन और निजी चैट हट जाएँगे।',
   'Your town or village and a few interests are a good start.':
     'अपना शहर या गाँव और कुछ रुचियाँ बताकर शुरुआत करें।',
   'Your town or village name': 'आपके शहर या गाँव का नाम',
@@ -740,7 +741,7 @@ export const hindi: Record<string, string> = {
   'Message removed by moderation.': 'यह मैसेज मॉडरेशन ने हटा दिया है।',
   'Profile saved.': 'प्रोफ़ाइल सेव हो गई।',
   'You’re logged out.': 'आप लॉग आउट हो गए हैं।',
-  'Your Aaspaas account has been deleted.': 'आपका आसपास अकाउंट हटा दिया गया है।',
+  'Your Kithro account has been deleted.': 'आपका किथरो अकाउंट हटा दिया गया है।',
   'You’re connected. You can say hello now.': 'कनेक्शन बन गया है। अब बात शुरू कर सकते हैं।',
   'Unblocked. Your old connection has not been restored.':
     'अनब्लॉक कर दिया। पुराना कनेक्शन वापस नहीं आया है।',

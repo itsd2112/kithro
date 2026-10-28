@@ -5,6 +5,7 @@ Decision date: 26 October 2026.
 ## Confirmed
 
 - Launch an **18+ pilot** first.
+- The owner purchased **kithro.in**; production DNS and OAuth are not yet configured.
 - The owner will operate Aaspaas personally; the confirmed public operator name is **Deepak Kumar**.
 - Public support/privacy email: **aaspaas.hello@gmail.com**, display name **Aaspaas Support** (confirmed 27 October 2026).
 - Consider younger users later, with a separately designed consent, privacy and safety model.
@@ -15,7 +16,7 @@ Decision date: 26 October 2026.
 
 | Item                         | Needed before public launch                                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Public domain                | The real website and OAuth production URLs.                                                                  |
+| Production URLs              | Configure kithro.in and the final Google OAuth callback.                                                     |
 | Grievance process            | Named responsible contact, applicable response timelines, escalation and operations capacity.                |
 | Data processors and location | Hosting/database/monitoring/backup providers, their locations and contracts.                                 |
 | Retention and legal holds    | Map current IT Rules, phased DPDP requirements, preservation orders and deletion rights to each record type. |

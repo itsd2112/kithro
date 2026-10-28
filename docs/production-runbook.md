@@ -1,6 +1,6 @@
 # Aaspaas production runbook (single-host pilot)
 
-Status: preparation only. No domain, server, hosting provider, backup service, or production OAuth client has been provisioned. Public release is blocked until the decisions in `first-release-checklist.md` and `policies/launch-decisions.md` are resolved and the checks below are completed. The current 90-day report purge starts automatically in production; it is an implementation default, not an approved legal retention policy.
+Status: preparation only. The owner has purchased kithro.in. No server, hosting provider, backup service, or production OAuth client is confirmed as provisioned. Public release is blocked until the decisions in `first-release-checklist.md` and `policies/launch-decisions.md` are resolved and the checks below are completed. The current 90-day report purge starts automatically in production; it is an implementation default, not an approved legal retention policy.
 
 ## Topology and prerequisites
 

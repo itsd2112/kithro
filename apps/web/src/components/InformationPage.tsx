@@ -31,7 +31,7 @@ export function InformationPage({ page }: { page: InformationPageId }) {
       </header>
       <main>
         <a className="text-button" href={`/${currentLogoPreviewSuffix()}`}>
-          {t('Back to Aaspaas')}
+          {t('Back to Kithro')}
         </a>
         <h1 id="information-title" tabIndex={-1}>
           {content.title[index]}
@@ -47,8 +47,8 @@ export function InformationPage({ page }: { page: InformationPageId }) {
             <p>{t('Last updated: 27 October 2026')}</p>
           </aside>
         )}
-        <section className="support-contact" aria-label={t('Contact Aaspaas Support')}>
-          <strong>Aaspaas Support</strong>
+        <section className="support-contact" aria-label={t('Contact Kithro Support')}>
+          <strong>Kithro Support</strong>
           <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
           <p>{t('Operated personally by {name}.', { name: operatorName })}</p>
         </section>

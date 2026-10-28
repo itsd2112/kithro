@@ -1,6 +1,6 @@
 # Deployment and recovery preparation
 
-Status: local preparation, not a deployed production service. No hosting account, domain purchase, paid service or live backup policy is created by these changes.
+Status: local preparation, not a deployed production service. The owner has purchased kithro.in. No hosting account, server or live backup policy is created by these changes.
 
 ## Release asset build
 

@@ -262,7 +262,7 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
               specificInterests:
                 'Choose up to 10 specific interests from your selected categories.',
               birthDate:
-                'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
+                'Kithro is currently for people aged 18 or older. Enter your date of birth.',
               connectionPurpose: 'Keep your purpose under 160 characters, without < or >.',
             } as FieldErrors
           )[key] ?? 'Please check this field.';
@@ -312,16 +312,14 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
           {t('Back to people')}
         </button>
       )}
-      <span className="eyebrow">
-        {user.onboarded ? t('Your profile') : t('Welcome to Aaspaas')}
-      </span>
+      <span className="eyebrow">{user.onboarded ? t('Your profile') : t('Welcome to Kithro')}</span>
       <h1 id="onboarding-title" ref={heading} tabIndex={-1}>
         {user.onboarded ? t('Your profile') : t('Let’s set up your profile.')}
       </h1>
       <p className="onboarding-intro">
         {user.onboarded
           ? t('A few details. Your interests. Your choice to connect.')
-          : t('Aaspaas is currently for people aged 18 or older. Enter your date of birth.')}
+          : t('Kithro is currently for people aged 18 or older. Enter your date of birth.')}
       </p>
       <form onSubmit={submit} noValidate aria-busy={busy}>
         <fieldset disabled={busy}>
@@ -574,7 +572,7 @@ export function ProfileOnboarding({ user, csrfToken, onSaved, onSignOut, onBack 
                   <p className="eligibility-hint">
                     {birthDate && age !== null
                       ? t(
-                          'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
+                          'Kithro is currently for people aged 18 or older. Enter your date of birth.',
                         )
                       : t(
                           'Add a complete birthday showing you are 18+ to turn on people discovery.',

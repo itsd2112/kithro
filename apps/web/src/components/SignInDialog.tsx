@@ -44,8 +44,8 @@ export function SignInDialog({ configured, loading, error, onRetry, onClose }: P
       >
         <X size={20} />
       </button>
-      <span className="eyebrow">{t('Welcome to Aaspaas')}</span>
-      <h2 id="sign-in-title">{t('Join Aaspaas')}</h2>
+      <span className="eyebrow">{t('Welcome to Kithro')}</span>
+      <h2 id="sign-in-title">{t('Join Kithro')}</h2>
       <p>{t('New here or coming back? Use your Google account to continue.')}</p>
       {loading ? (
         <p role="status">{t('Checking sign-in…')}</p>
@@ -65,7 +65,7 @@ export function SignInDialog({ configured, loading, error, onRetry, onClose }: P
               checked={adultConfirmed}
               onChange={(event) => setAdultConfirmed(event.target.checked)}
             />
-            <span>{t('I am 18 or older. Aaspaas is currently an 18+ pilot.')}</span>
+            <span>{t('I am 18 or older. Kithro is currently an 18+ pilot.')}</span>
           </label>
           <button
             className="google-button"

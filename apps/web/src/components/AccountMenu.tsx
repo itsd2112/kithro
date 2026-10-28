@@ -127,7 +127,7 @@ export function AccountMenu({
         >
           <div className="account-summary" role="presentation">
             <strong>{user.displayName}</strong>
-            <span>{user.locality ?? t('Your Aaspaas account')}</span>
+            <span>{user.locality ?? t('Your Kithro account')}</span>
           </div>
           <button
             type="button"

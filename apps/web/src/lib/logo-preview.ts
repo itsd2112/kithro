@@ -1,10 +1,10 @@
-// A local comparison only. The shipped production default remains Aaspaas.
-export function kithroLogoSelected(search: string, development: boolean): boolean {
+// Kithro is the default; an explicit query parameter keeps the previous logo available for comparison.
+export function kithroLogoSelected(search: string): boolean {
   const selected = new URLSearchParams(search).get('logo');
-  return selected === 'kithro' || (development && selected !== 'aaspaas');
+  return selected !== 'aaspaas';
 }
 export function isKithroLogoPreview(): boolean {
-  return kithroLogoSelected(window.location.search, import.meta.env.DEV);
+  return kithroLogoSelected(window.location.search);
 }
 export function logoPreviewSuffix(search: string): string {
   const selected = new URLSearchParams(search).get('logo');

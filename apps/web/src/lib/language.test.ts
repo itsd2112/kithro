@@ -87,10 +87,7 @@ describe('English and Hindi interface', () => {
       ),
     ).toContain('सभी लोगों के मैसेज');
     expect(
-      translate(
-        'hi',
-        'Aaspaas is currently for people aged 18 or older. Enter your date of birth.',
-      ),
+      translate('hi', 'Kithro is currently for people aged 18 or older. Enter your date of birth.'),
     ).toContain('18');
   });
 });

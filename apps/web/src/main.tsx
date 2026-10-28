@@ -9,7 +9,7 @@ const InformationPage = lazy(() =>
 );
 const page = informationPageId(window.location.pathname);
 const icon = document.querySelector<HTMLLinkElement>('link[rel=icon]');
-if (icon && isKithroLogoPreview()) icon.href = '/kithro-icon-matching.png';
+if (icon && !isKithroLogoPreview()) icon.href = '/aaspaas-icon.png';
 import './styles.css';
 
 const root = document.getElementById('root');

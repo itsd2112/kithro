@@ -102,7 +102,7 @@ export function DeleteAccountDialog({
       <ul className="deletion-effects">
         <li>
           {t(
-            'Your profile, all Aaspaas sessions, connections and private conversations will be deleted.',
+            'Your profile, all Kithro sessions, connections and private conversations will be deleted.',
           )}
         </li>
         <li>
