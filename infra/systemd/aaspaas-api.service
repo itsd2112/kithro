@@ -1,0 +1,22 @@
+[Unit]
+Description=Aaspaas API
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aaspaas
+Group=aaspaas
+WorkingDirectory=/srv/aaspaas/current
+EnvironmentFile=/etc/aaspaas/api.env
+ExecStart=/usr/bin/node --enable-source-maps /srv/aaspaas/current/apps/api/dist/main.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

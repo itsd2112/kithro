@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { hindi } from './locales/hi';
+import { isKithroLogoPreview } from './lib/logo-preview';
 export type Language = 'en' | 'hi';
 export const languageStorageKey = 'aaspaas.language';
 export function parseLanguage(value: string | null): Language {
@@ -52,8 +53,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(savedLanguage);
   useLayoutEffect(() => {
     document.documentElement.lang = language;
-    document.title =
-      language === 'hi'
+    document.title = isKithroLogoPreview()
+      ? language === 'hi'
+        ? 'किथरो · आपके जैसे लोग। और करीब।'
+        : 'Kithro · Your kind of people. Closer.'
+      : language === 'hi'
         ? 'आसपास · आपके जैसे लोग। और करीब।'
         : 'Aaspaas · Your kind of people. Closer.';
   }, [language]);

@@ -71,6 +71,86 @@ try {
     incomplete = await account(false),
     missingAge = await account(true, null),
     minor = await account(true, '2015-01-01');
+  // Recommendations use the authenticated profile and real groups, prioritizing the
+  // same locality over the rest of the district without crossing district boundaries.
+  const recommender = await account();
+  const recommendationOwner = await account();
+  const recommendationDistrict = `Rec district ${tag}`;
+  const recommendationTown = `Rec town ${tag}`;
+  await repository.saveProfile(recommender.id, {
+    displayName: 'Recommendation Member',
+    locality: recommendationTown,
+    district: recommendationDistrict,
+    interests: ['Study', 'Beauty & grooming'],
+    birthDate: '2000-01-01',
+  });
+  const recommendations = () =>
+    http().get('/api/groups/recommended').set('Cookie', recommender.cookie);
+  await http().get('/api/groups/recommended').expect(401);
+  await http().get('/api/groups/recommended').set('Cookie', incomplete.cookie).expect(403);
+  assert.deepEqual((await recommendations().expect(200)).body.groups, []);
+  const recIds = {};
+  await database.db.transaction(async (tx) => {
+    const fixtures = [
+      ['town', recommendationTown, recommendationDistrict, 'Study', null],
+      ['district1', 'Another town', recommendationDistrict, 'Beauty & grooming', null],
+      ['district2', 'Another town', recommendationDistrict, 'Study', null],
+      ['district3', 'Another town', recommendationDistrict, 'Study', null],
+      ['wrong-interest', recommendationTown, recommendationDistrict, 'Fitness', null],
+      ['wrong-district', recommendationTown, 'Different district', 'Study', null],
+      ['closed', recommendationTown, recommendationDistrict, 'Study', new Date()],
+      ['joined', recommendationTown, recommendationDistrict, 'Study', null],
+    ];
+    for (const [name, town, district, interest, closedAt] of fixtures) {
+      const [record] = await tx
+        .insert(groups)
+        .values({
+          ownerId: recommendationOwner.id,
+          requestId: randomUUID(),
+          name: `Recommendation ${name}`,
+          description: 'A real local interest group.',
+          locality: town,
+          district,
+          interest,
+          closedAt,
+        })
+        .returning({ id: groups.id });
+      recIds[name] = record.id;
+      await tx
+        .insert(groupMemberships)
+        .values({ groupId: record.id, accountId: recommendationOwner.id });
+    }
+    await tx.insert(groupMemberships).values({ groupId: recIds.joined, accountId: recommender.id });
+  });
+  const recommended = groupListSchema.parse((await recommendations().expect(200)).body);
+  assert.equal(recommended.groups.length, 3);
+  assert.equal(recommended.nextCursor, null);
+  assert.equal(recommended.groups[0].id, recIds.town);
+  assert(
+    recommended.groups.every(
+      (item) =>
+        item.district === recommendationDistrict && item.membership === null && item.members === 1,
+    ),
+  );
+  assert(
+    !recommended.groups.some((item) =>
+      [recIds.joined, recIds.closed, recIds['wrong-interest'], recIds['wrong-district']].includes(
+        item.id,
+      ),
+    ),
+  );
+  await write('put', `/api/groups/${recIds.town}/membership`, recommender).expect(200);
+  const afterJoin = groupListSchema.parse((await recommendations().expect(200)).body);
+  assert(!afterJoin.groups.some((item) => item.id === recIds.town));
+  assert.equal(afterJoin.groups.length, 3);
+  await repository.saveProfile(recommender.id, {
+    displayName: 'Recommendation Member',
+    locality: recommendationTown,
+    district: `Empty district ${tag}`,
+    interests: ['Study'],
+    birthDate: '2000-01-01',
+  });
+  assert.deepEqual((await recommendations().expect(200)).body.groups, []);
   const input = {
     requestId: randomUUID(),
     name: 'Study % Practice',

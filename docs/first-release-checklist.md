@@ -15,6 +15,7 @@ The current local implementation supports Google login, profile onboarding, opti
 - Self-declared 18+ pilot: sign-in confirmation, required private birthday, and server checks for existing accounts, groups, chat and reporting. Logout and account deletion remain accessible.
 - Help/contact and English/Hindi policy preview URLs, available from sign-in, Settings and the footer. Previews remain explicitly not effective terms.
 - Configurable trusted proxy CIDRs, production same-origin OAuth validation and regression checks for independent client limits/spoofed headers.
+- Manual CI release artifacts, separate production PostgreSQL and API service templates, and an encrypted local backup script; see [production runbook](production-runbook.md). These do not provision infrastructure or complete off-server backups.
 - Isolated real PostgreSQL backup/restore and post-snapshot deletion reconciliation drill, also included in CI.
 - Smaller approved wordmark asset and route-based loading of information pages.
 - Explicit operator-only moderator provisioning; see [moderation](moderation.md).

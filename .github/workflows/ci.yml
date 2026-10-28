@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,6 +31,28 @@ jobs:
       - run: npm run moderation:smoke
       - run: npm run deletion:smoke
       - run: npm run recovery:smoke
+      - name: Prepare production release artifact
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_REVISION: ${{ github.sha }}
+        run: |
+          scripts/package-release.sh "$RUNNER_TEMP/aaspaas-release"
+          tar -C "$RUNNER_TEMP/aaspaas-release" -czf "$RUNNER_TEMP/aaspaas-release.tgz" .
+          mkdir "$RUNNER_TEMP/aaspaas-release-verify"
+          tar -C "$RUNNER_TEMP/aaspaas-release-verify" -xzf "$RUNNER_TEMP/aaspaas-release.tgz"
+          node scripts/release-smoke.mjs "$RUNNER_TEMP/aaspaas-release-verify"
+          cd "$RUNNER_TEMP"
+          sha256sum aaspaas-release.tgz > aaspaas-release.tgz.sha256
+      - name: Upload production release artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aaspaas-release-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/aaspaas-release.tgz
+            ${{ runner.temp }}/aaspaas-release.tgz.sha256
+          if-no-files-found: error
+          retention-days: 7
       - name: Stop local services
         if: always()
         run: docker compose down

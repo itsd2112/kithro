@@ -1,5 +1,6 @@
 import './social-design.css';
 import { LocalGroupsStrip } from './components/LocalGroupsStrip';
+import { RecommendedGroups } from './components/RecommendedGroups';
 import type { GroupNavigation } from './GroupsWorkspace';
 import { DiscoveryFilters } from './components/DiscoveryFilters';
 import { PeopleWelcome } from './components/PeopleWelcome';
@@ -29,6 +30,7 @@ import { ListPlaceholder } from './components/ListPlaceholder';
 import { ConnectionsWorkspace } from './components/ConnectionsWorkspace';
 import type { ConnectionFilters } from './hooks/use-connections';
 import { AppLogo } from './components/AppLogo';
+import { isKithroLogoPreview } from './lib/logo-preview';
 import { useAppearance } from './components/ThemeSelector';
 import { AccountMenu } from './components/AccountMenu';
 import { AccountSettings } from './components/AccountSettings';
@@ -46,6 +48,7 @@ export function App() {
   const [visited, setVisited] = useState({ groups: false, connections: false });
   const [groupNavigation, setGroupNavigation] = useState<GroupNavigation | null>(null);
   const [signIn, setSignIn] = useState(false);
+  const [showRecommendations, setShowRecommendations] = useState(false);
   const [notice, setNotice] = useState(() =>
     new URL(location.href).searchParams.has('auth')
       ? 'Google sign-in could not be completed. Please try again.'
@@ -119,6 +122,7 @@ export function App() {
     };
   }, [adult, eligible, view, locality, district, user?.id, search, interest, topic, attempt]);
   function navigate(next: View) {
+    setShowRecommendations(false);
     if (next === view && !chat) return;
     if (next === 'groups' || next === 'connections')
       setVisited((previous) => ({ ...previous, [next]: true }));
@@ -288,7 +292,7 @@ export function App() {
               e.preventDefault();
               navigate('people');
             }}
-            aria-label={t('Aaspaas home')}
+            aria-label={isKithroLogoPreview() ? t('Kithro home') : t('Aaspaas home')}
           >
             <AppLogo />
           </a>
@@ -380,6 +384,7 @@ export function App() {
               user={user}
               csrfToken={auth.session.csrfToken}
               onSaved={(session) => {
+                if (!user.onboarded && session.user?.onboarded) setShowRecommendations(true);
                 auth.setSession(session);
                 setPeople({ people: [], nextCursor: null });
                 setLoading(true);
@@ -393,6 +398,15 @@ export function App() {
               }}
               onSignOut={signOut}
               onBack={() => navigate('people')}
+            />
+          ) : showRecommendations && user?.onboarded && auth.session?.csrfToken ? (
+            <RecommendedGroups
+              key={user.id}
+              csrfToken={auth.session.csrfToken}
+              onSkip={() => setShowRecommendations(false)}
+              onBrowse={() => browseGroups()}
+              onCreate={() => browseGroups(undefined, true)}
+              onOpen={(group) => browseGroups(group)}
             />
           ) : view === 'settings' && user ? (
             <AccountSettings

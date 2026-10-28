@@ -7,7 +7,7 @@ import {
   HttpException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { and, eq, gt, lt, asc, desc, ilike, or, sql, isNull, type SQL } from 'drizzle-orm';
+import { and, eq, gt, lt, asc, desc, ilike, or, sql, isNull, inArray, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   interestSchema,
@@ -15,6 +15,7 @@ import {
   groupMessageSchema,
   sendGroupMessageSchema,
   type CreateGroupInput,
+  type AccountProfile,
 } from '@aaspaas/contracts';
 import { DatabaseService } from '../database/database.service.js';
 import { accounts, profiles, groups, groupMemberships, groupMessages } from '../database/schema.js';
@@ -112,6 +113,31 @@ export class GroupsService {
               ).toString('base64url')
             : null,
       };
+    });
+  }
+  async recommended(user: AccountProfile) {
+    return this.safe(async () => {
+      if (!user.district || !user.interests.length) return { groups: [], nextCursor: null };
+      const locality = user.locality ?? '';
+      const rows = await this.database.db
+        .select(this.fields(user.id))
+        .from(groups)
+        .where(
+          and(
+            isNull(groups.closedAt),
+            eq(sql`lower(${groups.district})`, user.district.toLocaleLowerCase()),
+            inArray(groups.interest, user.interests),
+            sql`${groups.ownerId} <> ${user.id}::uuid`,
+            sql`NOT EXISTS (SELECT 1 FROM ${groupMemberships} WHERE ${groupMemberships.groupId} = ${groups.id} AND ${groupMemberships.accountId} = ${user.id}::uuid)`,
+          ),
+        )
+        .orderBy(
+          sql`CASE WHEN lower(${groups.locality}) = lower(${locality}) THEN 0 ELSE 1 END`,
+          desc(groups.createdAt),
+          desc(groups.id),
+        )
+        .limit(3);
+      return { groups: rows.map((row) => this.serialize(row)), nextCursor: null };
     });
   }
   async get(id: string, viewerId: string | null) {

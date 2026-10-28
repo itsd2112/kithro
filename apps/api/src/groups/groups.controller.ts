@@ -43,6 +43,14 @@ export class GroupsController {
     const user = await this.access.require(req);
     return this.groups.list(query, user.id, true);
   }
+  @Get('recommended') async recommended(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.noStore(res);
+    const user = await this.access.require(req);
+    return this.groups.recommended(user);
+  }
   @Get(':id') async detail(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Req() req: Request,

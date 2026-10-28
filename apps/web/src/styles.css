@@ -2391,6 +2391,11 @@ summary:focus-visible {
   }
 }
 
+.kithro-logo-preview {
+  object-fit: contain;
+  transform: scale(1.18);
+}
+
 .logo-color-definitions {
   position: absolute;
   overflow: hidden;

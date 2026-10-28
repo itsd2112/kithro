@@ -1,8 +1,12 @@
 import { useTranslation } from '../i18n';
 import wordmark from '../assets/aaspaas-wordmark.webp';
+import kithroPreview from '../assets/kithro-logo-preview.png';
+
+import { isKithroLogoPreview } from '../lib/logo-preview';
 
 export function AppLogo() {
   const { t } = useTranslation();
+  const preview = isKithroLogoPreview();
 
   return (
     <>
@@ -43,7 +47,13 @@ export function AppLogo() {
           </filter>
         </defs>
       </svg>
-      <img className="app-wordmark" src={wordmark} width="160" height="54" alt={t('Aaspaas')} />
+      <img
+        className={`app-wordmark${preview ? ' kithro-logo-preview' : ''}`}
+        src={preview ? kithroPreview : wordmark}
+        width="160"
+        height="54"
+        alt={preview ? 'Kithro' : t('Aaspaas')}
+      />
     </>
   );
 }

@@ -1,0 +1,9 @@
+# Starter communities
+
+Starter communities are real groups created and managed by an actual Aaspaas operator using the existing Create group flow. There is no automatic group creation, fake member count, or automatic joining. Start with a small number that the operator can moderate and whose area is accurately described; e.g. Study & Exams or Beauty & Mehendi in the Bijnor district. Use a real locality in the group location, explain the intended district-wide scope in its description, and avoid claiming a specific gym or affiliation without permission.
+
+After first profile completion, the app optionally recommends up to three real, open groups matching a selected broad interest and the member's district. Same locality ranks first, then other localities in the same district, newest first with a stable ID tie-breaker. Groups already joined or owned are omitted. The profile is taken from the authenticated session, not caller-provided location or interests. There is no fallback to other districts. Users can join, view, skip, explore, or create a group. They can use the existing Groups tab later; the optional prompt appears in the current session after initial onboarding.
+
+An owner should add a welcome message, clear group rules and a useful discussion starter, then check the group regularly. Consider expanding to other areas only when there is enough demand and someone to manage the new groups. The current group model stores one locality and district: broader geographic scopes are not implemented. Groups use existing access and moderation behavior; this feature does not add approval-only or private membership.
+
+Verification: `npm run check` and `npm run groups:smoke` (the latter uses temporary PostgreSQL fixtures and removes them). Smoke coverage includes authentication, empty results, interest/district matching, same-town priority, membership and closed-group exclusion, limit, counts, and join behavior.

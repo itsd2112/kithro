@@ -1151,3 +1151,112 @@ body:has(.social-app) {
     width: 100%;
   }
 }
+
+.recommended-groups {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+.recommended-groups-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+.recommended-groups-heading h1 {
+  margin: 12px 0 8px;
+}
+.recommended-groups-heading p,
+.recommended-empty p {
+  color: var(--muted);
+}
+.recommended-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.recommended-card,
+.recommended-empty {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px;
+}
+.recommended-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.recommended-interest {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+.recommended-card h2 {
+  margin: 12px 0 8px;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.recommended-card p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 20px;
+  overflow-wrap: anywhere;
+}
+.recommended-meta {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: auto;
+}
+.recommended-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.recommended-meta svg {
+  flex: none;
+}
+.recommended-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.recommended-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+.recommended-footer .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.recommended-error {
+  color: var(--danger, #a63c3c);
+  margin: 14px 0;
+}
+@media (max-width: 800px) {
+  .recommended-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .recommended-groups {
+    padding: 28px 0 48px;
+  }
+  .recommended-groups-heading {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .recommended-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchGroups,
+  fetchRecommendedGroups,
   createGroup,
   changeMembership,
   getGroupThread,
@@ -30,6 +31,18 @@ describe('groups API client', () => {
     expect(fetch).toHaveBeenCalledWith(
       '/api/groups?locality=Dhampur&q=%25+practice',
       expect.objectContaining({ credentials: 'include', cache: 'no-store' }),
+    );
+  });
+  it('loads private recommendations with session credentials and validates the response', async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ groups: [group], nextCursor: null }));
+    vi.stubGlobal('fetch', fetch);
+    expect((await fetchRecommendedGroups()).groups[0]?.id).toBe(group.id);
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/groups/recommended',
+      expect.objectContaining({
+        credentials: 'include',
+        cache: 'no-store',
+      }),
     );
   });
   it('includes CSRF and a stable request id when creating a group', async () => {

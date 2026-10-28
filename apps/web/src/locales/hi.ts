@@ -237,6 +237,7 @@ export const hindi: Record<string, string> = {
     'पढ़ाई का साथी। जिम का दोस्त। साथ सीखने वाला कोई।',
   Aaspaas: 'आसपास',
   'Aaspaas home': 'आसपास का होम पेज',
+  'Kithro home': 'किथरो का होम पेज',
   'Aaspaas · Local people. Shared purpose.': 'आसपास · अपने लोग। एक जैसा मकसद।',
   'Accept & chat': 'स्वीकार करें और चैट करें',
   'Accept request': 'रिक्वेस्ट स्वीकार करें',
@@ -634,6 +635,14 @@ export const hindi: Record<string, string> = {
   Sports: 'खेल',
   Learning: 'सीखना',
   Hobbies: 'शौक',
+  'A good place to start': 'शुरू करने की अच्छी जगह',
+  'Groups for your interests': 'आपकी पसंद के ग्रुप',
+  'Meet people with shared interests in your town or district.':
+    'अपने शहर, गाँव या जिले में समान रुचि वाले लोगों से जुड़ें।',
+  'Skip for now': 'अभी छोड़ें',
+  'No matching groups in your area yet': 'आपके इलाके में अभी आपकी पसंद का कोई ग्रुप नहीं है',
+  'Explore other groups or start one for your interest.':
+    'दूसरे ग्रुप देखें या अपनी पसंद का नया ग्रुप बनाएँ।',
   'Beauty & grooming': 'ब्यूटी और ग्रूमिंग',
   'Weddings & celebrations': 'शादी और समारोह',
   'Makeup, mehendi, salon care': 'मेकअप, मेहंदी, पार्लर की देखभाल',

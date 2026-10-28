@@ -13,7 +13,7 @@ server {
     ssl_certificate /etc/letsencrypt/live/aaspaas.example/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/aaspaas.example/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
-    root /srv/aaspaas/web;
+    root /srv/aaspaas/current/apps/web/dist;
     index index.html;
     client_max_body_size 128k;
     location /api/ {

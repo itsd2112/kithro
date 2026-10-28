@@ -57,6 +57,9 @@ export async function fetchGroups(
     await send(`/groups${filters.mine ? '/mine' : ''}?${query}`, signal ? { signal } : {}),
   );
 }
+export async function fetchRecommendedGroups(signal?: AbortSignal): Promise<GroupList> {
+  return groupListSchema.parse(await send('/groups/recommended', signal ? { signal } : {}));
+}
 export async function createGroup(
   input: CreateGroupInput,
   csrfToken: string,

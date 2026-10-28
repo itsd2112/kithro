@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AppLogo } from './AppLogo';
+import { currentLogoPreviewSuffix, isKithroLogoPreview } from '../lib/logo-preview';
 import { LanguageSelector } from './LanguageSelector';
 import { useAppearance } from './ThemeSelector';
 import { useTranslation } from '../i18n';
@@ -12,7 +13,7 @@ export function InformationPage({ page }: { page: InformationPageId }) {
   const index = language === 'hi' ? 1 : 0;
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      document.title = `${content.title[index]} · Aaspaas`;
+      document.title = `${content.title[index]} · ${isKithroLogoPreview() ? 'Kithro' : 'Aaspaas'}`;
     });
     document.getElementById('information-title')?.focus();
     return () => cancelAnimationFrame(frame);
@@ -20,13 +21,16 @@ export function InformationPage({ page }: { page: InformationPageId }) {
   return (
     <div className="information-page">
       <header className="information-header">
-        <a href="/" aria-label={t('Aaspaas home')}>
+        <a
+          href={`/${currentLogoPreviewSuffix()}`}
+          aria-label={isKithroLogoPreview() ? t('Kithro home') : t('Aaspaas home')}
+        >
           <AppLogo />
         </a>
         <LanguageSelector compact />
       </header>
       <main>
-        <a className="text-button" href="/">
+        <a className="text-button" href={`/${currentLogoPreviewSuffix()}`}>
           {t('Back to Aaspaas')}
         </a>
         <h1 id="information-title" tabIndex={-1}>
