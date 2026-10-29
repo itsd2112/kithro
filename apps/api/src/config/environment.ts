@@ -27,6 +27,7 @@ export const environmentSchema = z.object({
   API_HOST: z.string().default('127.0.0.1'),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   WEB_STATIC_DIR: z.string().default(''),
+  QA_UNTRUSTED_INGRESS: z.enum(['true', 'false']).default('false'),
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
   GOOGLE_CLIENT_ID: z.string().trim().default(''),
   GOOGLE_CLIENT_SECRET: z.string().trim().default(''),
@@ -78,7 +79,22 @@ export function validateEnvironment(input: Record<string, unknown>): Environment
       'Production requires Google callback and frontend on the same origin. Proxy /api through the frontend host.',
     );
   }
-  if (env.NODE_ENV === 'production' && env.TRUSTED_PROXY_CIDRS.length === 0) {
+  if (env.QA_UNTRUSTED_INGRESS === 'true') {
+    if (
+      env.NODE_ENV !== 'production' ||
+      !web.hostname.endsWith('.onrender.com') ||
+      env.TRUSTED_PROXY_CIDRS.length !== 0
+    ) {
+      throw new Error(
+        'QA_UNTRUSTED_INGRESS requires an onrender.com QA origin and no trusted proxies.',
+      );
+    }
+  }
+  if (
+    env.NODE_ENV === 'production' &&
+    env.TRUSTED_PROXY_CIDRS.length === 0 &&
+    env.QA_UNTRUSTED_INGRESS !== 'true'
+  ) {
     throw new Error('Production requires explicit TRUSTED_PROXY_CIDRS matching your ingress.');
   }
   return env;

@@ -11,7 +11,7 @@ Goal: an isolated, temporary QA environment for the owner using Render Free and 
 
 ## Blockers to resolve before deploying
 
-1. The existing trusted-proxy settings are designed for host Nginx and do not establish Render's ingress addresses or forwarded-header trust boundary. Do not reuse the loopback values or trust arbitrary forwarded headers. Determine and test a supported ingress design, including spoofed forwarded headers and client rate limits. Render free web services are public, so direct API access must also be considered.
+1. For temporary QA only, `QA_UNTRUSTED_INGRESS=true` permits an `onrender.com` origin with no trusted proxy CIDRs; the API ignores forwarded client IPs and limits login by the direct proxy peer, so testers may share a limit and independent per-client limits are not guaranteed. Test behavior through Render. This is not production ingress configuration. Never copy the host-Nginx loopback settings to Render or rely on user-supplied forwarding headers.
 2. Configure the single-service arrangement using `WEB_STATIC_DIR` pointing to `apps/web/dist`, set `API_HOST=0.0.0.0` and set `API_PORT` to the Render port. Verify OAuth, CSRF, cookie flags, host/origin validation and direct API access through the real ingress.
 3. Set up separate migration and application database permissions where possible, TLS certificate verification, and run migrations safely against the dedicated QA database. Never run a destructive recovery or seed routine against existing databases.
 4. Configure a Google OAuth client with the actual QA origin and exact callback URL. Use test users while the consent screen is in testing. Do not put client secrets in frontend variables.

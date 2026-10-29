@@ -90,4 +90,29 @@ describe('configuration validation', () => {
       /same origin/,
     );
   });
+  it('permits untrusted ingress only for a Render QA origin with no trusted proxies', () => {
+    const qa = {
+      DATABASE_URL: 'postgresql://app:test@localhost/test',
+      NODE_ENV: 'production',
+      WEB_ORIGIN: 'https://kithro-qa.onrender.com',
+      GOOGLE_REDIRECT_URI: 'https://kithro-qa.onrender.com/api/auth/google/callback',
+      GOOGLE_CLIENT_ID: 'client',
+      GOOGLE_CLIENT_SECRET: 'secret',
+      QA_UNTRUSTED_INGRESS: 'true',
+    };
+    assert.deepEqual(validateEnvironment(qa).TRUSTED_PROXY_CIDRS, []);
+    assert.throws(
+      () => validateEnvironment({ ...qa, TRUSTED_PROXY_CIDRS: '127.0.0.1' }),
+      /QA_UNTRUSTED_INGRESS/,
+    );
+    assert.throws(
+      () =>
+        validateEnvironment({
+          ...qa,
+          WEB_ORIGIN: 'https://kithro.in',
+          GOOGLE_REDIRECT_URI: 'https://kithro.in/api/auth/google/callback',
+        }),
+      /QA_UNTRUSTED_INGRESS/,
+    );
+  });
 });
