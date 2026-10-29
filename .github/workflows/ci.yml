@@ -1,8 +1,8 @@
-name: Check Aaspaas
+name: Check Kithro
 
 on:
   push:
-    branches: [main]
+    branches: [main, qa, prod]
   pull_request:
   workflow_dispatch:
 
