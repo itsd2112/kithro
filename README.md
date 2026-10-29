@@ -1,4 +1,4 @@
-# Aaspaas
+# Kithro
 
 Local communities around places, activities and a shared purpose.
 
@@ -76,7 +76,7 @@ The API uses the TypeScript compiler and Node watch mode directly, so it does no
 
 ## Brand
 
-Aaspaas (आस-पास): local communities around shared interests.
+Kithro: local communities around shared interests.
 
 - [Purple wordmark](brand/purple/aaspaas-wordmark.png)
 - [App icon](brand/purple/aaspaas-icon.png)
