@@ -13,7 +13,7 @@ describe('public help and policy previews', () => {
   });
   it('provides matching English/Hindi information without unfinished identity placeholders', () => {
     expect(operatorName).toBe('Deepak Kumar');
-    expect(supportEmail).toBe('aaspaas.hello@gmail.com');
+    expect(supportEmail).toBe('kithro.app@gmail.com');
     for (const page of Object.values(informationPages)) {
       for (const section of page.sections) {
         expect(section.title[0]).toBeTruthy();

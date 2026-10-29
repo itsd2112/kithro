@@ -21,6 +21,15 @@ The static web files and API share the same domain, with `/api` proxied internal
 
 A single server is less expensive, but server maintenance, database operations and recovery remain the operator's responsibility. One host failure can affect both the app and database. An off-server backup and restore test are required before inviting real users.
 
+## Hosting comparison (28 October 2026)
+
+The existing runbook expects a Linux VM with a public IPv4 address, Node.js on the host, host Nginx, and PostgreSQL in Docker. The following are base prices, not total bills; taxes, exchange fees, off-server backups, snapshots and excess usage may add costs. Confirm region, stock and checkout prices before ordering.
+
+- [DigitalOcean Basic Droplet](https://www.digitalocean.com/pricing/droplets): 2 GiB RAM, 1 vCPU and 50 GiB SSD for $12/month. Bangalore is listed as a location. The server is unmanaged.
+- [AWS Lightsail Linux with public IPv4](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-bundles.html): 2 GB RAM, 2 vCPUs and 60 GB SSD for $12/month. Mumbai is listed in [Lightsail pricing](https://aws.amazon.com/lightsail/pricing/); its transfer allowance is reduced relative to the generic bundle. Confirm instance availability in the console.
+
+Either fits the existing topology; 2 GB is a starting assumption, not a load-tested capacity. Prefer DigitalOcean for the existing runbook unless the owner prefers AWS. Do not provision paid services until the owner selects a provider and accepts the actual cost. Use one canonical origin, https://kithro.in, and register https://kithro.in/api/auth/google/callback with the production Google OAuth client.
+
 ## Cost reference, pending budget approval
 
 - DigitalOcean's published Basic plan is **$12/month for 2 GiB RAM, 1 vCPU and 50 GiB SSD**, before applicable taxes and extras. Bangalore (`blr1`) is an available India region; confirm this specific plan's stock at provisioning. Sources: [Droplet pricing](https://www.digitalocean.com/pricing/droplets), [regions](https://docs.digitalocean.com/platform/regional-availability/).

@@ -13,7 +13,7 @@ Proposed first pilot: **18+ only**. Self-declared adult participation checks are
 9. **Do not misuse reports.** Explain the concern honestly; do not coordinate false reports or use reports to threaten someone.
 10. **Respect moderation.** Content may be hidden, a group closed or an account suspended following review. Use the confirmed support/grievance process for questions rather than evading the action.
 
-Support/privacy contact: **Aaspaas Support — aaspaas.hello@gmail.com**. Grievance contact/process: **[CONFIRM BEFORE PUBLICATION]**.
+Support/privacy contact: **Kithro Support — kithro.app@gmail.com**. Grievance contact/process: **[CONFIRM BEFORE PUBLICATION]**.
 
 ## सरल हिंदी
 
@@ -25,4 +25,4 @@ Support/privacy contact: **Aaspaas Support — aaspaas.hello@gmail.com**. Grieva
 - ग्रुप की साझा रुचि का ध्यान रखें। मिलने का फैसला दोनों की मर्ज़ी से होना चाहिए।
 - समस्या हो तो ऐप में रिपोर्ट करें। निजी कनेक्शन ब्लॉक करने से साझा ग्रुप के पुराने मैसेज नहीं छिपते।
 - रिपोर्ट ईमानदारी से करें। मॉडरेटर रिपोर्ट किया गया कंटेंट देख सकते हैं।
-- मदद/गोपनीयता के लिए aaspaas.hello@gmail.com पर संपर्क करें। अंतिम शिकायत प्रक्रिया लॉन्च से पहले तय होगी।
+- मदद/गोपनीयता के लिए kithro.app@gmail.com पर संपर्क करें। अंतिम शिकायत प्रक्रिया लॉन्च से पहले तय होगी।

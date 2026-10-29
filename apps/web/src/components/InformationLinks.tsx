@@ -1,6 +1,6 @@
 import { useTranslation } from '../i18n';
 import { currentLogoPreviewSuffix } from '../lib/logo-preview';
-export const supportEmail = 'aaspaas.hello@gmail.com';
+export const supportEmail = 'kithro.app@gmail.com';
 export const operatorName = 'Deepak Kumar';
 export function InformationLinks() {
   const { t } = useTranslation();

@@ -32,7 +32,7 @@ The current local implementation supports Google login, profile onboarding, opti
 
 ## Policy drafting status
 
-The owner selected an **18+ pilot first; younger users later**. The owner will operate personally. Support/privacy email is **aaspaas.hello@gmail.com** (Aaspaas Support); the confirmed personal operator is **Deepak Kumar**. Final grievance procedures and retention/provider details remain pending. [Policy drafts and launch gaps](policies/README.md) are saved for review; the app exposes clearly marked policy previews rather than effective terms.
+The owner selected an **18+ pilot first; younger users later**. The owner will operate personally. Support/privacy email is **kithro.app@gmail.com** (Kithro Support); the confirmed personal operator is **Deepak Kumar**. Final grievance procedures and retention/provider details remain pending. [Policy drafts and launch gaps](policies/README.md) are saved for review; the app exposes clearly marked policy previews rather than effective terms.
 
 A legal-retention mapping is now an explicit launch task: the current hard-delete and 90-day moderation cleanup are implementation defaults, not a verified Indian statutory retention policy. Review relevant IT Rules, phased DPDP duties, legal holds and backups before publishing deletion/retention promises.
 

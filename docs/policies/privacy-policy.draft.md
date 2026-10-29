@@ -5,7 +5,7 @@
 Operator: **Deepak Kumar (individual operator of Aaspaas)**
 
 Website: **[CONFIRM DOMAIN]**  
-Privacy/support contact: **Aaspaas Support — aaspaas.hello@gmail.com**
+Privacy/support contact: **Kithro Support — kithro.app@gmail.com**
 
 Grievance contact/process: **[CONFIRM]**  
 Effective date/version: **[SET WHEN FINALIZED]**
@@ -53,7 +53,7 @@ Current local account deletion removes active profile/account records, sessions 
 
 ## 6. Requests and complaints
 
-Contact **aaspaas.hello@gmail.com** for questions and any applicable access, correction, erasure, withdrawal or grievance requests. Add the actual verification and response process, applicable timelines and escalation routes after the operator and legal review are confirmed. Do not invent a response-time guarantee that the operator cannot meet.
+Contact **kithro.app@gmail.com** for questions and any applicable access, correction, erasure, withdrawal or grievance requests. Add the actual verification and response process, applicable timelines and escalation routes after the operator and legal review are confirmed. Do not invent a response-time guarantee that the operator cannot meet.
 
 ## 7. Children and future participation
 
@@ -65,6 +65,6 @@ Publish a dated version and explain material changes to users. Determine when re
 
 ## Plain Hindi drafting summary
 
-आसपास का पहला प्रस्तावित पायलट 18+ लोगों के लिए होगा। प्रोफ़ाइल, रुचियाँ और ग्रुप की जानकारी ऐप चलाने के लिए इस्तेमाल होती हैं। पूरा जन्मदिन, ईमेल और कनेक्शन की पसंद सार्वजनिक प्रोफ़ाइल में नहीं दिखते। ग्रुप के सदस्य पुराने मैसेज भी पढ़ सकते हैं। रिपोर्ट किया गया कंटेंट मॉडरेटर देख सकते हैं। अकाउंट हटाने का असर पुष्टि करने से पहले दिखाया जाता है। व्यक्तिगत ऑपरेटर Deepak Kumar हैं और मदद/गोपनीयता का संपर्क aaspaas.hello@gmail.com है। अंतिम डेटा-रिटेंशन और शिकायत प्रक्रिया अभी तय होनी बाकी है।
+आसपास का पहला प्रस्तावित पायलट 18+ लोगों के लिए होगा। प्रोफ़ाइल, रुचियाँ और ग्रुप की जानकारी ऐप चलाने के लिए इस्तेमाल होती हैं। पूरा जन्मदिन, ईमेल और कनेक्शन की पसंद सार्वजनिक प्रोफ़ाइल में नहीं दिखते। ग्रुप के सदस्य पुराने मैसेज भी पढ़ सकते हैं। रिपोर्ट किया गया कंटेंट मॉडरेटर देख सकते हैं। अकाउंट हटाने का असर पुष्टि करने से पहले दिखाया जाता है। व्यक्तिगत ऑपरेटर Deepak Kumar हैं और मदद/गोपनीयता का संपर्क kithro.app@gmail.com है। अंतिम डेटा-रिटेंशन और शिकायत प्रक्रिया अभी तय होनी बाकी है।
 
 This summary is a draft aid. The final Hindi notice must communicate the same confirmed terms and choices as the final English notice.

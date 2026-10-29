@@ -153,7 +153,7 @@ Previous Kithro branding, mockups and documents are preserved in `archive/brandi
 
 ## Help, policies and deployment preparation
 
-Direct URLs `/help`, `/privacy`, `/terms` and `/community-guidelines` support English/Hindi and are linked from sign-in, Settings and the footer. Support is **aaspaas.hello@gmail.com**; the confirmed individual operator is **Deepak Kumar**. Policy pages remain clearly marked previews until retention, provider and final grievance details are complete. No acceptance of unpublished terms is recorded.
+Direct URLs `/help`, `/privacy`, `/terms` and `/community-guidelines` support English/Hindi and are linked from sign-in, Settings and the footer. Support is **kithro.app@gmail.com**; the confirmed individual operator is **Deepak Kumar**. Policy pages remain clearly marked previews until retention, provider and final grievance details are complete. No acceptance of unpublished terms is recorded.
 
 Production uses a single HTTPS frontend/API origin. Configure explicit `TRUSTED_PROXY_CIDRS` for the actual ingress, keep the API private and use the provided Nginx template only for its documented single-host topology. See [deployment and recovery](docs/deployment-and-recovery.md). `npm run recovery:smoke` verifies migrations, real backup/restore and deletion reconciliation on disposable local databases; it does not configure production backup scheduling or a durable deletion journal.
 

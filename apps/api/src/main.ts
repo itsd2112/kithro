@@ -13,6 +13,7 @@ async function bootstrap(): Promise<void> {
     app,
     config.get('WEB_ORIGIN', { infer: true }),
     config.get('TRUSTED_PROXY_CIDRS', { infer: true }),
+    config.get('WEB_STATIC_DIR', { infer: true }),
   );
   app.enableShutdownHooks();
   const port = config.get('API_PORT', { infer: true });

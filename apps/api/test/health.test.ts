@@ -8,6 +8,9 @@ import { healthResponseSchema, readinessResponseSchema } from '@aaspaas/contract
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
 import { DatabaseService } from '../src/database/database.service.js';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 describe('HTTP foundation', () => {
   let app: INestApplication;
@@ -75,5 +78,40 @@ describe('HTTP foundation', () => {
       .set('Origin', 'https://untrusted.example')
       .expect(200);
     assert.notEqual(response.headers['access-control-allow-origin'], 'https://untrusted.example');
+  });
+});
+
+describe('optional same-origin web hosting', () => {
+  let app: INestApplication;
+  let directory: string;
+  before(async () => {
+    process.env.NODE_ENV = 'test';
+    process.env.DATABASE_URL = 'postgresql://test:test@127.0.0.1:1/test';
+    directory = await mkdtemp(join(tmpdir(), 'kithro-web-test-'));
+    await writeFile(join(directory, 'index.html'), '<!doctype html><title>QA</title>');
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(DatabaseService)
+      .useValue({ isReady: async () => true })
+      .compile();
+    app = module.createNestApplication();
+    configureApp(app, 'http://localhost:5173', [], directory);
+    await app.init();
+  });
+  after(async () => {
+    await app.close();
+    await rm(directory, { recursive: true, force: true });
+  });
+  it('serves the app and policy routes without masking API 404s', async () => {
+    await request(app.getHttpServer())
+      .get('/')
+      .expect(200)
+      .expect(/<title>QA/);
+    await request(app.getHttpServer())
+      .get('/privacy')
+      .expect(200)
+      .expect(/<title>QA/);
+    await request(app.getHttpServer()).get('/api/health').expect(200);
+    await request(app.getHttpServer()).get('/api/no-such-route').expect(404);
+    await request(app.getHttpServer()).get('/missing-asset.js').expect(404);
   });
 });

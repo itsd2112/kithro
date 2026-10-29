@@ -26,6 +26,7 @@ export const environmentSchema = z.object({
     ),
   API_HOST: z.string().default('127.0.0.1'),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  WEB_STATIC_DIR: z.string().default(''),
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
   GOOGLE_CLIENT_ID: z.string().trim().default(''),
   GOOGLE_CLIENT_SECRET: z.string().trim().default(''),

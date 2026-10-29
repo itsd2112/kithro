@@ -4,7 +4,7 @@
 
 Operator: **Deepak Kumar (individual operator of Aaspaas)**
 
-Contact: **aaspaas.hello@gmail.com**
+Contact: **kithro.app@gmail.com**
 
 Website: **[CONFIRM DOMAIN]**
 
@@ -42,4 +42,4 @@ Participation and meetings are voluntary. Respect boundaries and avoid sharing p
 
 The pilot may change, and availability may be interrupted. Publish the operator's contact and the process for material changes or closure. Do not describe this draft as an existing service-level or response-time guarantee.
 
-Support/privacy contact: **Aaspaas Support — aaspaas.hello@gmail.com**.
+Support/privacy contact: **Kithro Support — kithro.app@gmail.com**.

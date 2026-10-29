@@ -7,7 +7,7 @@ Decision date: 26 October 2026.
 - Launch an **18+ pilot** first.
 - The owner purchased **kithro.in**; production DNS and OAuth are not yet configured.
 - The owner will operate Aaspaas personally; the confirmed public operator name is **Deepak Kumar**.
-- Public support/privacy email: **aaspaas.hello@gmail.com**, display name **Aaspaas Support** (confirmed 27 October 2026).
+- Public support/privacy email: **kithro.app@gmail.com**, display name **Kithro Support** (updated 28 October 2026).
 - Consider younger users later, with a separately designed consent, privacy and safety model.
 - Keep shared interests and local community connections as the main product purpose.
 - Keep English/Hindi interface choice and private handling of full birthdays and email.
